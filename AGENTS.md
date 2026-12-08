@@ -3,7 +3,7 @@
 Contexto do projeto para a CLI de IA. Regras globais em `~/.claude/CLAUDE.md` valem; aqui só o específico do repo. `CLAUDE.md` e `GEMINI.md` são symlinks para este arquivo.
 
 ## O que é
-Catálogo público white label (um por ONG) em Next.js, consumindo a API do painel no repo irmão `ong-painel`; piloto Adote um Vira Lata.
+Catálogo público white label (um por ONG) em Next.js, consumindo a API do repo irmão `ong-api`; piloto Adote um Vira Lata.
 Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind) (ver `.projeto.yml`)
 
 ## Documentação (ler antes de mexer)
