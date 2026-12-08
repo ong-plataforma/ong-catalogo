@@ -1,6 +1,6 @@
 # Adote um Vira Lata: Catálogo
 
-Catálogo público em Next.js da ONG Adote um Vira Lata, consumindo a API do `ong-painel`.
+Catálogo público em Next.js da ONG Adote um Vira Lata, consumindo a API do `ong-api`.
 
 ## Documentação
 | Documento | Para quê |

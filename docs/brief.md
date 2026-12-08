@@ -1,13 +1,13 @@
 # Plataforma de adoção white label — Catálogo: brief
 
 ## Objetivo
-Um catálogo público por ONG, com a marca dela, a partir da API do painel (repo irmão `ong-painel`). Piloto: Adote um Vira Lata.
+Um catálogo público por ONG, com a marca dela, a partir da API do repo irmão `ong-api`. Piloto: Adote um Vira Lata.
 
 ## Stack
 Next.js, TypeScript.
 
 ## Escopo do MVP
-- Lista e página de cada animal aprovado, com fotos, história e interesse por WhatsApp da ONG
+- Lista e página de cada animal aprovado, com fotos, história e formulário de interesse (nome e telefone, com aviso de privacidade) que leva ao WhatsApp da ONG
 - Nome, logo e cor da ONG; nenhuma ONG aparece no catálogo de outra
 - Página de doação com o Pix da ONG
 - Visitante sem conta; identifica-se só para falar com a ONG

@@ -17,7 +17,7 @@ Se a história envolve tela, ela aparece em [../design/telas.md](../design/telas
 | US-01 | Como <papel>, quero <ação>, para <benefício> | Dado <contexto>, quando <ação>, então <resultado> |
 
 ## Implementation Decisions
-- Plataforma e stack: Next.js, TypeScript, API do `ong-painel`
+- Plataforma e stack: Next.js, TypeScript, API do `ong-api`
 - Partes do sistema: ver [ARCHITECTURE.md](ARCHITECTURE.md).
 - Decisões técnicas e de produto: ver [decisoes.md](decisoes.md).
 
