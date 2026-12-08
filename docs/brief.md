@@ -1,28 +1,26 @@
-# Adote um Vira Lata — Catálogo público: brief
+# Plataforma de adoção white label — Catálogo: brief
 
 ## Objetivo
-Site público em Next.js com lista e página individual dos animais da ONG Adote um Vira Lata, consumindo a API do painel (repo irmão `ong-painel`).
+Um catálogo público por ONG, com a marca dela, a partir da API do painel (repo irmão `ong-painel`). Piloto: Adote um Vira Lata.
 
 ## Stack
-Next.js, TypeScript, consumindo a API do `ong-painel`.
+Next.js, TypeScript.
 
 ## Escopo do MVP
-- Lista e página de cada animal com fotos, história e botão de interesse por WhatsApp
-- Visitantes veem o catálogo sem conta e só precisam se identificar para falar com a ONG
+- Lista e página de cada animal aprovado, com fotos, história e interesse por WhatsApp da ONG
+- Nome, logo e cor da ONG; nenhuma ONG aparece no catálogo de outra
+- Página de doação com o Pix da ONG
+- Visitante sem conta; identifica-se só para falar com a ONG
 
-## Depois (v2)
-- Filtros por porte e idade
-- Página de animal compartilhável nas redes
+## Depois
+- Domínio próprio por ONG, filtros por porte e idade, página compartilhável
 
-## Decisões já tomadas
-- O catálogo em Next.js consome a API do painel em Laravel (repo irmão `ong-painel`).
-- Dados de adotantes ficam só no painel, nunca no catálogo público.
-- A ONG decide o que é público: nada vai ao ar sem a coordenação aprovar o cadastro do animal.
-- Visitantes veem o catálogo sem conta; só precisam se identificar para falar com a ONG.
+## Regras
+- Nenhum dado de adotante é exposto no catálogo.
 
 ## Marcos
-- Semana 5: catálogo público no ar.
-- Semana 9: entrega e treinamento da equipe.
+- Semana 7: catálogo com a marca de cada ONG.
+- Semana 9: demonstração publicada.
 
 ## Definição de pronto
-- Catálogo público no ar, painel de cadastro e doação por Pix em uso pela ONG.
+Catálogos das duas ONGs da demonstração publicados, sem vazamento de dados entre elas.
