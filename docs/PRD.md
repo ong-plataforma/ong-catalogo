@@ -1,12 +1,12 @@
-# PRD — Adote um Vira Lata: Catálogo
+# PRD — Plataforma de adoção: Catálogo
 
-Catálogo público em Next.js da ONG Adote um Vira Lata, consumindo a API do `ong-painel`.
+Catálogo público white label em Next.js, um por ONG. Piloto: Adote um Vira Lata.
 
 ## Problem Statement
-Interessados em adotar dependem de conversas soltas e postagens dispersas para conhecer os animais disponíveis na ONG.
+Quem quer adotar depende de conversas e postagens dispersas para conhecer os animais de uma ONG.
 
 ## Solution
-Site público em Next.js que consome a API do `ong-painel` para exibir lista e página individual de cada animal aprovado pela coordenação, com botão de interesse por WhatsApp.
+Um catálogo com a marca de cada ONG, que mostra só os animais aprovados dela, com interesse por WhatsApp e doação por Pix.
 
 ## User Stories
 Cada história tem critério de aceite, que vira teste (ver [TESTING.md](TESTING.md), seção Rastreabilidade).
@@ -30,7 +30,7 @@ Se a história envolve tela, ela aparece em [../design/telas.md](../design/telas
 - <PREENCHER: o que torna um bom teste aqui, módulos que merecem teste mais pesado>
 
 ## Out of Scope
-- Filtros por porte e idade (v2), página de animal compartilhável nas redes (v2), gestão interna e dados de adotantes (repo irmão `ong-painel`).
+- Domínio próprio, filtros, página compartilhável e qualquer gestão interna (repo `ong-painel`).
 
 ## Further Notes
-- Marcos: Semana 5 (catálogo público no ar), Semana 9 (entrega e treinamento da equipe). Pronto quando: catálogo público no ar, painel de cadastro e doação por Pix em uso pela ONG.
+- Marcos: semana 7 (catálogo por marca), semana 9 (demonstração publicada).
