@@ -1,11 +1,13 @@
 import {
   AnimalDetailResponseSchema,
   AnimalListResponseSchema,
+  CampanhasResponseSchema,
   InterestResponseSchema,
   OngPublicaResponseSchema,
   ProblemSchema,
   type AnimalListResponse,
   type AnimalPublico,
+  type Campanha,
   type InterestPayload,
   type OngPublica,
   type Problem,
@@ -232,6 +234,36 @@ export async function submitAdoptionInterest(
   const parsed = InterestResponseSchema.safeParse(raw);
   if (!parsed.success) {
     throw new ApiError("Resposta inválida da API ao registrar interesse.", 502);
+  }
+
+  return parsed.data.data;
+}
+
+export async function getPublicCampaigns(
+  slug: string,
+  options: ApiRequestOptions = {},
+): Promise<Campanha[]> {
+  const baseUrl = options.baseUrl ?? getServerApiBaseUrl();
+  const url = buildApiUrl(baseUrl, `/api/v1/public/${encodeURIComponent(slug)}/campaigns`);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      Accept: "application/json, application/problem+json",
+    },
+    cache: "no-store",
+    credentials: "omit",
+    signal: options.signal,
+  });
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+
+  const raw: unknown = await response.json();
+  const parsed = CampanhasResponseSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new ApiError("Resposta inválida da API para as campanhas da ONG.", 502);
   }
 
   return parsed.data.data;
