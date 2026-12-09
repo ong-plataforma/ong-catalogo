@@ -42,7 +42,7 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind, shadcn/ui) (v
 - O QR Code Pix é gerado localmente no catálogo a partir de `pix.copia_e_cola` devolvido pela API; nenhum dado de pagamento passa por serviço externo.
 - Nenhum dado de adotante ou interessado é renderizado, armazenado em URL ou registrado em log pelo catálogo.
 - UI nova passa por `/impeccable` e por auditoria `@axe-core/playwright` (WCAG 2.2 AA e LBI) antes do deploy.
-- Next.js 16 mantém um bloco `<!-- BEGIN:nextjs-agent-rules -->` auto-gerado no `AGENTS.md`: preservar os marcadores quando o Next.js for inicializado.
+- O bloco de instruções que o Next.js geraria neste arquivo está desligado no `next.config.ts`. Não citar aqui os marcadores dele: o `next dev` corta o arquivo a partir da citação.
 
 ## Notas do projeto
 - Brief do projeto: [docs/brief.md](docs/brief.md).
