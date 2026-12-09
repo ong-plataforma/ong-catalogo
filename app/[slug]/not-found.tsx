@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
+
+export default function OngNotFound() {
+  return (
+    <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
+      <EmptyState
+        id="ong-not-found-title"
+        headingLevel="h1"
+        title="Página não encontrada"
+        description="Não encontramos o conteúdo solicitado neste endereço. Confira o link compartilhado pela ONG."
+        illustration={
+          <img
+            src="/brand/illustrations/empty-animals.svg"
+            alt=""
+            width={180}
+            height={120}
+            className="h-[120px] w-[180px]"
+          />
+        }
+        actions={
+          <Button asChild variant="secondary">
+            <Link href="/">Voltar para o início</Link>
+          </Button>
+        }
+      />
+    </div>
+  );
+}
