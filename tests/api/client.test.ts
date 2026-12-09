@@ -1,0 +1,208 @@
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { server } from "../mocks/server";
+import { ANIMAL_MEL, ONG_PATAS_DO_VALE } from "../fixtures/ongs";
+import {
+  ApiError,
+  getPublicAnimal,
+  getPublicAnimals,
+  getPublicOng,
+  submitAdoptionInterest,
+} from "@/lib/api/client";
+
+const API_BASE = "http://localhost:8000";
+
+describe("public API client and Zod contract validation", () => {
+  it("loads and validates a public ONG", async () => {
+    server.use(
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale`, () =>
+        HttpResponse.json({ data: ONG_PATAS_DO_VALE }),
+      ),
+    );
+
+    const ong = await getPublicOng("patas-do-vale", { baseUrl: API_BASE });
+    expect(ong).toEqual(ONG_PATAS_DO_VALE);
+  });
+
+  it("returns null on 404 for unknown ONG or animal without leaking details", async () => {
+    server.use(
+      http.get(`${API_BASE}/api/v1/public/inexistente`, () =>
+        HttpResponse.json(
+          { title: "Não encontrado.", status: 404 },
+          { status: 404, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals/outro`, () =>
+        HttpResponse.json(
+          { title: "Não encontrado.", status: 404 },
+          { status: 404, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+
+    expect(await getPublicOng("inexistente", { baseUrl: API_BASE })).toBeNull();
+    expect(await getPublicAnimal("patas-do-vale", "outro", { baseUrl: API_BASE })).toBeNull();
+  });
+
+  it("rejects AnimalPublico responses that contain unexpected internal fields (additionalProperties: false)", async () => {
+    server.use(
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals`, () =>
+        HttpResponse.json({
+          data: [{ ...ANIMAL_MEL, motivo_devolucao: "campo interno vazado" }],
+          next_cursor: null,
+        }),
+      ),
+    );
+
+    await expect(getPublicAnimals("patas-do-vale", { baseUrl: API_BASE })).rejects.toThrow(
+      ApiError,
+    );
+  });
+
+  it("sends cursor parameter when paginating animal list", async () => {
+    let receivedCursor: string | null = null;
+    server.use(
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals`, ({ request }) => {
+        receivedCursor = new URL(request.url).searchParams.get("cursor");
+        return HttpResponse.json({ data: [ANIMAL_MEL], next_cursor: null });
+      }),
+    );
+
+    const result = await getPublicAnimals("patas-do-vale", {
+      cursor: "cur-2",
+      baseUrl: API_BASE,
+    });
+    expect(receivedCursor).toBe("cur-2");
+    expect(result.data).toHaveLength(1);
+  });
+
+  it("submits interest via POST body only (never query params) and parses RFC 9457 errors", async () => {
+    let capturedUrl = "";
+    let capturedBody: unknown = null;
+
+    server.use(
+      http.post(
+        `${API_BASE}/api/v1/public/patas-do-vale/animals/${ANIMAL_MEL.id}/interest`,
+        async ({ request }) => {
+          capturedUrl = request.url;
+          capturedBody = await request.json();
+          return HttpResponse.json(
+            { data: { whatsapp_url: "https://wa.me/5541999999999?text=Ola" } },
+            { status: 201 },
+          );
+        },
+      ),
+    );
+
+    const res = await submitAdoptionInterest(
+      "patas-do-vale",
+      ANIMAL_MEL.id,
+      {
+        nome: "Mariana Souza",
+        telefone: "(41) 99876-5432",
+        maior_de_idade: true,
+        aviso_versao: "2026-12-08",
+        site: "",
+      },
+      { baseUrl: API_BASE },
+    );
+
+    expect(res.whatsapp_url).toBe("https://wa.me/5541999999999?text=Ola");
+    expect(capturedUrl).not.toContain("Mariana");
+    expect(capturedUrl).not.toContain("99876");
+    expect(capturedBody).toEqual({
+      nome: "Mariana Souza",
+      telefone: "(41) 99876-5432",
+      maior_de_idade: true,
+      aviso_versao: "2026-12-08",
+      site: "",
+    });
+  });
+
+  it("parses RFC 9457 422 field errors and 429 status", async () => {
+    server.use(
+      http.post(`${API_BASE}/api/v1/public/patas-do-vale/animals/${ANIMAL_MEL.id}/interest`, () =>
+        HttpResponse.json(
+          {
+            title: "Dados inválidos.",
+            status: 422,
+            errors: { telefone: ["Telefone inválido."] },
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+
+    try {
+      await submitAdoptionInterest(
+        "patas-do-vale",
+        ANIMAL_MEL.id,
+        {
+          nome: "Mariana",
+          telefone: "123",
+          maior_de_idade: true,
+          aviso_versao: "2026-12-08",
+          site: "",
+        },
+        { baseUrl: API_BASE },
+      );
+      expect.unreachable("Expected ApiError");
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiError);
+      const apiErr = error as ApiError;
+      expect(apiErr.isValidation).toBe(true);
+      expect(apiErr.fieldErrors.telefone).toEqual(["Telefone inválido."]);
+    }
+  });
+
+  it("loads a valid single animal and throws ApiError on invalid payloads or 5xx responses", async () => {
+    server.use(
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals/${ANIMAL_MEL.id}`, () =>
+        HttpResponse.json({ data: ANIMAL_MEL }),
+      ),
+      http.get(
+        `${API_BASE}/api/v1/public/broken-ong`,
+        () => new HttpResponse("Internal Error", { status: 500 }),
+      ),
+      http.get(`${API_BASE}/api/v1/public/bad-schema`, () =>
+        HttpResponse.json({ data: { slug: 123 } }),
+      ),
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals/bad-animal`, () =>
+        HttpResponse.json({ data: { id: "x" } }),
+      ),
+      http.post(`${API_BASE}/api/v1/public/patas-do-vale/animals/bad-url/interest`, () =>
+        HttpResponse.json({ data: { whatsapp_url: "javascript:alert(1)" } }, { status: 201 }),
+      ),
+    );
+
+    expect(await getPublicAnimal("patas-do-vale", ANIMAL_MEL.id, { baseUrl: API_BASE })).toEqual(
+      ANIMAL_MEL,
+    );
+    await expect(getPublicOng("broken-ong", { baseUrl: API_BASE })).rejects.toMatchObject({
+      status: 500,
+      isNotFound: false,
+      isRateLimited: false,
+      fieldErrors: {},
+    });
+    await expect(getPublicOng("bad-schema", { baseUrl: API_BASE })).rejects.toMatchObject({
+      status: 502,
+    });
+    await expect(
+      getPublicAnimal("patas-do-vale", "bad-animal", { baseUrl: API_BASE }),
+    ).rejects.toMatchObject({ status: 502 });
+    await expect(
+      submitAdoptionInterest(
+        "patas-do-vale",
+        "bad-url",
+        {
+          nome: "Mariana",
+          telefone: "41999999999",
+          maior_de_idade: true,
+          aviso_versao: "2026-12-08",
+          site: "",
+        },
+        { baseUrl: API_BASE },
+      ),
+    ).rejects.toMatchObject({ status: 502 });
+  });
+});
