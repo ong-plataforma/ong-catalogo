@@ -17,7 +17,10 @@ Perfil: front · Stack: Next.js (App Router, TypeScript, Tailwind, shadcn/ui) (v
 ## Regras de fluxo
 - Mudança de comportamento atualiza `docs/PRD.md`, `docs/ARCHITECTURE.md` e `docs/TESTING.md` no mesmo PR.
 - Teste no nível certo conforme [docs/TESTING.md](docs/TESTING.md); bug corrigido ganha teste de regressão.
-- Estratégia de testes, arquitetura, design system e protótipos estão marcados como `provisório, pendente de revisão (2026-12-08)` conforme o plano do MVP (`ong-api/docs/plano-mvp.md`); nunca alterar esse status sem confirmação explícita do Lucas.
+- Estratégia de testes e arquitetura precisam de "aprovado em AAAA-MM-DD" (Lucas) antes da implementação.
+- Perfil front: tela só é implementada com protótipo `aprovada` em `design/telas.md`. Sem aprovação, parar e pedir.
+- IDV antes de tela: a B00 (identidade visual) em `design/telas.md` precisa estar `aprovada` antes de prototipar a primeira tela.
+- Exceção temporária, só até a revisão do MVP (`ong-api/docs/plano-mvp.md`): item marcado como `provisório, pendente de revisão` não bloqueia a implementação. Depois da revisão, as três regras acima voltam a valer sem exceção.
 - Componente ou token novo entra no [DESIGN.md](DESIGN.md) antes ou junto da tela, cobrindo todos os estados (padrão, foco, desabilitado, carregando, erro, vazio).
 - A API é consumida por contrato (`../ong-api/openapi.yaml`): tipos gerados via `openapi-typescript` e validação em runtime com Zod nas bordas; nada de dado da API sem validar.
 

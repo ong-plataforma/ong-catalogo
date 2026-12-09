@@ -23,3 +23,9 @@ Status: provisório, pendente de revisão (2026-12-08).
 2. Os protótipos usam exclusivamente os tokens definidos em [../DESIGN.md](../DESIGN.md) e cobrem padrão, vazio, carregando e erro em desktop (`1280 px`) e mobile (`390 px`).
 3. Durante o MVP provisório, todos os itens permanecem com status `provisório, pendente de revisão (2026-12-08)` até a revisão final do Lucas.
 4. Alterações visuais na implementação mantêm o protótipo e o `DESIGN.md` sincronizados no mesmo PR.
+
+## Aprovação (vale após o MVP)
+
+IDV primeiro: a linha B00 de `telas.md` precisa estar `aprovada` antes de prototipar a primeira tela. Tela sem status `aprovada` não é implementada, nem mudança visual relevante em tela existente. Fluxo: `rascunho` -> `em revisão` -> `aprovada` -> `implementada`; só o Lucas aprova.
+
+A exceção do plano do MVP (`ong-api/docs/plano-mvp.md`) dispensa essa espera apenas até a revisão final.
