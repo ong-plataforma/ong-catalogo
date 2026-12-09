@@ -51,6 +51,7 @@ Camada semântica no tema claro (único modo do MVP). A cor da ONG entra em `--o
 | `--primary-hover` | `#292524` | Hover e active do primário neutro |
 | `--primary-foreground` | `#FFFFFF` | Texto sobre `--primary` |
 | `--ong-accent` | `#0F766E` (padrão; sobrescrito por `ong.cor`) | Destaque da ONG: CTA principal ("Tenho interesse", "Copiar código Pix"), barra de progresso de campanha, indicador ativo de navegação |
+| `--ong-accent-hover` | Calculado em runtime (12% mais escuro para texto branco; 12% mais claro para texto preto) | Estado hover de botões `--ong-accent` sem perda de contraste WCAG |
 | `--ong-accent-foreground` | `#FFFFFF` ou `#000000` (calculado em runtime) | Texto e ícones sobre `--ong-accent`, escolhendo o de maior razão de contraste WCAG |
 | `--ong-accent-text` | `ong.cor` se contraste >= 4,5:1 contra `#FFFFFF` e `#FAFAF9`; senão `#1C1917` | Links e destaques tipográficos sobre fundo claro |
 | `--success` | `#15803D` | Confirmação (interesse enviado, Pix copiado, animal disponível) |
@@ -177,7 +178,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 - Campo isca (`site`) totalmente invisível para leitores de tela e teclado (`aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`).
 - Barras de progresso de campanhas usam `role="progressbar"` com `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax` e rótulo legível.
 - Texto redimensionável até `200%` sem perda de conteúdo ou sobreposição.
-- Verificação automatizada com `@axe-core/playwright` no CI em todas as rotas e estados + revisão manual de teclado e VoiceOver antes de cada marco (ver [docs/TESTING.md](docs/TESTING.md)).
+- Verificação automatizada com `@axe-core/playwright` no CI em todas as rotas e estados + checklist completo em [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) e revisão manual de teclado e VoiceOver antes de cada marco (ver [docs/TESTING.md](docs/TESTING.md)).
 
 ## 7. Conteúdo e microcopy
 - Idioma da UI: `pt-BR` (somente português brasileiro no MVP).
