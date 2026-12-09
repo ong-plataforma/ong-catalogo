@@ -18,6 +18,7 @@
 
   /* Destaque dinâmico da ONG (padrão #0F766E; sobrescrito por /{slug}) */
   --ong-accent: #0f766e;
+  --ong-accent-hover: #0d6861;
   --ong-accent-foreground: #ffffff;
   --ong-accent-text: #0f766e;
 

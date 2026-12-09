@@ -72,15 +72,43 @@ export function getAccessibleAccentText(accentHex: string): string {
 
 export interface OngThemeTokens {
   accent: string;
+  accentHover: string;
   accentForeground: "#FFFFFF" | "#000000";
   accentText: string;
 }
 
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (value: number) => Math.max(0, Math.min(255, Math.round(value)));
+  return `#${[clamp(r), clamp(g), clamp(b)]
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`;
+}
+
+/**
+ * Computes a hover background color that moves away from the foreground color
+ * (darker for white text, lighter for black text) so WCAG contrast on hover
+ * is always equal to or higher than the resting state.
+ */
+export function getAccessibleHoverAccent(
+  accentHex: string,
+  foreground: "#FFFFFF" | "#000000",
+): string {
+  const { r, g, b } = hexToRgb(accentHex);
+  const amount = 0.12;
+  if (foreground === "#FFFFFF") {
+    return rgbToHex(r * (1 - amount), g * (1 - amount), b * (1 - amount));
+  }
+  return rgbToHex(r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount);
+}
+
 export function resolveOngTheme(cor: string | null | undefined): OngThemeTokens {
   const accent = normalizeHexColor(cor);
+  const accentForeground = getBestForeground(accent);
   return {
     accent,
-    accentForeground: getBestForeground(accent),
+    accentHover: getAccessibleHoverAccent(accent, accentForeground),
+    accentForeground,
     accentText: getAccessibleAccentText(accent),
   };
 }
@@ -89,6 +117,7 @@ export function buildOngThemeStyle(cor: string | null | undefined): CSSPropertie
   const tokens = resolveOngTheme(cor);
   return {
     "--ong-accent": tokens.accent,
+    "--ong-accent-hover": tokens.accentHover,
     "--ong-accent-foreground": tokens.accentForeground,
     "--ong-accent-text": tokens.accentText,
   } as CSSProperties;

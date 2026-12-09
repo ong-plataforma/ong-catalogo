@@ -8,7 +8,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        accent: "bg-[var(--ong-accent)] text-[var(--ong-accent-foreground)] hover:opacity-92",
+        accent:
+          "bg-[var(--ong-accent)] text-[var(--ong-accent-foreground)] hover:bg-[var(--ong-accent-hover)]",
         primary:
           "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]",
         secondary:

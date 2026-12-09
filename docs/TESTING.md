@@ -31,7 +31,7 @@ Uma linha para cada parte existente em [ARCHITECTURE.md](ARCHITECTURE.md).
 - Aceitação: cada critério de aceite das histórias US-06, US-07, US-10 e US-11 em [PRD.md](PRD.md) possui ao menos um teste automatizado mapeado na seção [Rastreabilidade](#5-rastreabilidade).
 - Exploratório: antes de cada marco de demonstração (semanas 7 e 9), sessão guiada de 30 minutos em celular real/emulado (390px) e desktop testando duas ONGs com cores contrastantes (uma escura, uma clara), leitor de tela (VoiceOver) e navegação só por teclado.
 - Não funcionais:
-  - Acessibilidade: `@axe-core/playwright` com padrão `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` (zero violações críticas ou sérias) em todas as rotas e estados + checklist manual de teclado e LBI (issue #6).
+  - Acessibilidade: `@axe-core/playwright` com padrão `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` (zero violações críticas ou sérias) em todas as rotas e estados + checklist WCAG 2.2 AA e LBI em [ACCESSIBILITY.md](ACCESSIBILITY.md) (issue #6).
   - Desempenho: meta LCP < 2,5 s, CLS < 0,1, Lighthouse Performance >= 90 e Accessibility >= 95 (rodando em preview/nightly).
   - Segurança: `yarn audit` + `gitleaks` + teste garantindo que nome e telefone do formulário de interesse não aparecem na URL nem em `console.log`/`console.error`.
   - Compatibilidade: Chromium (desktop 1280x800 e mobile 390x844) obrigatório no CI; Safari/WebKit verificado antes da demonstração.

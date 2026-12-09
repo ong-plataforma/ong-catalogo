@@ -63,16 +63,28 @@ describe("theme contrast and WCAG helpers", () => {
     }
   });
 
-  it("builds CSS custom properties for ONG theme", () => {
+  it("builds CSS custom properties for ONG theme and keeps hover contrast >= resting contrast", () => {
     const darkTheme = resolveOngTheme("#0F766E");
-    expect(darkTheme).toEqual({
-      accent: "#0F766E",
-      accentForeground: "#FFFFFF",
-      accentText: "#0F766E",
-    });
+    expect(darkTheme.accent).toBe("#0F766E");
+    expect(darkTheme.accentForeground).toBe("#FFFFFF");
+    expect(darkTheme.accentText).toBe("#0F766E");
+    expect(contrastRatio(darkTheme.accentHover, darkTheme.accentForeground)).toBeGreaterThanOrEqual(
+      contrastRatio(darkTheme.accent, darkTheme.accentForeground),
+    );
+
+    for (const color of ["#0F766E", "#B45309", "#F59E0B", "#1C1917", "#FDE047", "#E7E5E4"]) {
+      const resolved = resolveOngTheme(color);
+      expect(contrastRatio(resolved.accentHover, resolved.accentForeground)).toBeGreaterThanOrEqual(
+        contrastRatio(resolved.accent, resolved.accentForeground),
+      );
+      expect(contrastRatio(resolved.accentHover, resolved.accentForeground)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
 
     const lightStyle = buildOngThemeStyle("#F59E0B") as Record<string, string>;
     expect(lightStyle["--ong-accent"]).toBe("#F59E0B");
+    expect(lightStyle["--ong-accent-hover"]).toMatch(/^#[0-9A-F]{6}$/);
     expect(lightStyle["--ong-accent-foreground"]).toBe("#000000");
     expect(lightStyle["--ong-accent-text"]).toBe("#1C1917");
   });

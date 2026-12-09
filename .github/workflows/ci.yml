@@ -32,5 +32,24 @@ jobs:
       - name: Testes
         run: yarn test
 
-      # Sem passo de build: a Vercel já faz isso no preview de cada PR.
-      # Repetir aqui dobra o tempo sem cobrir nada novo.
+  e2e-a11y:
+    name: E2E · Acessibilidade (Playwright + axe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          # sem cache: lockfile não é versionado (regra global)
+
+      - run: yarn install
+
+      - name: Instalar Chromium (Playwright)
+        run: yarn playwright install --with-deps chromium
+
+      - name: Build para E2E
+        run: yarn build
+
+      - name: E2E e acessibilidade (desktop e 390px)
+        run: yarn test:e2e
