@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <rect width="800" height="600" fill="#EAECEF"/>
+  <circle cx="185" cy="145" r="95" fill="#DFE3E8"/>
+  <ellipse cx="400" cy="515" rx="195" ry="30" fill="#D5DAE1"/>
+  <!-- Tail curled to the right -->
+  <path d="M485 480C560 480 595 432 574 378C560 342 528 342 522 368" stroke="#646973" stroke-width="26" stroke-linecap="round"/>
+  <!-- Body -->
+  <path d="M300 508C308 408 336 346 400 346C464 346 492 408 500 508H300Z" fill="#7D838E"/>
+  <path d="M362 360C382 354 418 354 438 360C445 415 430 468 400 474C370 468 355 415 362 360Z" fill="#E8EAEE"/>
+  <!-- Ears -->
+  <path d="M312 222L322 122L384 176Z" fill="#646973"/>
+  <path d="M322 204L329 144L368 178Z" fill="#D9B4B0"/>
+  <path d="M488 222L478 122L416 176Z" fill="#646973"/>
+  <path d="M478 204L471 144L432 178Z" fill="#D9B4B0"/>
+  <!-- Head -->
+  <ellipse cx="400" cy="252" rx="102" ry="92" fill="#8B919C"/>
+  <!-- Tabby forehead stripes -->
+  <path d="M400 166V202" stroke="#525761" stroke-width="7" stroke-linecap="round"/>
+  <path d="M376 172L382 200" stroke="#525761" stroke-width="6" stroke-linecap="round"/>
+  <path d="M424 172L418 200" stroke="#525761" stroke-width="6" stroke-linecap="round"/>
+  <!-- Cheek stripes -->
+  <path d="M306 254H336" stroke="#525761" stroke-width="5" stroke-linecap="round"/>
+  <path d="M310 272H338" stroke="#525761" stroke-width="5" stroke-linecap="round"/>
+  <path d="M464 254H494" stroke="#525761" stroke-width="5" stroke-linecap="round"/>
+  <path d="M462 272H490" stroke="#525761" stroke-width="5" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <ellipse cx="358" cy="244" rx="16" ry="18" fill="#4D7C5F"/>
+  <ellipse cx="442" cy="244" rx="16" ry="18" fill="#4D7C5F"/>
+  <ellipse cx="358" cy="244" rx="7" ry="13" fill="#1C1917"/>
+  <ellipse cx="442" cy="244" rx="7" ry="13" fill="#1C1917"/>
+  <circle cx="353" cy="238" r="4" fill="#FFFFFF"/>
+  <circle cx="437" cy="238" r="4" fill="#FFFFFF"/>
+  <!-- Nose & mouth -->
+  <path d="M390 276H410L400 288Z" fill="#C48783"/>
+  <path d="M400 288V296C395 303 386 303 380 298" stroke="#292524" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M400 296C405 303 414 303 420 298" stroke="#292524" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <path d="M342 284L266 276M340 294L268 298" stroke="#57534E" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M458 284L534 276M460 294L532 298" stroke="#57534E" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Paws -->
+  <ellipse cx="352" cy="508" rx="28" ry="16" fill="#E8EAEE"/>
+  <ellipse cx="448" cy="508" rx="28" ry="16" fill="#E8EAEE"/>
+</svg>

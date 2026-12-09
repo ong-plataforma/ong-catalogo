@@ -1,33 +1,25 @@
-# design/ — protótipos e aprovação
+# design/ — identidade, protótipos e capturas
 
-Aqui vivem os artefatos de design de Adote um Vira Lata: Catálogo. O sistema de design em si (tokens, componentes, regras) está em [../DESIGN.md](../DESIGN.md).
+Aqui vivem os artefatos visuais de **Plataforma de adoção: Catálogo**. O sistema de design completo (tokens, tipografia, componentes e regras de acessibilidade) está em [../DESIGN.md](../DESIGN.md).
+
+Status: provisório, pendente de revisão (2026-12-08).
 
 ## Estrutura
 
 | Caminho | Conteúdo |
 |---|---|
-| `telas.md` | Inventário de telas com status de aprovação. Fonte de verdade do que pode ser implementado |
-| `prototypes/` | Protótipos (HTML, exportações do Figma/canvas, links). Um por tela ou fluxo |
-| `screenshots/` | Capturas da implementação, para comparar com o protótipo aprovado |
-| `brand/` | Logo, ícones e arquivos mestre (criar quando existirem) |
-| `components.md` | Anatomia e regras de uso de cada componente (opcional, ou usar Storybook) |
+| [telas.md](telas.md) | Inventário de telas, rotas, estados prototipados, links e status de revisão |
+| [brand/](brand/) | Marca neutra **Plataforma de Adoção** (`logo-*.svg`), fallback de ONG e ilustrações próprias (`illustrations/`) |
+| [prototypes/](prototypes/) | Protótipos HTML estáticos (um por tela) com alternador de estados e alternador de cor de ONG fictícia |
+| [screenshots/](screenshots/) | Capturas em desktop (`1280 px`) e mobile (`390 px`) de cada protótipo |
 
-## Regra
+## Como visualizar os protótipos
+- Abra qualquer arquivo `design/prototypes/t0*.html` no navegador.
+- A barra superior escura permite alternar entre todos os estados (`Padrão`, `Vazio`, `Carregando`, `Erro`, etc.) e entre duas ONGs fictícias (*Instituto Patas do Sul* `#0F766E` e *Abrigo Raio de Sol* `#F59E0B`) para conferir o cálculo de contraste WCAG.
+- Adicione `?clean=1` na URL para ocultar a barra do protótipo (usado na geração das capturas em `screenshots/`).
 
-IDV primeiro: a linha B00 de `telas.md` (logo ou ícone, paleta, tipografia, regras de uso em `DESIGN.md` §1 e arquivos em `brand/`) precisa estar `aprovada` antes de prototipar a primeira tela.
-
-Tela sem status `aprovada` em `telas.md` não é implementada. Isso vale para tela nova e para mudança visual relevante em tela existente.
-
-## Passo a passo
-
-1. Escolher a tela em `telas.md` (ou adicionar uma linha) e ligar à história do PRD.
-2. Prototipar com tokens e componentes do `DESIGN.md`. Cobrir padrão, vazio, carregando e erro, em todos os breakpoints/plataformas do projeto.
-3. Salvar ou linkar o protótipo em `prototypes/` e mudar o status para `em revisão`.
-4. Lucas revisa. Ajustes voltam ao passo 2. Aprovado: status `aprovada`, com data e link.
-5. Implementar em branch própria. O PR cita a linha de `telas.md` e anexa captura da implementação.
-6. Comparar implementação e protótipo. Divergência intencional atualiza o protótipo (e o `DESIGN.md`) antes do merge.
-7. Depois do merge, status `implementada`.
-
-## Status
-
-`rascunho` -> `em revisão` -> `aprovada` -> `implementada`. Mudança de requisito em tela já aprovada volta para `em revisão`.
+## Fluxo de revisão
+1. Cada tela nasce a partir das histórias de [../docs/PRD.md](../docs/PRD.md) e do contrato `../ong-api/openapi.yaml`.
+2. Os protótipos usam exclusivamente os tokens definidos em [../DESIGN.md](../DESIGN.md) e cobrem padrão, vazio, carregando e erro em desktop (`1280 px`) e mobile (`390 px`).
+3. Durante o MVP provisório, todos os itens permanecem com status `provisório, pendente de revisão (2026-12-08)` até a revisão final do Lucas.
+4. Alterações visuais na implementação mantêm o protótipo e o `DESIGN.md` sincronizados no mesmo PR.

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoiar com Pix — Instituto Patas do Sul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    .donate-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .pix-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .pix-grid {
+        grid-template-columns: 268px minmax(0, 1fr);
+        gap: 32px;
+      }
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      width: 236px;
+      height: 236px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-caption {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .pix-details {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .code-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .code-field__label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .code-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pix-copy-wrap .btn {
+      width: 100%;
+    }
+
+    @media (min-width: 560px) {
+      .code-row--inline {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .pix-copy-wrap .btn {
+        width: auto;
+      }
+    }
+
+    .code-box {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--foreground);
+      word-break: break-all;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .copy-feedback {
+      min-height: 20px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--success);
+    }
+
+    .campaigns-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .campaigns-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .campaigns-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .campaign-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-1);
+    }
+
+    .campaign-card__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .campaign-card__title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .campaign-card__desc {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .progress-block {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-numbers {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+
+    .progress-raised {
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--ong-accent);
+      border-radius: var(--radius-full);
+      transition: width var(--dur-slow) var(--ease-out);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="proto-bar" role="region" aria-label="Controles do protótipo">
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">T05 · Doar (/{slug}/doar):</span>
+      <button class="proto-bar__btn" data-state-btn="default" aria-pressed="true">Padrão</button>
+      <button class="proto-bar__btn" data-state-btn="empty-campaigns" aria-pressed="false">Sem campanhas</button>
+      <button class="proto-bar__btn" data-state-btn="empty-pix" aria-pressed="false">Sem chave Pix</button>
+      <button class="proto-bar__btn" data-state-btn="loading" aria-pressed="false">Carregando</button>
+      <button class="proto-bar__btn" data-state-btn="error" aria-pressed="false">Erro</button>
+    </div>
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">ONG:</span>
+      <button class="proto-bar__btn" data-ong-btn="patas" aria-pressed="true">Patas do Sul (#0F766E)</button>
+      <button class="proto-bar__btn" data-ong-btn="sol" aria-pressed="false">Raio de Sol (#F59E0B)</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__bar" aria-hidden="true"></div>
+    <div class="container site-header__inner">
+      <a class="ong-brand" href="t01-lista-animais.html">
+        <span class="ong-brand__avatar" data-ong-sigla aria-hidden="true">PS</span>
+        <span class="ong-brand__name" data-ong-name>Instituto Patas do Sul</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a class="site-nav__link" href="t01-lista-animais.html">Animais</a>
+        <a class="site-nav__link" href="t05-doacao-pix.html" aria-current="page">Doar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="site-main">
+    <div class="container">
+      <div class="donate-stack">
+        <div>
+          <h1 class="page-title">Apoie com Pix</h1>
+          <p class="lead">Sua contribuição ajuda nos resgates, ração e cuidados veterinários de <span data-ong-name>Instituto Patas do Sul</span>.</p>
+        </div>
+
+        <div class="alert alert--info" role="note">
+          <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div class="alert__body">
+            <span class="alert__title">Doação direta para a ONG</span>
+            <span>O dinheiro vai direto para a conta de <span data-ong-name>Instituto Patas do Sul</span>. A Plataforma de Adoção não recebe, não intermedia valores e não registra dados de doadores.</span>
+          </div>
+        </div>
+
+        <!-- ESTADO PADRÃO E SEM CAMPANHAS (BLOCO PIX ATIVO) -->
+        <section class="panel" data-state-panel="default, empty-campaigns" aria-labelledby="pix-heading">
+          <h2 id="pix-heading" class="section-title" style="margin-bottom:20px;">Dados para doação via Pix</h2>
+
+          <div class="pix-grid">
+            <div class="qr-box">
+              <div class="qr-frame">
+                <!-- QR Code gerado localmente a partir de pix.copia_e_cola -->
+                <svg id="pix-qr-svg" viewBox="0 0 29 29" width="204" height="204" shape-rendering="crispEdges" role="img" aria-label="QR Code Pix para doação direta à ONG">
+                  <rect width="29" height="29" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span class="qr-caption">Aponte a câmera no app do seu banco</span>
+            </div>
+
+            <div class="pix-details">
+              <div class="code-field">
+                <span class="code-field__label">Chave Pix (CNPJ)</span>
+                <div class="code-row code-row--inline">
+                  <code class="code-box" id="pix-chave">12.345.678/0001-90</code>
+                  <button type="button" class="btn btn--secondary" data-copy-target="pix-chave" data-copy-label="Chave Pix copiada.">Copiar chave</button>
+                </div>
+              </div>
+
+              <div class="code-field">
+                <span class="code-field__label">Pix copia e cola</span>
+                <div class="code-row">
+                  <code class="code-box" id="pix-copia">00020126360014BR.GOV.BCB.PIX0114123456780001905204000053039865802BR5922INSTITUTO PATAS DO SUL6008CURITIBA62070503***6304A9F2</code>
+                  <div class="pix-copy-wrap">
+                    <button type="button" class="btn btn--accent btn--lg" data-copy-target="pix-copia" data-copy-label="Código Pix copia e cola copiado.">Copiar código Pix</button>
+                  </div>
+                </div>
+                <div class="copy-feedback" id="copy-status" role="status" aria-live="polite"></div>
+              </div>
+
+              <ol class="steps-list">
+                <li>Abra o aplicativo do seu banco e acesse a área Pix.</li>
+                <li>Escaneie o QR Code ou escolha a opção <strong>Pix Copia e Cola</strong>.</li>
+                <li>Confira o nome de <span data-ong-name>Instituto Patas do Sul</span> e informe o valor que desejar doar.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- ESTADO SEM CHAVE PIX -->
+        <section class="state-card hidden" data-state-panel="empty-pix" aria-labelledby="no-pix-title" style="max-width:none; margin:0;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#57534E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h6"></path>
+          </svg>
+          <h2 id="no-pix-title" class="section-title">Chave Pix ainda não cadastrada</h2>
+          <p><span data-ong-name>Instituto Patas do Sul</span> ainda não publicou uma chave Pix neste catálogo. Enquanto isso, você pode conhecer os animais disponíveis para adoção.</p>
+          <div class="state-card__actions">
+            <a class="btn btn--secondary" href="t01-lista-animais.html">Ver animais para adoção</a>
+          </div>
+        </section>
+
+        <!-- CAMPANHAS ATIVAS (PADRÃO E SEM PIX) -->
+        <section data-state-panel="default, empty-pix" aria-labelledby="camp-heading">
+          <div class="campaigns-header">
+            <h2 id="camp-heading" class="section-title">Campanhas ativas</h2>
+            <p class="muted" style="font-size:0.875rem;">Os valores arrecadados são atualizados manualmente pela equipe financeira da ONG.</p>
+          </div>
+
+          <div class="campaigns-grid">
+            <article class="campaign-card">
+              <div class="campaign-card__top">
+                <h3 class="campaign-card__title">Castração solidária de verão</h3>
+                <span class="badge badge--neutral tabular">61%</span>
+              </div>
+              <p class="campaign-card__desc">Custeio de 14 castrações e exames pré-operatórios para cães e gatos resgatados recentemente pela equipe.</p>
+              <div class="progress-block">
+                <div class="progress-numbers tabular">
+                  <span class="progress-raised">R$ 2.150,00 arrecadados</span>
+                  <span class="muted">Meta: R$ 3.500,00</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-label="Progresso da campanha Castração solidária de verão" aria-valuenow="61" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-fill" style="width:61%;"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="campaign-card">
+              <div class="campaign-card__top">
+                <h3 class="campaign-card__title">Ração especial para filhotes</h3>
+                <span class="badge badge--success tabular">100%</span>
+              </div>
+              <p class="campaign-card__desc">Compra de 120 kg de ração de filhotes e suplementação para a ninhada recém-chegada ao lar temporário.</p>
+              <div class="progress-block">
+                <div class="progress-numbers tabular">
+                  <span class="progress-raised">R$ 1.200,00 arrecadados</span>
+                  <span class="muted">Meta: R$ 1.200,00</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-label="Progresso da campanha Ração especial para filhotes" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-fill" style="width:100%;"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SEM CAMPANHAS ATIVAS -->
+        <section class="panel hidden" data-state-panel="empty-campaigns" aria-labelledby="no-camp-heading">
+          <h2 id="no-camp-heading" class="section-title">Campanhas ativas</h2>
+          <p class="muted" style="margin-top:8px;">Não há campanhas específicas em andamento no momento. Qualquer doação pela chave Pix acima ajuda nas despesas diárias do abrigo.</p>
+        </section>
+
+        <!-- CARREGANDO -->
+        <div class="donate-stack hidden" data-state-panel="loading" aria-busy="true" aria-label="Carregando dados de doação">
+          <div class="panel">
+            <div class="skeleton" style="height:24px; width:240px; margin-bottom:20px;"></div>
+            <div class="pix-grid">
+              <div class="skeleton" style="width:236px; height:236px; border-radius:12px;"></div>
+              <div class="pix-details">
+                <div class="skeleton" style="height:48px; width:100%;"></div>
+                <div class="skeleton" style="height:76px; width:100%;"></div>
+                <div class="skeleton" style="height:48px; width:220px; border-radius:12px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="campaigns-grid">
+            <div class="campaign-card">
+              <div class="skeleton" style="height:22px; width:70%;"></div>
+              <div class="skeleton" style="height:44px; width:100%;"></div>
+              <div class="skeleton" style="height:10px; width:100%; border-radius:9999px;"></div>
+            </div>
+            <div class="campaign-card">
+              <div class="skeleton" style="height:22px; width:64%;"></div>
+              <div class="skeleton" style="height:44px; width:100%;"></div>
+              <div class="skeleton" style="height:10px; width:100%; border-radius:9999px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ERRO -->
+        <section class="state-card hidden" data-state-panel="error" role="alert" aria-labelledby="don-err-title">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <h2 id="don-err-title" class="section-title">Não foi possível carregar os dados de doação</h2>
+          <p>Ocorreu uma falha ao buscar a chave Pix e as campanhas de <span data-ong-name>Instituto Patas do Sul</span>. Tente novamente em instantes.</p>
+          <div class="state-card__actions">
+            <button type="button" class="btn btn--primary" onclick="location.reload()">Tentar novamente</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="t04-aviso-privacidade.html">Aviso de privacidade</a>
+        <a class="site-footer__link" href="t05-doacao-pix.html" aria-current="page">Apoiar com Pix</a>
+      </div>
+      <div class="platform-credit">
+        <img src="../brand/logo-mark.svg" alt="" width="20" height="20">
+        <span>Catálogo operado por <strong>Plataforma de Adoção</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="proto.js"></script>
+  <script>
+    // Desenha uma matriz determinística 29x29 (Version 3 QR visual) a partir da string copia_e_cola
+    // para o protótipo estático; na implementação Next.js usa-se a biblioteca local `qrcode`.
+    (function renderProtoQr() {
+      const svg = document.getElementById('pix-qr-svg');
+      const payload = document.getElementById('pix-copia')?.textContent || 'PIX';
+      const N = 29;
+      const grid = Array.from({ length: N }, () => Array(N).fill(false));
+
+      function finder(ox, oy) {
+        for (let y = 0; y < 7; y++) {
+          for (let x = 0; x < 7; x++) {
+            const border = x === 0 || x === 6 || y === 0 || y === 6;
+            const center = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+            grid[oy + y][ox + x] = border || center;
+          }
+        }
+      }
+      finder(0, 0);
+      finder(N - 7, 0);
+      finder(0, N - 7);
+
+      // Alignment pattern (20..24)
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 5; x++) {
+          const border = x === 0 || x === 4 || y === 0 || y === 4;
+          const center = x === 2 && y === 2;
+          grid[20 + y][20 + x] = border || center;
+        }
+      }
+
+      // Timing patterns
+      for (let i = 8; i < N - 8; i++) {
+        grid[6][i] = i % 2 === 0;
+        grid[i][6] = i % 2 === 0;
+      }
+
+      function reserved(x, y) {
+        if (x < 8 && y < 8) return true;
+        if (x >= N - 8 && y < 8) return true;
+        if (x < 8 && y >= N - 8) return true;
+        if (x >= 20 && x <= 24 && y >= 20 && y <= 24) return true;
+        if (x === 6 || y === 6) return true;
+        return false;
+      }
+
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          if (reserved(x, y)) continue;
+          hash ^= (x * 31 + y * 17);
+          hash = Math.imul(hash, 16777619);
+          grid[y][x] = ((hash >>> 0) % 100) < 48;
+        }
+      }
+
+      const ns = 'http://www.w3.org/2000/svg';
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          if (!grid[y][x]) continue;
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', x);
+          rect.setAttribute('y', y);
+          rect.setAttribute('width', 1);
+          rect.setAttribute('height', 1);
+          rect.setAttribute('fill', '#000000');
+          svg.appendChild(rect);
+        }
+      }
+    })();
+
+    // Cópia acessível com feedback em aria-live
+    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        const status = document.getElementById('copy-status');
+        if (target && navigator.clipboard) {
+          try { await navigator.clipboard.writeText(target.textContent.trim()); } catch {}
+        }
+        status.textContent = btn.dataset.copyLabel;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aviso de privacidade — Instituto Patas do Sul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    .doc-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .doc-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .prose {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      max-width: 68ch;
+    }
+
+    .prose section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prose p, .prose li {
+      color: var(--foreground);
+      line-height: 1.68;
+    }
+
+    .prose ul {
+      margin: 4px 0 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .contact-box__role {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .contact-box__name {
+      font-weight: 600;
+    }
+
+    .contact-box__email {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="proto-bar" role="region" aria-label="Controles do protótipo">
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">T04 · Privacidade (/{slug}/privacidade):</span>
+      <button class="proto-bar__btn" data-state-btn="default" aria-pressed="true">Padrão</button>
+      <button class="proto-bar__btn" data-state-btn="loading" aria-pressed="false">Carregando</button>
+      <button class="proto-bar__btn" data-state-btn="error" aria-pressed="false">Erro / 404</button>
+    </div>
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">ONG:</span>
+      <button class="proto-bar__btn" data-ong-btn="patas" aria-pressed="true">Patas do Sul (#0F766E)</button>
+      <button class="proto-bar__btn" data-ong-btn="sol" aria-pressed="false">Raio de Sol (#F59E0B)</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__bar" aria-hidden="true"></div>
+    <div class="container site-header__inner">
+      <a class="ong-brand" href="t01-lista-animais.html">
+        <span class="ong-brand__avatar" data-ong-sigla aria-hidden="true">PS</span>
+        <span class="ong-brand__name" data-ong-name>Instituto Patas do Sul</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a class="site-nav__link" href="t01-lista-animais.html">Animais</a>
+        <a class="site-nav__link" href="t05-doacao-pix.html">Doar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="site-main">
+    <div class="container container--narrow">
+      <a class="back-link" href="t01-lista-animais.html">← Voltar para o catálogo</a>
+
+      <!-- ESTADO PADRÃO -->
+      <article data-state-panel="default">
+        <header class="doc-header">
+          <h1 class="page-title">Aviso de privacidade</h1>
+          <p class="lead">Como <span data-ong-name>Instituto Patas do Sul</span> trata os dados enviados pelo catálogo de adoção, em conformidade com a LGPD (Lei nº 13.709/2018).</p>
+          <span class="doc-meta">Versão do aviso: 2026-12-08</span>
+        </header>
+
+        <div class="prose">
+          <section aria-labelledby="sec-quem">
+            <h2 id="sec-quem" class="section-title">Quem é responsável pelos seus dados</h2>
+            <p><strong><span data-ong-name>Instituto Patas do Sul</span></strong> atua como <strong>controladora</strong> dos dados pessoais enviados no formulário de interesse em adoção. A <strong>Plataforma de Adoção</strong> atua como <strong>operadora</strong>, fornecendo a infraestrutura técnica do catálogo e do painel da ONG.</p>
+          </section>
+
+          <section aria-labelledby="sec-dados">
+            <h2 id="sec-dados" class="section-title">Quais dados coletamos e para quê</h2>
+            <ul>
+              <li><strong>Nome e telefone:</strong> coletados somente quando você preenche o formulário de interesse em um animal, para que a equipe de coordenação ou cuidado e saúde da ONG responda ao seu pedido de adoção e continue o atendimento pelo WhatsApp.</li>
+              <li><strong>Registros técnicos de acesso (IP, data e hora):</strong> mantidos exclusivamente para segurança do sistema e prevenção a envios abusivos.</li>
+              <li><strong>Navegação e doações:</strong> você não precisa criar conta para ver o catálogo. Nas doações por Pix, o pagamento vai direto para a conta da ONG — a plataforma não recebe nem registra dados de doadores.</li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="sec-base">
+            <h2 id="sec-base" class="section-title">Base legal e limites de uso</h2>
+            <p>O tratamento dos dados do formulário de interesse fundamenta-se em procedimentos preliminares relacionados à adoção a pedido do titular (LGPD, art. 7º, V). Seus dados <strong>não</strong> são publicados no catálogo, não são compartilhados com outras ONGs e não são usados para divulgação ou campanhas promocionais.</p>
+            <p>A adoção é restrita a maiores de 18 anos. Por isso pedimos apenas a confirmação de maioridade, sem coletar sua data de nascimento.</p>
+          </section>
+
+          <section aria-labelledby="sec-prazo">
+            <h2 id="sec-prazo" class="section-title">Por quanto tempo guardamos os dados</h2>
+            <ul>
+              <li><strong>Pedidos de interesse em adoção:</strong> eliminados automaticamente 12 meses após o encerramento do pedido, ou antes caso você solicite a exclusão.</li>
+              <li><strong>Registros de acesso:</strong> mantidos por 6 meses para fins de segurança.</li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="sec-direitos">
+            <h2 id="sec-direitos" class="section-title">Seus direitos como titular</h2>
+            <p>Nos termos do art. 18 da LGPD, você pode solicitar a qualquer momento a confirmação do tratamento, o acesso, a exportação, a correção ou a eliminação dos seus dados pessoais. A coordenação da ONG responde às solicitações em até 15 dias.</p>
+          </section>
+
+          <section aria-labelledby="sec-contato">
+            <h2 id="sec-contato" class="section-title">Canais de contato</h2>
+            <p>Para exercer seus direitos ou tirar dúvidas sobre privacidade, fale diretamente com a ONG controladora ou com o canal de privacidade da operadora:</p>
+
+            <div class="contact-grid">
+              <div class="contact-box">
+                <span class="contact-box__role">Controladora (ONG)</span>
+                <span class="contact-box__name" data-ong-name>Instituto Patas do Sul</span>
+                <a class="contact-box__email" data-ong-email href="mailto:privacidade@patasdosul.exemplo">privacidade@patasdosul.exemplo</a>
+              </div>
+              <div class="contact-box">
+                <span class="contact-box__role">Operadora técnica</span>
+                <span class="contact-box__name">Plataforma de Adoção</span>
+                <a class="contact-box__email" href="mailto:privacidade@plataformadeadocao.exemplo">privacidade@plataformadeadocao.exemplo</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- ESTADO CARREGANDO -->
+      <div class="hidden" data-state-panel="loading" aria-busy="true" aria-label="Carregando aviso de privacidade">
+        <div class="doc-header">
+          <div class="skeleton" style="height:34px; width:55%;"></div>
+          <div class="skeleton" style="height:20px; width:85%;"></div>
+          <div class="skeleton" style="height:16px; width:180px;"></div>
+        </div>
+        <div class="prose">
+          <div class="skeleton" style="height:24px; width:45%;"></div>
+          <div class="skeleton" style="height:72px; width:100%;"></div>
+          <div class="skeleton" style="height:24px; width:52%;"></div>
+          <div class="skeleton" style="height:96px; width:100%;"></div>
+        </div>
+      </div>
+
+      <!-- ESTADO ERRO / 404 -->
+      <section class="state-card hidden" data-state-panel="error" role="alert" aria-labelledby="priv-err-title">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <h1 id="priv-err-title" class="section-title">Não foi possível carregar o aviso de privacidade</h1>
+        <p>Verifique o endereço acessado ou tente novamente em alguns instantes.</p>
+        <div class="state-card__actions">
+          <button type="button" class="btn btn--primary" onclick="location.reload()">Tentar novamente</button>
+          <a class="btn btn--secondary" href="t01-lista-animais.html">Ir para o catálogo</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="t04-aviso-privacidade.html" aria-current="page">Aviso de privacidade</a>
+        <a class="site-footer__link" href="t05-doacao-pix.html">Apoiar com Pix</a>
+      </div>
+      <div class="platform-credit">
+        <img src="../brand/logo-mark.svg" alt="" width="20" height="20">
+        <span>Catálogo operado por <strong>Plataforma de Adoção</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="proto.js"></script>
+</body>
+</html>

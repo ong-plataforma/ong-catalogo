@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <rect width="800" height="600" fill="#ECEAE4"/>
+  <!-- Soft studio backdrop shapes -->
+  <circle cx="640" cy="140" r="110" fill="#E2DFD7"/>
+  <ellipse cx="400" cy="515" rx="220" ry="34" fill="#DDD9D0"/>
+  <!-- Body -->
+  <path d="M275 510C285 405 322 340 400 340C478 340 515 405 525 510H275Z" fill="#C98A4B"/>
+  <!-- Chest patch -->
+  <path d="M352 355C370 348 430 348 448 355C458 415 438 475 400 482C362 475 342 415 352 355Z" fill="#F2DEC4"/>
+  <!-- Collar / Bandana -->
+  <path d="M326 352C368 372 432 372 474 352L464 388C430 406 410 426 400 434C390 426 370 406 336 388L326 352Z" fill="#0F766E"/>
+  <circle cx="400" cy="382" r="10" fill="#E7E5E4"/>
+  <!-- Ears -->
+  <path d="M312 184C268 190 238 242 246 300C252 336 286 340 306 310C318 292 320 245 320 212L312 184Z" fill="#9E622C"/>
+  <path d="M488 184C532 190 562 242 554 300C548 336 514 340 494 310C482 292 480 245 480 212L488 184Z" fill="#9E622C"/>
+  <!-- Head -->
+  <rect x="304" y="150" width="192" height="205" rx="92" fill="#D59555"/>
+  <!-- Snout -->
+  <ellipse cx="400" cy="290" rx="58" ry="44" fill="#F2DEC4"/>
+  <!-- Nose -->
+  <path d="M380 272C380 263 390 259 400 259C410 259 420 263 420 272C420 282 409 292 400 292C391 292 380 282 380 272Z" fill="#292524"/>
+  <ellipse cx="394" cy="268" rx="6" ry="3.5" fill="#57534E"/>
+  <!-- Mouth & happy smile -->
+  <path d="M400 292V304" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+  <path d="M376 304C384 316 394 316 400 306C406 316 416 316 424 304" stroke="#292524" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Eyes -->
+  <circle cx="358" cy="236" r="13" fill="#1C1917"/>
+  <circle cx="442" cy="236" r="13" fill="#1C1917"/>
+  <circle cx="354" cy="231" r="4.5" fill="#FFFFFF"/>
+  <circle cx="438" cy="231" r="4.5" fill="#FFFFFF"/>
+  <!-- Eyebrows -->
+  <path d="M342 208C350 201 365 201 373 206" stroke="#9E622C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M427 206C435 201 450 201 458 208" stroke="#9E622C" stroke-width="5" stroke-linecap="round"/>
+  <!-- Front paws -->
+  <ellipse cx="335" cy="508" rx="34" ry="20" fill="#E6BE8E"/>
+  <ellipse cx="465" cy="508" rx="34" ry="20" fill="#E6BE8E"/>
+</svg>

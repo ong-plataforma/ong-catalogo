@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipoca — Instituto Patas do Sul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    .animal-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .animal-layout {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 32px;
+      }
+    }
+
+    .gallery__main {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .gallery__main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery__empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 100%;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    .gallery__thumbs {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gallery__thumb {
+      width: 84px;
+      height: 64px;
+      padding: 0;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      background: var(--surface-subtle);
+      cursor: pointer;
+    }
+
+    .gallery__thumb[aria-pressed="true"] {
+      border-color: var(--ong-accent);
+    }
+
+    .gallery__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .summary-card {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .summary-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 0;
+    }
+
+    .spec-item {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .spec-item dt {
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .spec-item dd {
+      margin: 2px 0 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .cta-note {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .story-section {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      max-width: 68ch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-section p {
+      color: var(--foreground);
+      line-height: 1.68;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="proto-bar" role="region" aria-label="Controles do protótipo">
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">T02 · Animal (/{slug}/animais/{id}):</span>
+      <button class="proto-bar__btn" data-state-btn="default" aria-pressed="true">Padrão</button>
+      <button class="proto-bar__btn" data-state-btn="tratamento" aria-pressed="false">Em tratamento</button>
+      <button class="proto-bar__btn" data-state-btn="sem-foto" aria-pressed="false">Sem foto</button>
+      <button class="proto-bar__btn" data-state-btn="loading" aria-pressed="false">Carregando</button>
+      <button class="proto-bar__btn" data-state-btn="error" aria-pressed="false">Não encontrado (404)</button>
+    </div>
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">ONG:</span>
+      <button class="proto-bar__btn" data-ong-btn="patas" aria-pressed="true">Patas do Sul (#0F766E)</button>
+      <button class="proto-bar__btn" data-ong-btn="sol" aria-pressed="false">Raio de Sol (#F59E0B)</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__bar" aria-hidden="true"></div>
+    <div class="container site-header__inner">
+      <a class="ong-brand" href="t01-lista-animais.html">
+        <span class="ong-brand__avatar" data-ong-sigla aria-hidden="true">PS</span>
+        <span class="ong-brand__name" data-ong-name>Instituto Patas do Sul</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a class="site-nav__link" href="t01-lista-animais.html" aria-current="page">Animais</a>
+        <a class="site-nav__link" href="t05-doacao-pix.html">Doar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="site-main">
+    <div class="container">
+      <a class="back-link" href="t01-lista-animais.html">← Voltar para a lista de animais</a>
+
+      <!-- ESTADO PADRÃO -->
+      <article data-state-panel="default">
+        <div class="animal-layout">
+          <div class="gallery">
+            <div class="gallery__main">
+              <img id="main-photo" src="../brand/illustrations/dog-caramelo.svg" alt="Foto 1 de 3 de Pipoca, cão fêmea de porte médio, pelagem caramelo">
+            </div>
+            <div class="gallery__thumbs" role="group" aria-label="Fotos de Pipoca">
+              <button type="button" class="gallery__thumb" aria-pressed="true" data-photo="../brand/illustrations/dog-caramelo.svg" data-alt="Foto 1 de 3 de Pipoca, cão fêmea de porte médio, pelagem caramelo">
+                <img src="../brand/illustrations/dog-caramelo.svg" alt="">
+              </button>
+              <button type="button" class="gallery__thumb" aria-pressed="false" data-photo="../brand/illustrations/dog-caramelo-2.svg" data-alt="Foto 2 de 3 de Pipoca brincando no gramado">
+                <img src="../brand/illustrations/dog-caramelo-2.svg" alt="">
+              </button>
+              <button type="button" class="gallery__thumb" aria-pressed="false" data-photo="../brand/illustrations/dog-caramelo-3.svg" data-alt="Foto 3 de 3 de Pipoca descansando na almofada">
+                <img src="../brand/illustrations/dog-caramelo-3.svg" alt="">
+              </button>
+            </div>
+          </div>
+
+          <div class="panel summary-card">
+            <div class="summary-header">
+              <div>
+                <span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>Disponível</span>
+              </div>
+              <h1 class="display-title">Pipoca</h1>
+            </div>
+
+            <dl class="specs-grid">
+              <div class="spec-item">
+                <dt>Espécie</dt>
+                <dd>Cão</dd>
+              </div>
+              <div class="spec-item">
+                <dt>Sexo</dt>
+                <dd>Fêmea</dd>
+              </div>
+              <div class="spec-item">
+                <dt>Porte</dt>
+                <dd>Médio</dd>
+              </div>
+              <div class="spec-item">
+                <dt>Idade aproximada</dt>
+                <dd>2 anos</dd>
+              </div>
+            </dl>
+
+            <a class="btn btn--accent btn--lg btn--full" href="t03-formulario-interesse.html">Tenho interesse em adotar Pipoca</a>
+
+            <p class="cta-note">
+              Ao clicar, você informa nome e telefone, confirma maioridade e segue para a conversa no WhatsApp de <span data-ong-name>Instituto Patas do Sul</span>.
+            </p>
+          </div>
+        </div>
+
+        <section class="story-section" aria-labelledby="story-title">
+          <h2 id="story-title" class="section-title">História de Pipoca</h2>
+          <p>Pipoca chegou ao abrigo ainda filhote e cresceu acostumada com pessoas e outros cães tranquilos. Adora caminhadas curtas no fim da tarde e tirar cochilos perto de quem está por perto.</p>
+          <p>É dócil, aprende rápido com petiscos e se adapta bem tanto a casas quanto a apartamentos com rotina de passeios diários. Está castrada e com as vacinas em dia.</p>
+        </section>
+      </article>
+
+      <!-- ESTADO EM TRATAMENTO -->
+      <article class="hidden" data-state-panel="tratamento">
+        <div class="animal-layout">
+          <div class="gallery">
+            <div class="gallery__main">
+              <img src="../brand/illustrations/dog-pequeno.svg" alt="Foto 1 de 1 de Bento, cão macho de porte pequeno, pelagem clara">
+            </div>
+          </div>
+
+          <div class="panel summary-card">
+            <div class="summary-header">
+              <div>
+                <span class="badge badge--warning"><span class="badge__dot" aria-hidden="true"></span>Em tratamento</span>
+              </div>
+              <h1 class="display-title">Bento</h1>
+            </div>
+
+            <div class="alert alert--warning" role="status">
+              <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <div class="alert__body">
+                <span class="alert__title">Animal em cuidado veterinário</span>
+                <span>Bento ainda está finalizando o tratamento, mas você já pode registrar interesse para conversar com a equipe sobre a previsão de adoção.</span>
+              </div>
+            </div>
+
+            <dl class="specs-grid">
+              <div class="spec-item"><dt>Espécie</dt><dd>Cão</dd></div>
+              <div class="spec-item"><dt>Sexo</dt><dd>Macho</dd></div>
+              <div class="spec-item"><dt>Porte</dt><dd>Pequeno</dd></div>
+              <div class="spec-item"><dt>Idade aproximada</dt><dd>3 anos</dd></div>
+            </dl>
+
+            <a class="btn btn--accent btn--lg btn--full" href="t03-formulario-interesse.html">Demonstrar interesse em Bento</a>
+          </div>
+        </div>
+
+        <section class="story-section">
+          <h2 class="section-title">História de Bento</h2>
+          <p>Bento foi resgatado com alergia de pele e está respondendo muito bem aos banhos medicamentosos acompanhados pela equipe de cuidado e saúde. É calmo, carinhoso e gosta de colo.</p>
+        </section>
+      </article>
+
+      <!-- ESTADO SEM FOTO -->
+      <article class="hidden" data-state-panel="sem-foto">
+        <div class="animal-layout">
+          <div class="gallery">
+            <div class="gallery__main">
+              <div class="gallery__empty">
+                <img src="../brand/illustrations/empty-animals.svg" alt="" width="160" height="106">
+                <span>Sem foto cadastrada pela ONG</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel summary-card">
+            <div class="summary-header">
+              <div><span class="badge badge--success"><span class="badge__dot" aria-hidden="true"></span>Disponível</span></div>
+              <h1 class="display-title">Lola</h1>
+            </div>
+            <dl class="specs-grid">
+              <div class="spec-item"><dt>Espécie</dt><dd>Gato</dd></div>
+              <div class="spec-item"><dt>Sexo</dt><dd>Fêmea</dd></div>
+              <div class="spec-item"><dt>Porte</dt><dd>Pequeno</dd></div>
+              <div class="spec-item"><dt>Idade aproximada</dt><dd>Não informada</dd></div>
+            </dl>
+            <a class="btn btn--accent btn--lg btn--full" href="t03-formulario-interesse.html">Tenho interesse em adotar Lola</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- ESTADO CARREGANDO -->
+      <div class="hidden" data-state-panel="loading" aria-busy="true" aria-label="Carregando ficha do animal">
+        <div class="animal-layout">
+          <div>
+            <div class="skeleton" style="aspect-ratio:4/3; width:100%; border-radius:12px;"></div>
+            <div style="display:flex; gap:12px; margin-top:12px;">
+              <div class="skeleton" style="width:84px; height:64px;"></div>
+              <div class="skeleton" style="width:84px; height:64px;"></div>
+              <div class="skeleton" style="width:84px; height:64px;"></div>
+            </div>
+          </div>
+          <div class="panel summary-card">
+            <div class="skeleton" style="width:110px; height:26px; border-radius:9999px;"></div>
+            <div class="skeleton" style="width:60%; height:36px;"></div>
+            <div class="specs-grid">
+              <div class="skeleton" style="height:64px;"></div>
+              <div class="skeleton" style="height:64px;"></div>
+              <div class="skeleton" style="height:64px;"></div>
+              <div class="skeleton" style="height:64px;"></div>
+            </div>
+            <div class="skeleton" style="height:48px; border-radius:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESTADO ERRO / 404 -->
+      <section class="state-card hidden" data-state-panel="error" role="alert" aria-labelledby="notfound-title">
+        <img src="../brand/illustrations/empty-animals.svg" alt="" width="180" height="120">
+        <h1 id="notfound-title" class="section-title">Animal não encontrado</h1>
+        <p>Este animal pode já ter sido adotado ou não estar disponível no catálogo de <span data-ong-name>Instituto Patas do Sul</span>.</p>
+        <div class="state-card__actions">
+          <a class="btn btn--accent" href="t01-lista-animais.html">Ver animais disponíveis</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="t04-aviso-privacidade.html">Aviso de privacidade</a>
+        <a class="site-footer__link" href="t05-doacao-pix.html">Apoiar com Pix</a>
+      </div>
+      <div class="platform-credit">
+        <img src="../brand/logo-mark.svg" alt="" width="20" height="20">
+        <span>Catálogo operado por <strong>Plataforma de Adoção</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="proto.js"></script>
+  <script>
+    document.querySelectorAll('.gallery__thumb').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const main = document.getElementById('main-photo');
+        main.src = btn.dataset.photo;
+        main.alt = btn.dataset.alt;
+        document.querySelectorAll('.gallery__thumb').forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

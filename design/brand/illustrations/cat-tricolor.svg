@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <rect width="800" height="600" fill="#F0EAE5"/>
+  <circle cx="620" cy="150" r="96" fill="#E6DDD6"/>
+  <ellipse cx="400" cy="514" rx="190" ry="28" fill="#DFD5CC"/>
+  <!-- Body (white base with calico patches) -->
+  <path d="M304 506C312 408 338 348 400 348C462 348 488 408 496 506H304Z" fill="#FAF8F5"/>
+  <path d="M312 430C336 410 368 424 366 462C364 484 334 500 306 504L312 430Z" fill="#C9733A"/>
+  <path d="M446 376C472 384 488 416 492 454C466 456 446 436 446 408V376Z" fill="#3B3633"/>
+  <!-- Ears -->
+  <path d="M314 224L326 124L386 178Z" fill="#C9733A"/>
+  <path d="M324 206L333 146L370 180Z" fill="#E8C4BE"/>
+  <path d="M486 224L474 124L414 178Z" fill="#3B3633"/>
+  <path d="M476 206L467 146L430 180Z" fill="#E8C4BE"/>
+  <!-- Head -->
+  <ellipse cx="400" cy="256" rx="98" ry="88" fill="#FAF8F5"/>
+  <!-- Calico head patches -->
+  <path d="M306 232C312 184 352 168 396 168C392 206 368 232 330 242C318 245 310 240 306 232Z" fill="#C9733A"/>
+  <path d="M494 232C488 184 448 168 404 168C410 202 438 228 474 238C484 240 490 238 494 232Z" fill="#3B3633"/>
+  <!-- Eyes -->
+  <circle cx="358" cy="250" r="14" fill="#926023"/>
+  <circle cx="442" cy="250" r="14" fill="#926023"/>
+  <ellipse cx="358" cy="250" rx="6" ry="11" fill="#1C1917"/>
+  <ellipse cx="442" cy="250" rx="6" ry="11" fill="#1C1917"/>
+  <circle cx="354" cy="245" r="4" fill="#FFFFFF"/>
+  <circle cx="438" cy="245" r="4" fill="#FFFFFF"/>
+  <!-- Nose & smile -->
+  <path d="M391 278H409L400 289Z" fill="#D49590"/>
+  <path d="M400 289V297C395 303 386 303 381 298M400 297C405 303 414 303 419 298" stroke="#44403C" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <path d="M344 286L272 280M344 296L276 302" stroke="#78716C" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M456 286L528 280M456 296L524 302" stroke="#78716C" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Paws -->
+  <ellipse cx="356" cy="506" rx="26" ry="15" fill="#FAF8F5" stroke="#E7E5E4" stroke-width="2"/>
+  <ellipse cx="444" cy="506" rx="26" ry="15" fill="#FAF8F5" stroke="#E7E5E4" stroke-width="2"/>
+</svg>
