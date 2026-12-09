@@ -1,76 +1,60 @@
-# Backlog — Adote um Vira Lata: Catálogo
+# Backlog — Plataforma de adoção: Catálogo
 
-Fonte das issues iniciais. `~/.claude/templates/criar-issues.sh` lê este arquivo e cria uma issue por bloco `## `. Depois de criadas, a issue no GitHub é a fonte; este arquivo vira histórico.
+Fonte de referência das issues do MVP do catálogo público. Depois de criadas no GitHub, a issue é a fonte de verdade e este arquivo serve de mapa histórico.
 
-Formato do bloco: `## título`, linhas de metadado (`id:` nome curto, `labels: a, b`, `pai: id` vira sub-issue do pai, `depende: id1, id2` vira "bloqueada por"), corpo em Markdown. Id que não existe (bloco removido no perfil) é ignorado. Uma issue por história do [PRD](PRD.md) (título `US-01: ...`, critério de aceite copiado) mais as de fundação abaixo. Issue grande demais para um PR vira duas.
-
-Status: rascunho. Aprovado em AAAA-MM-DD <!-- trocar a data quando o Lucas aprovar a lista -->
+Status: provisório, pendente de revisão (2026-12-08).
 
 ## epic: Fundação
 id: fundacao
 labels: epic
 
-Base do projeto antes de qualquer feature: esteira, estratégia de testes, arquitetura, design system, protótipos e contratos. Sub-issues abaixo.
+Base do projeto antes da implementação das telas: documentação (PRD, arquitetura, estratégia de testes), design system, identidade visual neutra, protótipos HTML e revisão de acessibilidade.
 
 ## epic: MVP
 id: mvp
 labels: epic
 depende: fundacao
 
-Histórias do PRD. Cada sub-issue é uma história com critério de aceite.
+Histórias públicas do PRD (US-06, US-07, US-10 e US-11) entregues em fatias verticais consumindo o contrato `ong-api/openapi.yaml`.
 
-## chore(ci): esteira de CI e lefthook rodando
-id: ci
+## docs(a11y): revisão de acessibilidade (LBI e WCAG 2.2 AA)
+id: a11y
 labels: fundacao
 pai: fundacao
 
-Rodar cada passo do CI localmente, `lefthook install`, ligar o CI no GitHub e marcar como obrigatório no ruleset. Ver `~/.claude/templates/esteira/README.md`.
+Issue no GitHub: #6. Checklist de acessibilidade (WCAG 2.2 AA e LBI) para o catálogo público e o formulário de interesse, aplicado nos protótipos e automatizado com `@axe-core/playwright` no CI.
 
-Aceite: PR de teste passa no CI; commit com segredo é barrado pelo hook.
+Aceite: critérios de contraste dinâmico, teclado, landmarks, formulários e live regions documentados em `DESIGN.md` e `docs/TESTING.md`, com automação no CI.
 
-## docs(testing): estratégia de testes aprovada
-id: testing
-labels: fundacao
-pai: fundacao
-
-Revisar `docs/TESTING.md` (matriz do perfil), ajustar por risco e registrar `aprovada em AAAA-MM-DD`.
-
-Aceite: `docs/TESTING.md` sem marcador de pendência e com aprovação datada.
-
-## docs(architecture): arquitetura e partes aprovadas
-id: architecture
-labels: fundacao
-pai: fundacao
-
-Fechar `docs/ARCHITECTURE.md` (partes, fluxos, riscos) e registrar `aprovada em AAAA-MM-DD`.
-
-Aceite: `docs/ARCHITECTURE.md` sem marcador de pendência e com aprovação datada.
-
-## docs(design): design system aprovado
-id: design
+## docs(design): arquitetura, testes, identidade e protótipos
+id: docs-design
 labels: fundacao, design
 pai: fundacao
-depende: architecture
 
-Preencher `DESIGN.md` (tokens, tipografia, componentes, acessibilidade, microcopy) e registrar aprovação.
+Issue no GitHub: #13. Fechar em estado provisório `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/BACKLOG.md`, `DESIGN.md`, `design/brand/`, os 5 protótipos HTML em `design/prototypes/`, capturas desktop/390px em `design/screenshots/` e inventário em `design/telas.md`.
 
-Aceite: `DESIGN.md` sem marcador de pendência e com aprovação datada.
+Aceite: todos os documentos sem marcadores de preenchimento, 5 protótipos com estados completos e capturas conferidas em PR com CI verde.
 
-## docs(design): prototipar e aprovar as telas
-id: telas
-labels: fundacao, design
-pai: fundacao
-depende: design
-
-Um protótipo por tela do inventário em `design/telas.md`, usando os tokens do `DESIGN.md`. Tela só vira issue de implementação depois de aprovada.
-
-Aceite: toda tela do MVP com protótipo e data de aprovação em `design/telas.md`.
-
-
-## US-01: <PREENCHER título da história>
-id: us-01
+## feat(catalog): marca por ONG, lista, animal e interesse (US-06 e US-07)
+id: us-06-07
 labels: feature
 pai: mvp
-depende: ci, testing, architecture, telas, api
+depende: docs-design
 
-<PREENCHER: copiar a história e o critério de aceite do PRD. Uma issue por história; ajustar `depende:` (outras histórias ou só o que ela precisa).>
+Issue no GitHub: #14. Inicializar o app Next.js (App Router, TypeScript, Tailwind, shadcn/ui, `openapi-typescript`, Zod, Vitest, Playwright e `@axe-core/playwright`) na porta `3001` e implementar as rotas `/{slug}`, `/{slug}/animais/{id}` (com formulário de interesse LGPD que leva ao WhatsApp) e `/{slug}/privacidade`.
+
+Critérios de aceite (US-06 e US-07):
+- Dado uma ONG com nome, logo, cor e animais publicados não adotados, quando acesso `/{slug}`, então vejo a marca da ONG com contraste WCAG legível e apenas os animais dela (com paginação por cursor); `/{slug}/animais/{id}` exibe fotos, dados e história; `slug` ou `id` inexistente ou de outra ONG retorna 404.
+- Dado o formulário de interesse em `/{slug}/animais/{id}`, quando informo nome, telefone, confirmo 18+ e declaro ciência do aviso de privacidade (`/{slug}/privacidade`), então o pedido é enviado para a API com `aviso_versao` e campo isca vazio e recebo o link `whatsapp_url`; erros 422 aparecem por campo, 429 orienta aguardar e nenhum dado pessoal aparece em URLs ou logs.
+
+## feat(donations): doação por Pix e campanhas (US-10 e US-11)
+id: us-10-11
+labels: feature
+pai: mvp
+depende: us-06-07
+
+Issue no GitHub: #15. Implementar a rota `/{slug}/doar` com geração local de QR Code a partir de `pix.copia_e_cola`, exibição e cópia da chave Pix e do código copia e cola, listagem de campanhas ativas com progresso em BRL e estados vazio, carregando e erro.
+
+Critérios de aceite (US-10 e US-11):
+- Dado uma ONG com chave Pix configurada, quando acesso `/{slug}/doar`, então vejo o QR Code gerado localmente a partir de `pix.copia_e_cola`, a chave e o copia e cola com feedback acessível ao copiar; sem chave cadastrada, vejo estado vazio claro.
+- Dado campanhas ativas da ONG, quando acesso `/{slug}/doar`, então vejo meta, valor arrecadado em BRL e barra de progresso acessível na cor da ONG; sem campanhas ativas, vejo estado vazio sem ocultar o bloco de Pix.

@@ -1,72 +1,119 @@
-# Arquitetura — Adote um Vira Lata: Catálogo
+# Arquitetura — Plataforma de adoção: Catálogo
 
-Visão das partes do sistema e de como se conectam. Cada parte aqui ganha uma linha em [TESTING.md](TESTING.md). Decisões difíceis de reverter viram ADR em [adr/](adr/).
-Parte com UI tem suas telas em [../design/telas.md](../design/telas.md).
+Visão das partes do catálogo público e de como se conectam ao `ong-api`. Cada parte abaixo corresponde a uma linha em [TESTING.md](TESTING.md). Decisões difíceis de reverter ficam em [adr/](adr/). Telas e protótipos ficam em [../design/telas.md](../design/telas.md).
 
-Status: <PREENCHER: rascunho | aprovada em AAAA-MM-DD>
+Status: provisório, pendente de revisão (2026-12-08).
 
 ## 1. Contexto
-- O que o sistema faz: <PREENCHER: 2-3 linhas, ligando ao PRD>
-- Quem usa e quem integra: <PREENCHER: usuários, sistemas externos>
-- Restrições: <PREENCHER: prazo, custo, plataforma, LGPD, offline, desempenho>
+- O que o sistema faz: entrega o catálogo público white label de cada ONG em `/{slug}`, listando apenas animais publicados e não adotados, apresentando ficha detalhada com formulário de interesse (que registra na fila da ONG e encaminha ao WhatsApp), aviso de privacidade (LGPD) e página de doação por Pix com campanhas ativas ([PRD.md](PRD.md)).
+- Quem usa e quem integra: visitantes anônimos (sem conta, majoritariamente em celular e desktop) acessam o catálogo; o catálogo integra exclusivamente com as rotas públicas (`/api/v1/public/{slug}/*`) do repo irmão `ong-api` (`../ong-api/openapi.yaml`). Não há integração com gateways de pagamento nem serviços externos de imagem/QR Code.
+- Restrições: isolamento estrito entre ONGs (nenhum dado ou marca de uma ONG vaza para outra), LGPD (zero dado de adotante exposto no catálogo, ciência do aviso de privacidade e confirmação de 18+), acessibilidade WCAG 2.2 AA e LBI, entrega de MVP enxuto (catálogo na semana 7, Pix/demonstração na semana 9), custo baixo e manutenção por uma pessoa.
 
 ## 2. Partes do sistema
 
-Inventário. Marcar `-` quando a parte não existe.
+Inventário das partes do catálogo. Partes inexistentes neste repositório (como banco de dados, autenticação e jobs) são marcadas com `-` por viverem no `ong-api`.
 
 | Parte | Responsabilidade | Tecnologia | Dono / pasta | Depende de | Dado sensível? |
 |---|---|---|---|---|---|
-| Interface (web / mobile / nativo) | <PREENCHER> | <PREENCHER> | <PREENCHER> | API | |
-| API / backend | | | | Domínio, Persistência | |
-| Domínio / regras de negócio | | | | | |
-| Persistência (banco, cache, arquivos) | | | | | |
-| Autenticação e permissões | | | | | |
-| Integrações externas | | | | | |
-| Jobs, filas, agendamentos | | | | | |
-| CLI / automações | | | | | |
-| Dados / ETL / ML | | | | | |
-| Infra, deploy e observabilidade | | | | | |
+| Rotas e layout por ONG (`/{slug}`) | Resolver `{slug}`, carregar marca/tema dinâmico, metadados e páginas (`lista`, `animal`, `doar`, `privacidade`, `404`) | Next.js App Router (Server Components), TypeScript | `app/[slug]/` | Cliente da API, Tema/contraste, Componentes | não |
+| Componentes e design system | Primitivos acessíveis (botão, campo, card, badge, alerta, skeleton, galeria, barra de progresso) seguindo tokens do `DESIGN.md` | Tailwind CSS, shadcn/ui, Radix UI, Lucide | `components/ui/`, `components/` | Tema/contraste | não |
+| Tema dinâmico e contraste white label | Aplicar `ong.cor` (fallback `#0F766E`) via CSS custom properties e calcular texto `#000000` ou `#FFFFFF` pelo maior contraste WCAG | TypeScript puro (luminância relativa WCAG 2.1/2.2) | `lib/theme/` | - | não |
+| Cliente da API e validação de contrato | Consumir `/api/v1/public/{slug}/*`, validar respostas com Zod, mapear erros RFC 9457 (`Problem`) e usar tipos gerados de `openapi.yaml` | `fetch`, `openapi-typescript`, Zod | `lib/api/`, `lib/contracts/` | `ong-api` (`http://localhost:8000`) | sim (em trânsito no POST de interesse) |
+| Fluxo de interesse (LGPD + WhatsApp) | Formulário cliente com validação inline, confirmação 18+, ciência de `aviso_versao`, campo isca `site`, tratamento 422/429 e redirecionamento para `whatsapp_url` | React Client Component, Zod | `components/interest/` | Cliente da API | sim (nome e telefone enviados via POST, nunca persistidos no cliente) |
+| Doação por Pix e campanhas | Gerar QR Code SVG localmente a partir de `pix.copia_e_cola`, copiar chave/código com feedback acessível e renderizar progresso das campanhas em BRL | Biblioteca local de QR Code (`qrcode`), `Intl.NumberFormat` | `components/donations/`, `lib/pix/` | Cliente da API | não (chave Pix da ONG é CNPJ ou aleatória) |
+| API / backend | - (vive no repo `ong-api`) | - | - | - | - |
+| Persistência (banco, arquivos) | - (vive no repo `ong-api`; fotos servidas pelas URLs retornadas na API) | - | - | - | - |
+| Autenticação e permissões | - (catálogo é 100% público e sem sessão/cookie; ver `ong-api`) | - | - | - | - |
+| Jobs, filas e agendamentos | - (expurgo LGPD e e-mails vivem no `ong-api`) | - | - | - | - |
+| Infra, build e observabilidade | CI (typecheck, lint, Vitest, Playwright/axe), preview e deploy | GitHub Actions, Vercel (produção a decidir em `ong-api` #8) | `.github/workflows/`, raiz | - | não |
 
 ## 3. Diagrama
 
 ```mermaid
 flowchart LR
-  U[Usuário] --> UI[Interface]
-  UI --> API[API]
-  API --> D[Domínio]
-  D --> DB[(Banco)]
-  API --> EXT[Integração externa]
+  V[Visitante] --> R["Next.js App Router (/{slug})"]
+  R --> T[Tema e contraste WCAG]
+  R --> UI[Componentes e páginas]
+  UI --> INT[Formulário de interesse]
+  UI --> PIX[QR Code Pix local e campanhas]
+  R --> API["Cliente da API + Zod"]
+  INT -->|POST /interest| API
+  API -->|HTTP JSON / RFC 9457| BACK["ong-api (/api/v1/public/{slug})"]
+  INT -.->|whatsapp_url| WA[WhatsApp da ONG]
 ```
 
-<PREENCHER: ajustar às partes reais.>
-
 ## 4. Fluxos principais
-- <PREENCHER: fluxo 1, passo a passo entre as partes (liga a uma história do PRD)>
+
+1. **Listagem de animais por ONG (US-06)**:
+   - Visitante acessa `/{slug}`.
+   - O layout server-side de `app/[slug]/layout.tsx` chama `GET /api/v1/public/{slug}` via cliente tipado + Zod. Se receber `404`, renderiza `notFound()`.
+   - O layout calcula a cor de texto sobre `ong.cor` (`#000000` ou `#FFFFFF`) e injeta as variáveis CSS da marca (`--ong-accent`, `--ong-accent-foreground`, `--ong-accent-text`).
+   - A página `app/[slug]/page.tsx` busca `GET /api/v1/public/{slug}/animals` (primeira página de até 24 animais) e renderiza a grade; se houver `next_cursor`, o botão "Carregar mais" busca a próxima página no cliente preservando a ordem da API.
+
+2. **Ficha do animal e envio de interesse (US-06 e US-07)**:
+   - Visitante acessa `/{slug}/animais/{id}`.
+   - A página busca `GET /api/v1/public/{slug}/animals/{id}`. Se retornar `404` (animal não existe, foi adotado, voltou para análise ou pertence a outra ONG), exibe tela de não encontrado com link para `/{slug}`.
+   - No formulário de interesse (`#interesse`), o visitante informa `nome`, `telefone`, confirma `maior_de_idade` e marca ciência do aviso de privacidade (com link para `/{slug}/privacidade`).
+   - O componente envia `POST /api/v1/public/{slug}/animals/{id}/interest` com `{ nome, telefone, maior_de_idade: true, aviso_versao, site: "" }`.
+   - Em `201`, exibe confirmação e o link/redirecionamento para `whatsapp_url`. Em `422`, mostra erros de `Problem.errors` junto a cada campo e move o foco ao primeiro erro. Em `429`, exibe alerta orientando aguardar sem limpar o formulário.
+
+3. **Aviso de privacidade por ONG (US-07 e LGPD)**:
+   - Visitante acessa `/{slug}/privacidade`.
+   - A página usa os dados de `GET /api/v1/public/{slug}` (`nome`, `email_privacidade`, `aviso_versao`) para exibir quem é a controladora (ONG), quem é a operadora (Plataforma de Adoção), finalidade, base legal (art. 7º, V), prazo de 12 meses, direitos do titular (art. 18) e canais de contato.
+
+4. **Doação por Pix e campanhas (US-10 e US-11)**:
+   - Visitante acessa `/{slug}/doar`.
+   - A página usa os dados de `pix` de `GET /api/v1/public/{slug}` e busca `GET /api/v1/public/{slug}/campaigns`.
+   - Quando `pix` não é nulo, gera o QR Code em SVG localmente a partir de `pix.copia_e_cola` e exibe chave + copia e cola com cópia acessível.
+   - Renderiza as campanhas ativas com valores em centavos convertidos para BRL (`R$`) e progresso percentual (limitado visualmente a `0%–100%` na barra, mantendo o valor real arrecadado no texto quando superar a meta).
 
 ## 5. Dados
-- Entidades principais e relações: <PREENCHER: ou link para schema/ERD>
-- Retenção, backup e migração: <PREENCHER>
+- O catálogo não possui banco de dados próprio nem armazena dados pessoais em `localStorage`, `sessionStorage`, cookies ou parâmetros de URL.
+- Entidades consumidas do `ong-api` (`../ong-api/openapi.yaml`):
+  - `OngPublica`: `slug`, `nome`, `cor`, `logo_url`, `email_privacidade`, `aviso_versao`, `pix` (`chave`, `copia_e_cola` | `null`).
+  - `AnimalPublico`: `id`, `nome`, `especie`, `sexo`, `porte`, `idade_aproximada`, `historia`, `status`, `fotos[]` (`id`, `url`). Note `additionalProperties: false` no contrato para reforçar que nenhum campo interno vaze.
+  - `Campanha`: `id`, `titulo`, `descricao`, `meta_centavos`, `arrecadado_centavos`, `ativa`.
+  - `Problem` (RFC 9457): `type`, `title`, `status`, `detail`, `errors`.
+- Cache e revalidação: leituras públicas usam cache curto ou `no-store` em dev/preview (decisão final de cache HTTP/ISR ajustada antes da produção, priorizando refletir rapidamente quando um animal é adotado ou retirado do ar).
 
 ## 6. Segurança e privacidade
-- Autenticação / autorização: <PREENCHER>
-- Segredos: variáveis de ambiente, nunca no repositório. Lista em `.env.example`.
-- Dados pessoais e LGPD: <PREENCHER>
+- Sem autenticação e sem cookies de sessão: as rotas `/api/v1/public/{slug}/*` são anônimas e nunca enviam `credentials: include`.
+- Isolamento por ONG: toda chamada inclui `{slug}` no caminho e o catálogo nunca mistura ou pré-carrega dados de outro `slug`. Qualquer `404` da API é tratado de forma genérica sem sugerir existência em outra ONG.
+- LGPD no cliente:
+  - Nome e telefone do interessado existem apenas em memória durante o preenchimento e seguem no corpo JSON via `POST` (nunca em query string, URL ou `console.log`).
+  - O formulário exige `maior_de_idade = true` e registro de ciência da versão vigente do aviso (`aviso_versao`), sem coletar data de nascimento.
+  - Campo isca (`site`) oculto visualmente e fora da ordem de tabulação (`tabindex="-1"`, `aria-hidden="true"`) como camada auxiliar ao rate limit da API (5 envios / 10 min por IP).
+- Segredos: variáveis de ambiente listadas em `.env.example`, nunca versionadas; `gitleaks` no pré-commit e CI.
+- Segurança de renderização: React escapa strings por padrão; nunca usar `dangerouslySetInnerHTML` para campos vindos da API (`historia`, `descricao`, `nome`); URLs de `whatsapp_url` e `logo_url` são validadas quanto ao protocolo (`https:` ou `http:` em dev local) antes de renderizar.
 
 ## 7. Ambientes e deploy
-- Ambientes: <PREENCHER: local, preview por PR, produção>
-- Portas locais: painel `3000`, site `3001` (regra global).
-- Deploy: <PREENCHER>; rollback: <PREENCHER>.
+- Ambientes:
+  - Local: catálogo em `http://localhost:3001`, consumindo `ong-api` em `http://localhost:8000` (painel em `http://localhost:3000`).
+  - Preview: build automático por PR na Vercel (quando publicado).
+  - Produção: deploy na branch `main` (provedor e domínio definidos em `ong-api` #8 antes da semana 9; nenhuma conta ou publicação feita sem autorização).
+- Rollback: promoção da versão anterior na plataforma de deploy (Vercel) ou revert do commit na `main`.
 
 ## 8. Qualidade e operação
 - Estratégia de testes: [TESTING.md](TESTING.md).
-- Observabilidade (logs, métricas, alertas): <PREENCHER>
-- Requisitos não funcionais com meta: <PREENCHER: desempenho, disponibilidade, acessibilidade>
+- Observabilidade: logs estruturados sem dados pessoais em erros de servidor (Next.js Server Components / error boundaries) com código de status HTTP e rota sem PII; monitoramento de produção definido junto com `ong-api` #8.
+- Requisitos não funcionais com meta:
+  - Acessibilidade: 0 violações críticas/sérias no `@axe-core/playwright` (WCAG 2.2 AA e LBI) e navegação completa por teclado em todas as rotas.
+  - Desempenho: LCP < 2,5 s, CLS < 0,1 e Lighthouse Performance >= 90 e Accessibility >= 95 em dispositivo móvel simulado.
+  - Disponibilidade: degradação graciosa com estados de erro acionáveis quando a API estiver indisponível.
 
 ## 9. Riscos e dívida conhecida
-- <PREENCHER: risco, impacto, mitigação>
+
+| Risco | Impacto | Mitigação |
+|---|---|---|
+| Cor da ONG com baixo contraste contra branco (ex.: amarelo claro) | Texto ou botão ilegível, violando WCAG 2.2 AA | Calcular texto sobre a cor da ONG (`#000000` ou `#FFFFFF`) e nunca usar cor clara da ONG como texto sobre fundo claro (usar `#1C1917` como fallback de texto) |
+| Divergência silenciosa entre catálogo e `ong-api/openapi.yaml` | Quebra em produção ou campo faltando | Gerar tipos com `openapi-typescript` e validar bordas com Zod + testes de contrato no CI |
+| Cache de página exibindo animal recém-adotado ou retirado do ar | Visitante tenta adotar animal indisponível | Revalidação curta ou `no-store` na página do animal e tratamento amigável de 404/409 no envio de interesse |
+| Pop-up bloqueado ao abrir `whatsapp_url` após envio do interesse | Visitante acha que o pedido falhou | Mostrar tela de confirmação explícita com botão visível "Abrir conversa no WhatsApp" além do redirecionamento |
+| Vazamento acidental de nome/telefone em log de erro ou URL | Infração à LGPD | Nunca passar dados do formulário em query string; revisão e testes garantindo ausência de PII em logs e URLs |
 
 ## 10. Decisões (ADR)
 
 | ADR | Decisão | Status |
 |---|---|---|
-| [0001](adr/0001-exemplo.md) | <PREENCHER> | proposta |
+| [0001](adr/0001-rotas-e-tema-por-slug.md) | Rotas por `/{slug}` com tema dinâmico via CSS custom properties e contraste WCAG calculado | provisório, pendente de revisão (2026-12-08) |
+| [0002](adr/0002-contrato-openapi-e-qr-pix-local.md) | Tipos gerados de `openapi.yaml` com validação Zod e QR Code Pix gerado localmente | provisório, pendente de revisão (2026-12-08) |
