@@ -3,6 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function PrivacyLoading() {
   return (
     <div
+      role="status"
       className="mx-auto w-full max-w-[760px] px-4 sm:px-6 lg:px-8"
       aria-busy="true"
       aria-label="Carregando aviso de privacidade"

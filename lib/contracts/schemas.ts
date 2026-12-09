@@ -127,9 +127,25 @@ export const InterestResponseSchema = z.object({
 
 export type InterestResponse = z.infer<typeof InterestResponseSchema>;
 
+export const CampanhaSchema = z.object({
+  id: z.string().min(1),
+  titulo: z.string().min(1),
+  descricao: z.string().nullable(),
+  meta_centavos: z.number().int().nonnegative(),
+  arrecadado_centavos: z.number().int().nonnegative(),
+  ativa: z.boolean(),
+});
+
+export type Campanha = z.infer<typeof CampanhaSchema>;
+
+export const CampanhasResponseSchema = z.object({
+  data: z.array(CampanhaSchema),
+});
+
 // Static contract checks ensuring Zod schemas remain assignable to generated openapi.yaml types
 export type _ContractChecks = [
   AssertAssignable<OngPublica, components["schemas"]["OngPublica"]>,
   AssertAssignable<AnimalPublico, components["schemas"]["AnimalPublico"]>,
+  AssertAssignable<Campanha, components["schemas"]["Campanha"]>,
   AssertAssignable<Problem, components["schemas"]["Problem"]>,
 ];
