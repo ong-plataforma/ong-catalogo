@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <rect width="800" height="600" fill="#E7EAE6"/>
+  <circle cx="620" cy="420" r="120" fill="#DCE1DA"/>
+  <ellipse cx="400" cy="520" rx="235" ry="32" fill="#D0D6CE"/>
+  <!-- Broad body -->
+  <path d="M248 515C264 388 312 325 400 325C488 325 536 388 552 515H248Z" fill="#2E2B29"/>
+  <!-- White chest tuxedo -->
+  <path d="M348 342C374 334 426 334 452 342L436 462C424 474 376 474 364 462L348 342Z" fill="#F5F5F4"/>
+  <!-- Pointed alert ears -->
+  <path d="M310 198L286 100L366 154Z" fill="#23201E"/>
+  <path d="M490 198L514 100L434 154Z" fill="#23201E"/>
+  <path d="M316 184L301 124L352 158Z" fill="#4B4642"/>
+  <path d="M484 184L499 124L448 158Z" fill="#4B4642"/>
+  <!-- Head -->
+  <rect x="298" y="142" width="204" height="202" rx="84" fill="#363230"/>
+  <!-- Tan eyebrow dots -->
+  <ellipse cx="358" cy="204" rx="14" ry="8" fill="#B88352"/>
+  <ellipse cx="442" cy="204" rx="14" ry="8" fill="#B88352"/>
+  <!-- Muzzle -->
+  <ellipse cx="400" cy="284" rx="60" ry="44" fill="#4B4642"/>
+  <path d="M378 266C378 257 388 252 400 252C412 252 422 257 422 266C422 276 410 286 400 286C390 286 378 276 378 266Z" fill="#171514"/>
+  <path d="M400 286V300M376 300C386 312 394 312 400 302C406 312 414 312 424 300" stroke="#171514" stroke-width="4" stroke-linecap="round"/>
+  <!-- Warm amber eyes -->
+  <circle cx="356" cy="234" r="14" fill="#A16207"/>
+  <circle cx="444" cy="234" r="14" fill="#A16207"/>
+  <circle cx="356" cy="234" r="8" fill="#171514"/>
+  <circle cx="444" cy="234" r="8" fill="#171514"/>
+  <circle cx="352" cy="229" r="4" fill="#FFFFFF"/>
+  <circle cx="440" cy="229" r="4" fill="#FFFFFF"/>
+  <!-- Paws -->
+  <ellipse cx="322" cy="512" rx="38" ry="20" fill="#F5F5F4"/>
+  <ellipse cx="478" cy="512" rx="38" ry="20" fill="#F5F5F4"/>
+</svg>

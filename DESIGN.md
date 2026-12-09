@@ -1,152 +1,225 @@
-# Adote um Vira Lata: Catálogo — DESIGN.md
+# Plataforma de adoção: Catálogo — DESIGN.md
 
-Design system do projeto. É a fonte única de identidade visual e de padrões de interface: o `/frontend-design` e o `/impeccable` leem este arquivo antes de gerar UI. Regras globais em `~/.claude/CLAUDE.md` valem; aqui só o que é deste repo.
+Design system do catálogo público. É a fonte única de identidade visual e de padrões de interface do `ong-catalogo`, compartilhando a base neutra com o `ong-painel` para que a marca de cada ONG seja o destaque. Regras globais em `~/.claude/CLAUDE.md` valem; aqui só o que é deste repo.
 
-Regra de fluxo: nenhuma tela é implementada antes de ter protótipo aprovado pelo Lucas (ver [Fluxo de protótipo e aprovação](#fluxo-de-protótipo-e-aprovação) e [design/telas.md](design/telas.md)). Mudança em token ou componente atualiza este arquivo no mesmo PR.
+Regra de fluxo: toda tela segue os tokens e componentes documentados aqui e é inventariada em [design/telas.md](design/telas.md). Mudança em token ou componente atualiza este arquivo no mesmo PR.
 
-Status do design system: <PREENCHER: rascunho | aprovado em AAAA-MM-DD>
-Sem UI própria (CLI, API, biblioteca): manter só as seções que existirem (saída de terminal, mensagens, docs, e-mails) e marcar as demais como "N/A".
+Status do design system: provisório, pendente de revisão (2026-12-08).
 
 ## 1. Brand
-- Produto: <PREENCHER: o que é, em 1 linha>
-- Público: <PREENCHER: quem usa e em que contexto (desktop, celular, uso diário ou ocasional)>
-- Personalidade: <PREENCHER: 3-5 adjetivos>
-- Conceito visual: <PREENCHER: a ideia central que ancora ícone, cor e forma>
-- Referências que gosto: <PREENCHER: produtos/sites cujo visual serve de norte, com o que pegar de cada um>
-- Anti-referências: <PREENCHER: o que evitar>
-- Logo / ícone: <PREENCHER: arquivos em design/brand/ e regras de uso: área livre, tamanho mínimo, fundos permitidos>
+- Produto: **Plataforma de Adoção** (módulo Catálogo) — vitrine pública white label para ONGs de proteção animal divulgarem animais disponíveis para adoção e receberem doações diretas via Pix.
+- Público: pessoas interessadas em adotar ou doar, acessando majoritariamente pelo celular (links vindos de Instagram e WhatsApp) em momentos casuais e emocionais, além de visitantes em desktop pesquisando com calma. Uso ocasional, sem login e sem curva de aprendizado.
+- Personalidade: acolhedor, transparente, direto, confiável e discreto (a plataforma recua para dar protagonismo à ONG e aos animais).
+- Conceito visual: **moldura editorial neutra com sotaque da ONG**. A interface usa papel mineral quase branco (`#FAFAF9`), cartões brancos nítidos (`#FFFFFF`) e tipografia `Geist Sans` limpa em carvão (`#1C1917`), deixando as fotos dos animais e a cor escolhida pela ONG (`--ong-accent`, padrão `#0F766E`) conduzirem o olhar sem poluição visual.
+- Referências que norteiam:
+  - Petfinder / Adopt-a-Pet (clareza imediata na foto, porte, sexo e chamada de adoção sem ruído).
+  - Linear / Vercel / Stripe Docs (disciplina tipográfica com Geist, bordas sutis, estados vazios e de erro cristalinos).
+  - GOV.BR / padrões de clareza cívica (formulários transparentes, avisos de privacidade legíveis em linguagem simples).
+- Anti-referências:
+  - Sites de petshop saturados com patinhas decorativas repetidas, banners piscantes ou excesso de badges coloridas.
+  - Templates SaaS genéricos com degradês arco-íris, cartões dentro de cartões, glassmorphism ou micro-rótulos em caixa alta acima de cada bloco.
+  - Qualquer tela que pareça um marketplace único misturando animais de várias ONGs.
+- Logo / ícone: arquivos mestre da marca neutra **Plataforma de Adoção** em [design/brand/](design/brand/) (`logo-mark.svg`, `logo-horizontal.svg`, `logo-mono-light.svg`, `ong-fallback-avatar.svg`) e regras detalhadas em [design/brand/README.md](design/brand/README.md).
+  - Precedência white label: o cabeçalho do catálogo exibe **sempre** o logo (ou monograma/fallback) e o nome da ONG (`ong.nome`). A marca **Plataforma de Adoção** aparece de forma discreta apenas no rodapé e no aviso de privacidade (como operadora).
+  - Área livre mínima do símbolo: `0,5x` a altura da marca em todos os lados. Tamanho mínimo: `20 px` para o símbolo isolado e `120 px` de largura para a assinatura horizontal. Fundos permitidos: `#FAFAF9`, `#FFFFFF` (versão escura `#1C1917`) e `#1C1917` (versão clara `#FFFFFF`).
 
 ## 2. Princípios de design
-- <PREENCHER: 3-5 princípios que desempatam decisões, ex.: "denso e rápido antes de bonito", "nunca esconder erro">
+1. **A ONG e o animal são protagonistas**: a interface da plataforma é neutra e contida; a foto do animal e a identidade da ONG lideram cada tela.
+2. **Contraste garantido, qualquer que seja a cor da ONG**: nunca confiar que a cor cadastrada no painel é escura ou clara; calcular o texto sobre a cor da ONG (`#000000` ou `#FFFFFF`) e nunca usar cor clara da ONG como texto solto sobre fundo claro.
+3. **Transparência radical (LGPD e doação)**: antes de enviar nome/telefone ou fazer um Pix, o visitante sabe exatamente para onde o dado ou o dinheiro vai, sem letras miúdas nem truques.
+4. **Mobile primeiro, sem atrito**: quem abre o link no WhatsApp precisa ver o animal, ler a história e iniciar o interesse ou copiar o Pix com o polegar, sem zoom e sem rolagem horizontal em `390 px`.
+5. **Nunca esconder erro nem estado vazio**: carregamento, lista vazia, 404 e limite de envio (429) explicam o que aconteceu em português claro e oferecem o próximo passo.
 
 ## 3. Tokens
 
-Tokens vivem em código em `<PREENCHER: caminho, ex.: src/styles/tokens.css | tailwind.config.ts | Assets.xcassets>`. Este arquivo documenta; o código é a implementação. Componente nunca usa valor literal, só token.
+Tokens vivem em código em `app/globals.css` (CSS custom properties consumidas pelo Tailwind CSS e pelos primitivos shadcn/ui em `components/ui/`). Este arquivo documenta o contrato visual; componentes nunca usam valores literais fora dos tokens.
 
 ### 3.1 Cor
-Camada primitiva (paleta) e camada semântica (uso). Componentes só consomem a semântica.
+Camada semântica no tema claro (único modo do MVP). A cor da ONG entra em `--ong-accent` no elemento raiz de `/{slug}`.
 
-| Token semântico | Claro | Escuro | Uso |
-|---|---|---|---|
-| `background` | <#hex> | <#hex> | Fundo da página |
-| `surface` | <#hex> | <#hex> | Cartões, painéis, popovers |
-| `surface-raised` | <#hex> | <#hex> | Modais, menus, elementos elevados |
-| `foreground` | <#hex> | <#hex> | Texto principal |
-| `muted` | <#hex> | <#hex> | Texto secundário, metadados |
-| `border` | <#hex> | <#hex> | Divisórias e bordas |
-| `primary` | <#hex> | <#hex> | Ação principal, links, foco |
-| `primary-hover` | <#hex> | <#hex> | Hover e active do primário |
-| `primary-foreground` | <#hex> | <#hex> | Texto sobre o primário |
-| `success` | <#hex> | <#hex> | Confirmação |
-| `warning` | <#hex> | <#hex> | Atenção |
-| `danger` | <#hex> | <#hex> | Erro, ação destrutiva |
-| `info` | <#hex> | <#hex> | Informação neutra |
-| `focus-ring` | <#hex> | <#hex> | Anel de foco de teclado |
-| `disabled` | <#hex> | <#hex> | Controle desabilitado |
+| Token semântico | Valor (Claro) | Uso |
+|---|---|---|
+| `--background` | `#FAFAF9` | Fundo geral da página |
+| `--surface` | `#FFFFFF` | Cartões, cabeçalho, rodapé, blocos de conteúdo |
+| `--surface-raised` | `#FFFFFF` | Modais, galerias ampliadas, popovers (com elevação `shadow-md`) |
+| `--surface-subtle` | `#F5F5F4` | Fundo de placeholders, skeletons, bloco monospace de código Pix |
+| `--foreground` | `#1C1917` | Texto principal, títulos e ícones ativos |
+| `--muted` | `#57534E` | Texto secundário, metadados, legendas (contraste 7,3:1 sobre `#FAFAF9`) |
+| `--border` | `#E7E5E4` | Divisórias sutis e contornos de cartões |
+| `--border-input` | `#8C857E` | Borda padrão de campos de formulário e checkboxes (contraste >= 3,5:1 sobre `#FFFFFF`, WCAG 2.2 1.4.11) |
+| `--primary` | `#1C1917` | Ação primária neutra (quando não competir com a cor da ONG) e foco estrutural |
+| `--primary-hover` | `#292524` | Hover e active do primário neutro |
+| `--primary-foreground` | `#FFFFFF` | Texto sobre `--primary` |
+| `--ong-accent` | `#0F766E` (padrão; sobrescrito por `ong.cor`) | Destaque da ONG: CTA principal ("Tenho interesse", "Copiar código Pix"), barra de progresso de campanha, indicador ativo de navegação |
+| `--ong-accent-foreground` | `#FFFFFF` ou `#000000` (calculado em runtime) | Texto e ícones sobre `--ong-accent`, escolhendo o de maior razão de contraste WCAG |
+| `--ong-accent-text` | `ong.cor` se contraste >= 4,5:1 contra `#FFFFFF` e `#FAFAF9`; senão `#1C1917` | Links e destaques tipográficos sobre fundo claro |
+| `--success` | `#15803D` | Confirmação (interesse enviado, Pix copiado, animal disponível) |
+| `--success-surface` | `#F0FDF4` | Fundo suave de feedback de sucesso (borda `#BBF7D0`) |
+| `--warning` | `#B45309` | Atenção (animal "Em tratamento", limite 429) |
+| `--warning-surface` | `#FFFBEB` | Fundo suave de aviso (borda `#FDE68A`) |
+| `--danger` | `#B91C1C` | Erro de validação, falha de carregamento |
+| `--danger-surface` | `#FEF2F2` | Fundo suave de alerta de erro (borda `#FECACA`) |
+| `--info` | `#0369A1` | Informação neutra (ex.: nota de atualização manual de campanhas) |
+| `--info-surface` | `#F0F9FF` | Fundo suave informativo (borda `#BAE6FD`) |
+| `--focus-ring` | `#1C1917` | Anel de foco de teclado (`2px solid` com `2px` de deslocamento e halo claro) |
+| `--disabled-bg` | `#F5F5F4` | Fundo de controle desabilitado |
+| `--disabled-fg` | `#78716C` | Texto de controle desabilitado |
 
-- Dark mode: <PREENCHER: sim | não. Se sim, tokens semânticos trocam por tema; mesma hierarquia nos dois modos>
-- Contraste: texto >= 4,5:1 (3:1 para texto grande e ícones de UI) contra o fundo, nos dois modos. Cor nunca é o único sinal de estado (acompanhar de ícone ou texto).
-- Dados/gráficos: <PREENCHER: paleta categórica, sequencial e divergente, ou N/A>
+- **Dark mode**: não previsto no MVP (mantém consistência de contraste para cores arbitrárias de ONGs e reduz escopo).
+- **Contraste (WCAG 2.2 AA e LBI)**:
+  - Texto normal >= 4,5:1; texto grande (>= 24 px ou >= 18,66 px negrito) e elementos de UI/bordas de campos >= 3:1.
+  - Regra da cor da ONG: calcular luminância relativa $L$ da cor `ong.cor`. Comparar razão com branco $(1{,}05)/(L + 0{,}05)$ versus preto $(L + 0{,}05)/0{,}05$; usar `#FFFFFF` ou `#000000` conforme o maior valor. Para texto sobre `#FFFFFF`/`#FAFAF9`, só usar `ong.cor` diretamente se atingir >= 4,5:1 contra ambos; caso contrário, usar `#1C1917`.
+  - Cor nunca é o único sinal de estado: sempre acompanhar de texto explícito e ícone (ex.: "Disponível", "Em tratamento", ícone de alerta em erros).
+- **Dados/gráficos**: N/A no MVP (apenas barra de progresso linear em campanhas usando `--ong-accent` sobre trilha `#E7E5E4`).
 
 ### 3.2 Tipografia
-- Display/heading: <PREENCHER> · Corpo: <PREENCHER> · Mono: <PREENCHER>
-- Carregamento: <PREENCHER: fonte do sistema | self-host | Google Fonts, com fallback>
+- Display/heading: **Geist Sans** · Corpo: **Geist Sans** · Mono: **Geist Mono** (para chave Pix, código copia e cola e versão do aviso).
+- Carregamento: `next/font/google` (`Geist` e `Geist_Mono`) com `display: swap` e fallback `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (e `ui-monospace, SFMono-Regular, Menlo, monospace` para mono). Nos protótipos HTML estáticos, carregamento via Google Fonts com fallback de sistema idêntico.
 
-| Estilo | Tamanho / linha | Peso | Uso |
-|---|---|---|---|
-| `display` | <PREENCHER> | <PREENCHER> | Hero, números grandes |
-| `h1` | <PREENCHER> | <PREENCHER> | Título de página |
-| `h2` | <PREENCHER> | <PREENCHER> | Seção |
-| `h3` | <PREENCHER> | <PREENCHER> | Subseção, título de cartão |
-| `body` | <PREENCHER> | <PREENCHER> | Texto corrido |
-| `body-sm` | <PREENCHER> | <PREENCHER> | Apoio, tabelas |
-| `caption` | <PREENCHER> | <PREENCHER> | Legendas, metadados |
-| `code` | <PREENCHER> | <PREENCHER> | Trechos e valores técnicos |
+| Estilo | Tamanho / linha | Peso | Tracking | Uso |
+|---|---|---|---|---|
+| `display` | `clamp(1.75rem, 3vw, 2.25rem)` (28–36 px) / `1.15` | `600` | `-0.025em` | Nome da ONG no cabeçalho de destaque ou nome do animal na ficha |
+| `h1` | `clamp(1.5rem, 2.5vw, 1.875rem)` (24–30 px) / `1.2` | `600` | `-0.02em` | Título principal de página (`Animais para adoção`, `Apoie com Pix`, `Aviso de privacidade`) |
+| `h2` | `1.25rem` (20 px) / `1.3` | `600` | `-0.015em` | Título de seção (`Sobre o animal`, `Demonstrar interesse`, `Campanhas ativas`) |
+| `h3` | `1.0625rem` (17 px) / `1.35` | `600` | `-0.01em` | Nome do animal no card, título de campanha |
+| `body` | `1rem` (16 px) / `1.6` | `400` | `0` | Texto corrido, história do animal, aviso de privacidade |
+| `body-sm` | `0.875rem` (14 px) / `1.5` | `400` / `500` | `0` | Metadados do animal, rótulos de formulário, mensagens de ajuda e erro |
+| `caption` | `0.8125rem` (13 px) / `1.4` | `500` | `0` | Badges de status, legendas de foto, rodapé (evitar texto < 13 px) |
+| `code` | `0.875rem` (14 px) / `1.5` | `400` | `0` | Chave Pix, payload copia e cola (com `word-break: break-all`), `aviso_versao` |
 
-- Medida de linha: 45-75 caracteres no texto corrido. Tracking e pesos: <PREENCHER>.
+- Medida de linha: limitar texto corrido (história do animal, aviso de privacidade, descrições) a `65ch–72ch`.
+- Quebra equilibrada: `text-wrap: balance` em `h1–h3` e `text-wrap: pretty` em parágrafos longos.
+- Números de valores financeiros (`R$`) e contagens usam `font-variant-numeric: tabular-nums`.
 
 ### 3.3 Espaçamento e layout
-- Grid base: <PREENCHER: 4 px | 8 px>. Escala: <PREENCHER: ex.: 4, 8, 12, 16, 24, 32, 48, 64>. Sem número mágico fora da escala.
-- Container máximo: <PREENCHER> · Colunas: <PREENCHER> · Gutter: <PREENCHER>
-- Breakpoints: <PREENCHER: ex.: sm 640, md 768, lg 1024, xl 1280>. Abordagem: <mobile-first | desktop-first>.
-- Densidade: <compacta | confortável>. Alvo de toque mínimo: 44 x 44 pt (mobile).
+- Grid base: **4 px**. Escala fechada: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64` px. Nenhum número mágico fora da escala.
+- Container máximo: `1120 px` (`70rem`) para catálogo e doações; `760 px` (`47.5rem`) para leitura contínua (aviso de privacidade). Padding horizontal: `16 px` no mobile (`390 px`), `24 px` no tablet e `32 px` no desktop.
+- Grade de animais: `1` coluna em `< 640 px`, `2` colunas em `640–1023 px`, `3` colunas em `>= 1024 px`; gutter `20 px` (mobile) / `24 px` (desktop).
+- Breakpoints (mobile-first): `sm: 640 px`, `md: 768 px`, `lg: 1024 px`, `xl: 1280 px`.
+- Densidade: confortável. Alvo mínimo de clique/toque: `44 x 44 px` para todo botão, link de navegação, miniatura de galeria e área clicável de checkbox.
 
 ### 3.4 Forma e elevação
-- Raio: <PREENCHER: ex.: sm 4, md 8, lg 12, full> · Borda: <PREENCHER: largura>
-- Sombra/elevação: <PREENCHER: níveis 0-3, ou nenhuma>
-- Z-index: <PREENCHER: escala nomeada — dropdown, sticky, modal, toast>
+- Raio: `sm: 6 px` (badges e tags), `md: 8 px` (inputs e botões compactos), `lg / padrão: 12 px` (cartões, botões principais, painéis, alertas, fotos), `full: 9999 px` (avatar da ONG, pílula de status).
+- Borda: `1 px solid var(--border)` para estrutura; `1 px solid var(--border-input)` para controles de formulário (`2 px` no foco).
+- Sombra/elevação (sutil, nunca pesada):
+  - Nível 0 (`none`): fundo e divisórias planas.
+  - Nível 1 (`0 1px 2px rgba(28, 25, 23, 0.05)`): cartões interativos em repouso.
+  - Nível 2 (`0 4px 12px rgba(28, 25, 23, 0.08)`): hover de card de animal e barra fixa no scroll.
+  - Nível 3 (`0 12px 28px rgba(28, 25, 23, 0.14)`): lightbox/modal se utilizado.
+- Z-index (escala nomeada, nunca valores soltos): `base: 0`, `sticky: 10`, `dropdown: 20`, `modal-backdrop: 40`, `modal: 50`, `toast: 60`.
 
 ### 3.5 Movimento
-- Durações: <PREENCHER: ex.: rápida 120 ms, base 200 ms, lenta 320 ms> · Easing: <PREENCHER>
-- Movimento só comunica mudança de estado ou relação espacial. Respeitar `prefers-reduced-motion` (ou "Reduzir movimento" no SO).
+- Durações: `rápida: 120 ms` (hover, foco, feedback de cópia), `base: 200 ms` (troca de foto na galeria, abertura de erro inline), `lenta: 320 ms` (barra de progresso de campanha).
+- Easing: `cubic-bezier(0.22, 1, 0.36, 1)` (ease-out suave; sem bounce nem elástico).
+- Movimento apenas para confirmar interação ou transição de estado; todo conteúdo começa visível sem depender de animação de entrada.
+- `@media (prefers-reduced-motion: reduce)`: desliga transições/skeletons animados e reduz tudo para troca instantânea.
 
 ### 3.6 Iconografia e imagem
-- Biblioteca de ícones: <PREENCHER: ex.: lucide, SF Symbols> · Tamanhos: <PREENCHER> · Traço: <PREENCHER>
-- Imagens/ilustração: <PREENCHER: estilo, proporções, tratamento, texto alternativo obrigatório>
+- Biblioteca de ícones: **Lucide** (`lucide-react`), traço `1.75 px`, tamanhos `16 px` (inline com texto/badges), `20 px` (botões e alertas), `24 px` (cabeçalho e estados vazios). Ícones decorativos usam `aria-hidden="true"`.
+- Fotos dos animais:
+  - Proporção fixa `4:3` nos cartões da lista e na foto principal da galeria (`object-cover`, borda `12 px`), garantindo leitura harmônica sem distorção.
+  - Texto alternativo obrigatório e descritivo gerado a partir dos dados do animal (ex.: `"Foto 1 de 3 de Pipoca, cão fêmea de porte médio"`).
+  - Quando `fotos` vier vazio, renderizar placeholder neutro (`--surface-subtle`) com ilustração vetorial própria e texto `"Sem foto cadastrada"`.
+  - Protótipos e seeds locais usam exclusivamente ilustrações SVG próprias em `design/brand/illustrations/`, nunca fotos baixadas de terceiros.
+- QR Code Pix: renderizado em SVG puro (`#000000` sobre `#FFFFFF`) com zona de silêncio mínima de `16 px` ao redor, tamanho mínimo `200 x 200 px` e `role="img"` com `aria-label` claro.
 
 ## 4. Componentes
 
-Todo componente documenta: anatomia, variantes, tamanhos, estados e comportamento. Estados obrigatórios: padrão, hover, foco visível, ativo/pressionado, desabilitado, carregando, erro, vazio (quando faz sentido).
+Todo componente tem anatomia, variantes e estados cobertos antes da implementação. Implementação sobre primitivos `shadcn/ui` adaptados aos tokens em `components/ui/`.
 
-| Componente | Variantes | Tamanhos | Estados cobertos | Código | Teste |
+| Componente | Variantes | Tamanhos | Estados cobertos | Código previsto | Teste |
 |---|---|---|---|---|---|
-| Botão | primary, secondary, ghost, destructive | sm, md, lg | todos | <PREENCHER: caminho> | componente + visual |
-| Campo de texto | padrão, com ícone, com ajuda | md | padrão, foco, erro, desabilitado | | componente + a11y |
-| Seleção (select, checkbox, radio, switch) | | | | | |
-| Link | | | | | |
-| Cartão / painel | | | | | |
-| Tabela / lista | | | vazio, carregando, erro | | |
-| Navegação (barra, abas, breadcrumb) | | | ativo, colapsado | | |
-| Modal / diálogo / popover | | | | | |
-| Toast / alerta / banner | | | | | |
-| Avatar / selo / tag | | | | | |
-| <PREENCHER: componentes específicos do produto> | | | | | |
-
-Por componente, registrar em `design/components.md` (ou Storybook) a anatomia e a regra de uso; o que não tiver variante documentada não existe.
+| Botão (`Button`) | `accent` (cor da ONG), `primary` (neutro `#1C1917`), `secondary` (contorno), `ghost` | `sm` (36 px desktop / 44 px toque), `md` (44 px), `lg` (48 px) | padrão, hover, foco visível, ativo, desabilitado, carregando (`aria-busy`) | `components/ui/button.tsx` | componente + a11y |
+| Campo de texto (`Input`) | padrão (texto, tel) com rótulo visível, texto de ajuda e mensagem de erro | `md` (altura 44 px) | padrão, hover, foco visível, erro (`aria-invalid` + `aria-describedby`), desabilitado | `components/ui/input.tsx` | componente + a11y |
+| Caixa de seleção (`Checkbox`) | com rótulo clicável e link opcional (maioridade e ciência do aviso) | alvo mínimo 44 x 44 px | desmarcado, marcado, foco visível, erro, desabilitado | `components/ui/checkbox.tsx` | componente + a11y |
+| Link (`Link`) | inline sublinhado, navegação de cabeçalho, voltar (breadcrumb) | `body`, `body-sm` | padrão, hover, foco visível, ativo (`aria-current="page"`) | `components/ui/link.tsx` | componente + a11y |
+| Cabeçalho da ONG (`OngHeader`) | logo da ONG + nome + nav (`Animais`, `Doar`) | barra única responsiva | padrão, item ativo, fallback sem logo (`ong-fallback-avatar.svg`) | `components/layout/ong-header.tsx` | integração + visual + a11y |
+| Rodapé da ONG (`OngFooter`) | link para `/{slug}/privacidade`, aviso de plataforma neutra | bloco compacto | padrão | `components/layout/ong-footer.tsx` | componente + a11y |
+| Cartão de animal (`AnimalCard`) | grade de catálogo | largura fluida (foto `4:3`) | padrão, hover, foco no card/link, sem foto, `disponível`, `em tratamento`, skeleton | `components/catalog/animal-card.tsx` | componente + visual + a11y |
+| Galeria de fotos (`AnimalGallery`) | foto principal + até 6 miniaturas | mobile 100%, desktop 7/12 | 1 foto, 2–6 fotos, sem foto (ilustração fallback), troca por clique e teclado | `components/catalog/animal-gallery.tsx` | componente + a11y |
+| Selo de status (`StatusBadge`) | `disponivel` (`--success`), `tratamento` (`--warning`), neutro | `sm` | padrão (sempre com ícone/ponto e texto) | `components/ui/status-badge.tsx` | componente + a11y |
+| Formulário de interesse (`InterestForm`) | seção integrada à página do animal | largura até `560 px` | padrão, enviando, sucesso (com link WhatsApp), erro 422 por campo, erro 429/rede | `components/interest/interest-form.tsx` | integração + E2E + a11y |
+| Bloco Pix (`PixCard`) | QR Code SVG + chave + copia e cola | mobile empilhado, desktop 2 colunas | padrão, copiado (`aria-live`), carregando, sem Pix cadastrado (vazio), erro | `components/donations/pix-card.tsx` | componente + unitário + a11y |
+| Cartão de campanha (`CampaignCard`) | título, descrição, arrecadado/meta e barra de progresso | largura fluida | em andamento (0–99%), meta atingida (>= 100%), sem descrição, skeleton | `components/donations/campaign-card.tsx` | componente + a11y |
+| Alerta / Banner (`Alert`) | `info`, `success`, `warning`, `danger` | largura total | padrão (`role="status"` ou `role="alert"`), com ação de tentar novamente | `components/ui/alert.tsx` | componente + a11y |
+| Esqueleto (`Skeleton`) | card de animal, ficha, bloco Pix, campanha | conforme componente | animado (desligado em `prefers-reduced-motion`) | `components/ui/skeleton.tsx` | visual |
+| Estado vazio (`EmptyState`) | lista sem animais, sem Pix, sem campanhas, 404 | centralizado | ícone/ilustração, título claro, explicação e próxima ação | `components/ui/empty-state.tsx` | componente + a11y |
 
 ## 5. Padrões de interface
-- Formulários: rótulo sempre visível, validação ao sair do campo, mensagem de erro ao lado do campo e acionável, foco vai para o primeiro erro.
-- Feedback: <PREENCHER: quando usar toast, banner, inline, modal>. Ação destrutiva pede confirmação ou desfazer.
-- Carregamento: <PREENCHER: skeleton | spinner | barra, e a partir de quantos ms>
-- Estado vazio: explica o que é a área e oferece a próxima ação.
-- Estado de erro: diz o que houve, o que fazer e permite tentar de novo.
-- Navegação: <PREENCHER: estrutura, profundidade máxima, onde fica a ação principal>
-- Tabelas e listas: <PREENCHER: ordenação, paginação, busca, seleção em massa>
-- Responsividade: <PREENCHER: o que reflui, o que esconde, o que vira outro componente>
+- **Formulários**:
+  - Rótulo sempre visível acima do campo (nunca usar `placeholder` como substituto de rótulo).
+  - Validação leve ao sair do campo e validação completa no envio (sincronizada com as regras do `openapi.yaml`).
+  - Erro exibido imediatamente abaixo do campo ligado por `aria-describedby`, acompanhado de resumo/foco automático no primeiro campo inválido.
+  - Nenhum dado digitado é apagado em erro de rede ou `429`.
+- **Feedback**:
+  - Cópia de chave Pix / copia e cola: mudança imediata no botão (`"Copiado"`) + anúncio em região `aria-live="polite"`.
+  - Erros de envio (`422`, `429`, `500`) e sucesso do formulário de interesse: alerta inline dentro do contexto da ação (nunca esconder erro atrás de toast que some sozinho).
+- **Carregamento**:
+  - Skeletons estruturais com a mesma geometria do conteúdo final para evitar CLS (`< 0,1`), aplicados quando o carregamento ultrapassa `150 ms` ou durante transições de rota (`loading.tsx`).
+  - Botões em submissão exibem indicador discreto + texto de ação em curso (`"Enviando..."`) com `disabled` e `aria-busy="true"`.
+- **Estado vazio**: explica de forma acolhedora por que não há itens e oferece ação útil (ex.: "Apoiar a ONG com Pix" quando não há animais disponíveis, ou "Ver animais para adoção" quando não há campanhas).
+- **Estado de erro**: explica em linguagem simples o que falhou (sem expor stack trace ou código técnico cru) e oferece botão "Tentar novamente" ou retorno seguro ao catálogo da ONG.
+- **Navegação**:
+  - Profundidade máxima de 2 níveis: `/{slug}` -> `/{slug}/animais/{id}` e `/{slug}` <-> `/{slug}/doar` / `/{slug}/privacidade`.
+  - Cabeçalho fixo discreto com marca da ONG à esquerda e dois links claros (`Animais` e `Doar`) à direita; link `"Pular para o conteúdo"` (`skip link`) como primeiro item focável em todas as páginas.
+  - Link para `/{slug}/privacidade` presente no rodapé de todas as telas e inline no formulário de interesse.
+- **Responsividade**:
+  - Em `390 px`, cabeçalho mantém logo + nome da ONG (truncamento seguro se longo) e links sem quebra deselegante; ficha do animal empilha galeria -> resumo/CTA -> história -> formulário; página de doação empilha QR Code + copia e cola -> campanhas.
+  - Nenhuma tabela larga ou bloco horizontal com overflow; strings longas (`pix.copia_e_cola`) quebram corretamente dentro do contêiner.
 
-## 6. Acessibilidade
-- Meta: WCAG 2.2 AA.
-- Navegação completa por teclado, ordem de foco lógica, foco sempre visível.
-- Semântica correta (landmarks, headings em ordem, rótulos, `aria-*` só onde o HTML nativo não resolve). Em app nativo: rótulos de acessibilidade e Dynamic Type.
-- Alvos de toque e clique com tamanho mínimo; texto redimensionável até 200% sem perda.
-- Verificação: axe-core no CI nos componentes e telas, mais passada manual de teclado e leitor de tela antes de release (ver `docs/TESTING.md`).
+## 6. Acessibilidade (WCAG 2.2 AA e LBI)
+- Meta obrigatória: **WCAG 2.2 nível AA** e conformidade com a **Lei Brasileira de Inclusão (Lei nº 13.146/2015, art. 63)**.
+- Landmarks semânticos em todas as páginas: `<header>`, `<nav aria-label="...">`, `<main id="conteudo">`, `<footer>`, além de `skip link` visível no foco.
+- Hierarquia única de cabeçalhos (`h1` único por página, sem pular níveis).
+- Navegação 100% operável por teclado (Tab, Shift+Tab, Enter, Space, setas na galeria) com anel de foco de alto contraste (`--focus-ring`) nunca removido.
+- Contraste validado dinamicamente para a cor de cada ONG (`--ong-accent-foreground` e `--ong-accent-text`).
+- Campos de formulário com `<label for>`, `autocomplete` apropriado (`name`, `tel`), `inputmode="tel"`, `aria-invalid`, `aria-describedby` e checkboxes com área clicável mínima de `44 x 44 px`.
+- Campo isca (`site`) totalmente invisível para leitores de tela e teclado (`aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`).
+- Barras de progresso de campanhas usam `role="progressbar"` com `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax` e rótulo legível.
+- Texto redimensionável até `200%` sem perda de conteúdo ou sobreposição.
+- Verificação automatizada com `@axe-core/playwright` no CI em todas as rotas e estados + revisão manual de teclado e VoiceOver antes de cada marco (ver [docs/TESTING.md](docs/TESTING.md)).
 
 ## 7. Conteúdo e microcopy
-- Idioma da UI: <PREENCHER: pt-BR> · Tratamento: <PREENCHER: você, informal | formal> · Tom: <PREENCHER>
-- Mensagens: curtas, no ativo, sem culpar o usuário; erro diz causa e próximo passo.
-- Formatos: datas <PREENCHER>, moeda <PREENCHER>, números <PREENCHER>. Capitalização de botões e títulos: <PREENCHER>.
-- Internacionalização: <PREENCHER: só pt-BR | idiomas previstos e onde vivem as strings>
+- Idioma da UI: `pt-BR` (somente português brasileiro no MVP).
+- Tratamento: **você**, informal-respeitoso, claro e acolhedor.
+- Tom: humano, objetivo e transparente — sem exagerar no sentimentalismo nem soar burocrático.
+- Exemplos de rótulos e mensagens:
+  - CTA principal da ficha: `"Tenho interesse em adotar"` (e botão de envio `"Enviar interesse e ir para o WhatsApp"`).
+  - Status do animal: `"Disponível"` e `"Em tratamento"` (nunca códigos crus como `disponivel` ou `femea`; mapear para `"Cão"`, `"Gato"`, `"Outro"`, `"Macho"`, `"Fêmea"`, `"Porte pequeno"`, `"Porte médio"`, `"Porte grande"`).
+  - Erro 422 de telefone: `"Informe um telefone com DDD (ex.: 41 99999-9999)."`
+  - Erro 429: `"Você enviou muitos pedidos em pouco tempo. Aguarde alguns minutos e tente novamente."`
+  - Nota de privacidade inline: `"Seu nome e telefone serão usados apenas pela ONG [Nome] para responder ao seu pedido de adoção."`
+  - Nota de doação: `"A doação vai direto para a conta da ONG. A Plataforma de Adoção não recebe nem intermedia valores."`
+- Formatos:
+  - Datas: `dd/mm/aaaa` (quando exibidas).
+  - Moeda: `R$ 1.850,00` (`Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`).
+  - Números e percentuais: separador brasileiro (`62%`, `1.200`).
+  - Capitalização: frase (apenas a primeira letra maiúscula) em títulos, abas e botões (`"Copiar código Pix"`, `"Carregar mais animais"`).
 
 ## 8. Regras (anti "AI slop")
-- Sem degradê arco-íris, emoji decorativo ou glassmorphism sem propósito.
-- Sem cartão dentro de cartão, sem sombra em tudo, sem ícone genérico para preencher espaço.
-- Um único primário por tela; hierarquia clara entre primário, secundário e terciário.
-- Espaçamento consistente com a escala; sem números mágicos.
-- <PREENCHER: outras regras específicas do projeto>
+- Sem degradê decorativo, sem texto em degradê (`background-clip: text`), sem glassmorphism e sem emoji na interface.
+- Sem borda lateral grossa colorida (`border-left > 1px`) em cartões ou alertas; usar borda completa sutil (`1 px`) + fundo suave semântico + ícone claro.
+- Sem cartão dentro de cartão (aninhamento de superfícies com borda/sombra).
+- Sem micro-rótulos em caixa alta com espaçamento exagerado acima de cada seção, nem numeração decorativa (`01 / 02 / 03`) onde não há sequência real.
+- Um único botão de destaque (`--ong-accent`) por tela/contexto; ações secundárias usam contorno ou link.
+- Sem fotos de bancos externos ou marcas de ONGs reais em protótipos, seeds e capturas; usar ilustrações próprias e ONGs fictícias.
+- Sem texto vazando do contêiner em `390 px` (inclusive payloads Pix e nomes longos de ONG).
 
-## Fluxo de protótipo e aprovação
+## Fluxo de protótipo e revisão
 
-Nenhuma tela é desenvolvida sem protótipo aprovado. O inventário e o status de cada tela ficam em [design/telas.md](design/telas.md); o passo a passo em [design/README.md](design/README.md).
+O inventário e o status de cada tela vivem em [design/telas.md](design/telas.md); o passo a passo está em [design/README.md](design/README.md). Conforme o plano provisório do MVP (`../ong-api/docs/plano-mvp.md`), todos os artefatos abaixo ficam marcados como `provisório, pendente de revisão (2026-12-08)` até a revisão final do Lucas.
 
-1. Definir a tela a partir de uma história do `docs/PRD.md`.
-2. Prototipar usando só tokens e componentes deste arquivo. Ferramenta: <PREENCHER: Figma | HTML em design/prototypes/ | canvas>.
-3. Cobrir os estados (padrão, vazio, carregando, erro) e os breakpoints/plataformas do projeto.
-4. Lucas revisa e aprova; a data e o link entram em `design/telas.md`.
-5. Só então implementar. A implementação é comparada com o protótipo (captura em `design/screenshots/`) e o teste visual/E2E da tela referencia o aprovado.
-6. Componente ou token novo exigido pela tela entra neste arquivo antes (ou junto) e passa pela mesma aprovação.
+1. Definir a tela a partir das histórias do [docs/PRD.md](docs/PRD.md) e do contrato `../ong-api/openapi.yaml`.
+2. Prototipar em HTML estático em `design/prototypes/` usando exclusivamente os tokens deste arquivo.
+3. Cobrir os estados aplicáveis (padrão, vazio, carregando, erro) e gerar capturas desktop (`1280 px`) e mobile (`390 px`) em `design/screenshots/`.
+4. Registrar em [design/telas.md](design/telas.md) como `provisório, pendente de revisão (2026-12-08)`.
+5. Na implementação em Next.js, manter aderência aos protótipos e validar com Playwright + `@axe-core/playwright`.
+6. Na revisão final do Lucas, ajustes viram issues e só então os status mudam após confirmação explícita.
 
 ## Referências visuais
-- <PREENCHER: links/prints de telas que representam o alvo>
+- Protótipos HTML estáticos deste repositório: [design/prototypes/](design/prototypes/).
+- Capturas desktop (`1280 px`) e mobile (`390 px`): [design/screenshots/](design/screenshots/).
+- Arquivos de marca neutra e ilustrações próprias: [design/brand/](design/brand/).
 
 ## Histórico
-- AAAA-MM-DD: criação do design system.
+- 2026-12-08: definição completa do design system do catálogo público (`provisório, pendente de revisão (2026-12-08)`).

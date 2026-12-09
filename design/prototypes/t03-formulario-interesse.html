@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demonstrar interesse em Pipoca — Instituto Patas do Sul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    .interest-wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .animal-strip {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .animal-strip__img {
+      width: 72px;
+      height: 54px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .animal-strip__info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .animal-strip__name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .animal-strip__meta {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .interest-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .checks-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .privacy-note {
+      font-size: 0.875rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="proto-bar" role="region" aria-label="Controles do protótipo">
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">T03 · Interesse (/{slug}/animais/{id}#interesse):</span>
+      <button class="proto-bar__btn" data-state-btn="default" aria-pressed="true">Padrão</button>
+      <button class="proto-bar__btn" data-state-btn="loading" aria-pressed="false">Enviando</button>
+      <button class="proto-bar__btn" data-state-btn="success" aria-pressed="false">Sucesso</button>
+      <button class="proto-bar__btn" data-state-btn="error-422" aria-pressed="false">Erro validação (422)</button>
+      <button class="proto-bar__btn" data-state-btn="error-429" aria-pressed="false">Limite (429)</button>
+    </div>
+    <div class="proto-bar__group">
+      <span class="proto-bar__label">ONG:</span>
+      <button class="proto-bar__btn" data-ong-btn="patas" aria-pressed="true">Patas do Sul (#0F766E)</button>
+      <button class="proto-bar__btn" data-ong-btn="sol" aria-pressed="false">Raio de Sol (#F59E0B)</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__bar" aria-hidden="true"></div>
+    <div class="container site-header__inner">
+      <a class="ong-brand" href="t01-lista-animais.html">
+        <span class="ong-brand__avatar" data-ong-sigla aria-hidden="true">PS</span>
+        <span class="ong-brand__name" data-ong-name>Instituto Patas do Sul</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a class="site-nav__link" href="t01-lista-animais.html" aria-current="page">Animais</a>
+        <a class="site-nav__link" href="t05-doacao-pix.html">Doar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="site-main">
+    <div class="container">
+      <div class="interest-wrap">
+        <div>
+          <a class="back-link" href="t02-pagina-animal.html">← Voltar para a ficha de Pipoca</a>
+          <h1 class="page-title">Demonstrar interesse em adotar</h1>
+          <p class="lead">Preencha seus dados para entrar na fila de adoção de <span data-ong-name>Instituto Patas do Sul</span> e abrir a conversa no WhatsApp.</p>
+        </div>
+
+        <div class="animal-strip" aria-label="Animal selecionado">
+          <img class="animal-strip__img" src="../brand/illustrations/dog-caramelo.svg" alt="Miniatura de Pipoca">
+          <div class="animal-strip__info">
+            <span class="animal-strip__name">Pipoca</span>
+            <span class="animal-strip__meta">Cão · Fêmea · Porte médio · 2 anos</span>
+          </div>
+        </div>
+
+        <!-- ESTADO PADRÃO -->
+        <section class="panel" data-state-panel="default">
+          <form class="interest-form" novalidate onsubmit="return false;">
+            <div class="field">
+              <label class="field__label" for="nome">Nome completo</label>
+              <input class="field__input" id="nome" name="nome" type="text" maxlength="120" autocomplete="name" placeholder="Ex.: Mariana Souza" required>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="telefone">Telefone com DDD (WhatsApp)</label>
+              <input class="field__input" id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" aria-describedby="tel-hint" required>
+              <span class="field__hint" id="tel-hint">Guardamos apenas os dígitos para a equipe da ONG entrar em contato.</span>
+            </div>
+
+            <!-- Campo isca contra robôs (openapi: site deve ficar vazio) -->
+            <div class="sr-honeypot" aria-hidden="true">
+              <label for="site">Site</label>
+              <input id="site" name="site" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="checks-group">
+              <label class="check-row">
+                <input type="checkbox" name="maior_de_idade" required>
+                <span class="check-row__text">Confirmo que tenho 18 anos ou mais.</span>
+              </label>
+
+              <label class="check-row">
+                <input type="checkbox" name="ciencia_aviso" required>
+                <span class="check-row__text">Li e estou ciente do <a href="t04-aviso-privacidade.html">Aviso de privacidade</a> de <span data-ong-name>Instituto Patas do Sul</span> (versão 2026-12-08).</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn--accent btn--lg btn--full">Enviar interesse e ir para o WhatsApp</button>
+
+            <p class="privacy-note">
+              Seus dados são enviados apenas para a fila interna da ONG controladora e não aparecem em nenhuma página pública.
+            </p>
+          </form>
+        </section>
+
+        <!-- ESTADO ENVIANDO -->
+        <section class="panel hidden" data-state-panel="loading" aria-busy="true">
+          <form class="interest-form" novalidate onsubmit="return false;">
+            <div class="field">
+              <label class="field__label" for="nome-load">Nome completo</label>
+              <input class="field__input" id="nome-load" type="text" value="Mariana Souza" disabled>
+            </div>
+            <div class="field">
+              <label class="field__label" for="tel-load">Telefone com DDD (WhatsApp)</label>
+              <input class="field__input" id="tel-load" type="tel" value="(41) 99876-5432" disabled>
+            </div>
+            <div class="checks-group">
+              <label class="check-row"><input type="checkbox" checked disabled><span class="check-row__text">Confirmo que tenho 18 anos ou mais.</span></label>
+              <label class="check-row"><input type="checkbox" checked disabled><span class="check-row__text">Li e estou ciente do Aviso de privacidade de <span data-ong-name>Instituto Patas do Sul</span>.</span></label>
+            </div>
+            <button type="button" class="btn btn--accent btn--lg btn--full" disabled aria-busy="true">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Registrando interesse...</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- ESTADO SUCESSO -->
+        <section class="panel hidden" data-state-panel="success" role="status" aria-live="polite">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="alert alert--success">
+              <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <div class="alert__body">
+                <span class="alert__title">Interesse registrado na fila de adoção</span>
+                <span>Seu pedido por Pipoca já foi encaminhado para <span data-ong-name>Instituto Patas do Sul</span>. Continue pelo botão abaixo para iniciar a conversa no WhatsApp.</span>
+              </div>
+            </div>
+
+            <a class="btn btn--accent btn--lg btn--full" href="#whatsapp-exemplo" onclick="return false;">Abrir conversa no WhatsApp da ONG</a>
+            <a class="btn btn--secondary btn--full" href="t01-lista-animais.html">Voltar para o catálogo</a>
+          </div>
+        </section>
+
+        <!-- ESTADO ERRO 422 (VALIDAÇÃO) -->
+        <section class="panel hidden" data-state-panel="error-422">
+          <form class="interest-form" novalidate onsubmit="return false;">
+            <div class="alert alert--danger" role="alert">
+              <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <div class="alert__body">
+                <span class="alert__title">Confira os campos destacados abaixo</span>
+                <span>Corrija os dados pendentes para enviar seu interesse.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="nome-422">Nome completo</label>
+              <input class="field__input" id="nome-422" type="text" value="Mariana Souza">
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="tel-422">Telefone com DDD (WhatsApp)</label>
+              <input class="field__input" id="tel-422" type="tel" value="9987" aria-invalid="true" aria-describedby="tel-422-err">
+              <span class="field__error" id="tel-422-err">Informe um telefone válido com DDD (ex.: 41 99999-9999).</span>
+            </div>
+
+            <div class="checks-group">
+              <label class="check-row">
+                <input type="checkbox" aria-invalid="true" aria-describedby="idade-422-err">
+                <span class="check-row__text">Confirmo que tenho 18 anos ou mais.</span>
+              </label>
+              <span class="field__error" id="idade-422-err">É necessário confirmar que você tem 18 anos ou mais para adotar.</span>
+
+              <label class="check-row">
+                <input type="checkbox" checked>
+                <span class="check-row__text">Li e estou ciente do <a href="t04-aviso-privacidade.html">Aviso de privacidade</a> de <span data-ong-name>Instituto Patas do Sul</span>.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn--accent btn--lg btn--full">Enviar interesse e ir para o WhatsApp</button>
+          </form>
+        </section>
+
+        <!-- ESTADO ERRO 429 (LIMITE DE ENVIO) -->
+        <section class="panel hidden" data-state-panel="error-429">
+          <form class="interest-form" novalidate onsubmit="return false;">
+            <div class="alert alert--warning" role="alert">
+              <svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <div class="alert__body">
+                <span class="alert__title">Muitos envios em pouco tempo</span>
+                <span>Para proteger a fila da ONG, permitimos até 5 pedidos a cada 10 minutos. Seus dados continuam preenchidos — aguarde alguns minutos e tente novamente.</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="nome-429">Nome completo</label>
+              <input class="field__input" id="nome-429" type="text" value="Mariana Souza">
+            </div>
+            <div class="field">
+              <label class="field__label" for="tel-429">Telefone com DDD (WhatsApp)</label>
+              <input class="field__input" id="tel-429" type="tel" value="(41) 99876-5432">
+            </div>
+            <div class="checks-group">
+              <label class="check-row"><input type="checkbox" checked><span class="check-row__text">Confirmo que tenho 18 anos ou mais.</span></label>
+              <label class="check-row"><input type="checkbox" checked><span class="check-row__text">Li e estou ciente do <a href="t04-aviso-privacidade.html">Aviso de privacidade</a> de <span data-ong-name>Instituto Patas do Sul</span>.</span></label>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg btn--full">Tentar enviar novamente</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="t04-aviso-privacidade.html">Aviso de privacidade</a>
+        <a class="site-footer__link" href="t05-doacao-pix.html">Apoiar com Pix</a>
+      </div>
+      <div class="platform-credit">
+        <img src="../brand/logo-mark.svg" alt="" width="20" height="20">
+        <span>Catálogo operado por <strong>Plataforma de Adoção</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="proto.js"></script>
+</body>
+</html>

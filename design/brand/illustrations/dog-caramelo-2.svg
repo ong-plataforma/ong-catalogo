@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <rect width="800" height="600" fill="#E5ECE8"/>
+  <!-- Park lawn horizon -->
+  <path d="M0 390C190 362 560 360 800 392V600H0V390Z" fill="#C7D9CE"/>
+  <circle cx="170" cy="130" r="56" fill="#F4EAD5"/>
+  <!-- Shadow -->
+  <ellipse cx="410" cy="488" rx="185" ry="24" fill="#AFC5B7"/>
+  <!-- Tail wagging -->
+  <path d="M262 385C216 360 198 316 218 282" stroke="#B6763C" stroke-width="26" stroke-linecap="round"/>
+  <!-- Side body -->
+  <rect x="260" y="332" width="236" height="114" rx="56" fill="#C98A4B"/>
+  <!-- Legs -->
+  <rect x="285" y="405" width="32" height="84" rx="16" fill="#B6763C"/>
+  <rect x="336" y="405" width="32" height="84" rx="16" fill="#C98A4B"/>
+  <rect x="424" y="405" width="32" height="84" rx="16" fill="#B6763C"/>
+  <rect x="458" y="405" width="32" height="84" rx="16" fill="#C98A4B"/>
+  <!-- Neck & Collar -->
+  <path d="M445 340L486 276L534 304L492 372Z" fill="#D59555"/>
+  <path d="M454 328L516 356" stroke="#0F766E" stroke-width="18" stroke-linecap="round"/>
+  <!-- Head in profile -->
+  <circle cx="520" cy="264" r="66" fill="#D59555"/>
+  <rect x="536" y="256" width="76" height="48" rx="24" fill="#F2DEC4"/>
+  <!-- Ear -->
+  <path d="M484 228C456 244 446 296 468 320C486 338 510 314 510 278L484 228Z" fill="#9E622C"/>
+  <!-- Nose & eye -->
+  <circle cx="606" cy="272" r="12" fill="#292524"/>
+  <circle cx="540" cy="252" r="9" fill="#1C1917"/>
+  <circle cx="537" cy="249" r="3" fill="#FFFFFF"/>
+  <!-- Play ball -->
+  <circle cx="662" cy="468" r="28" fill="#0F766E"/>
+  <path d="M642 454C655 462 670 462 683 454" stroke="#E7E5E4" stroke-width="4" stroke-linecap="round"/>
+</svg>

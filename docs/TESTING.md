@@ -1,63 +1,73 @@
-# Estratégia de testes — Adote um Vira Lata: Catálogo
+# Estratégia de testes — Plataforma de adoção: Catálogo
 
-Decisão de quais testes valem para cada parte do projeto. Catálogo de tipos e matriz default: `~/.claude/TESTES.md`. Partes definidas em [ARCHITECTURE.md](ARCHITECTURE.md). Estratégia aprovada pelo Lucas antes da implementação.
+Decisão de quais testes valem para cada parte do catálogo público. Partes definidas em [ARCHITECTURE.md](ARCHITECTURE.md). Histórias e critérios em [PRD.md](PRD.md).
 
-Status: <PREENCHER: rascunho | aprovada em AAAA-MM-DD>
+Status: provisório, pendente de revisão (2026-12-08).
 
 ## 1. Formato da suíte
-- Formato: Troféu
-- Por quê: O risco mora na interação e na integração entre componentes, não em funções isoladas: análise estática na base, integração (componente com dados simulados) como foco, poucas jornadas E2E.
+- Formato: Troféu (base estática forte, camada principal em testes de componente/integração com API simulada via MSW e poucas jornadas E2E com Playwright + `@axe-core/playwright`).
+- Por quê: o risco principal do catálogo está na integração entre marca dinâmica, validação de contrato da API, formulário LGPD, geração local de QR Code Pix e acessibilidade em mobile e desktop — não em funções matemáticas isoladas.
 
 ## 2. Testes por parte
 
-Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unitário, componente, integração, API, contrato, E2E, aceitação, visual, desempenho, segurança, acessibilidade, migração.
+Uma linha para cada parte existente em [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Parte | Risco principal | Tipos aplicados | Ferramenta | Roda em | Fora de escopo e motivo |
 |---|---|---|---|---|---|
-| Componentes (design system) | Estado ou variante quebrada, regressão visual | estático, componente, visual, acessibilidade | Vitest + Testing Library; Playwright screenshots (toHaveScreenshot); @axe-core/playwright + passada manual de teclado | local, PR | |
-| Telas e fluxos | Jornada quebrada, divergência do protótipo aprovado | integração, E2E, visual, acessibilidade | Playwright; Playwright screenshots (toHaveScreenshot) | PR (smoke), nightly | E2E só nas jornadas críticas |
-| Estado e dados no cliente | Estado inconsistente, cache velho | unitário, integração | Vitest; Vitest + MSW (API simulada) e banco de teste quando houver | local, PR | |
-| Integração com a API | Contrato divergente, erro mal tratado | integração com API simulada, contrato | Vitest + MSW (API simulada) e banco de teste quando houver; Zod nas bordas + OpenAPI/Spectral quando houver API pública | PR | API real nunca roda no PR |
-| Navegação e rotas | Rota quebrada, guarda de acesso falha | integração, E2E | Playwright | PR | |
-| Acessibilidade | Teclado, leitor de tela, contraste | acessibilidade | @axe-core/playwright + passada manual de teclado | PR, passada manual antes de release | |
-| Desempenho de carregamento | Bundle e métricas web ruins | desempenho | Lighthouse CI e k6 | nightly | Sem SLA, só alerta |
+| Rotas e layout por ONG (`/{slug}`) | Vazamento de marca/dados entre ONGs, 404 mal tratado, rota quebrada | estático, integração, E2E, visual | Vitest + MSW; Playwright (desktop e 390px) | local, PR | Testes de carga no Next.js no PR (sem SLA no MVP) |
+| Componentes e design system | Estado/variante quebrada, regressão visual, falha de foco/teclado | estático, componente, visual, acessibilidade | Vitest + Testing Library; Playwright screenshots; `@axe-core/playwright` | local, PR | Storybook no MVP (protótipos HTML + testes cobrem o catálogo pequeno) |
+| Tema dinâmico e contraste white label | Cor clara ou escura da ONG gerar texto ilegível (< 4,5:1) | estático, unitário, acessibilidade | Vitest (matriz de cores claras/escuras/borda); `@axe-core/playwright` | local, PR | - |
+| Cliente da API e validação de contrato | Resposta divergente de `openapi.yaml`, erro RFC 9457 mal mapeado | estático, integração, contrato | `openapi-typescript` + `tsc`; Vitest + MSW + Zod | local, PR | Chamar `ong-api` real no PR de unidade/integração (fica para E2E integrado) |
+| Fluxo de interesse (LGPD + WhatsApp) | Envio sem 18+ ou sem ciência do aviso, erro 422/429 quebrando UX, telefone em URL/log | componente, integração, E2E, segurança, acessibilidade | Vitest + Testing Library + MSW; Playwright + `@axe-core/playwright` | local, PR | Abertura real do aplicativo WhatsApp (validar apenas href/URL retornada) |
+| Doação por Pix e campanhas | QR Code não corresponder a `pix.copia_e_cola`, botão de cópia sem feedback, cálculo de moeda/progresso errado | unitário, componente, integração, E2E, acessibilidade | Vitest (decodificação/payload e formatação BRL); Playwright + `@axe-core/playwright` | local, PR | Liquidação bancária real de Pix (a plataforma não intermedia pagamentos) |
+| Infra, build e observabilidade | Build quebrado, segredo commitado, regressão de desempenho | estático, segurança, smoke, desempenho | `tsc`, ESLint, Prettier, `gitleaks`, `yarn audit`, Lighthouse CI | local (lefthook), PR, nightly | k6 no MVP (catálogo é leitura pública de baixo tráfego inicial) |
 
-"Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).
+"Roda em": `local` (pré-commit via `lefthook` ou sob demanda), `PR` (CI bloqueante), `nightly` (checagem periódica de desempenho quando publicado).
 
 ## 3. Testes do projeto inteiro
-- Estático: tsc + ESLint + Prettier + gitleaks, no `lefthook.yml` e no CI.
-- Smoke: <PREENCHER: o que checa e quando roda (primeiro job do CI e depois do deploy)>.
-- Regressão: a suíte completa roda em todo PR. Bug corrigido entra com teste que falha antes da correção, no mesmo PR.
-- Aceitação: cada história do `PRD.md` tem ao menos um teste (ou checagem manual descrita) ligado ao critério de aceite. Mapa em [Rastreabilidade](#5-rastreabilidade).
-- Exploratório: <PREENCHER: antes de cada release, charter de 30-60 min>.
-- Não funcionais: desempenho (Lighthouse CI e k6; meta <PREENCHER>), segurança (yarn audit + gitleaks), acessibilidade (@axe-core/playwright + passada manual de teclado), compatibilidade (matriz <PREENCHER>).
+- Estático: `tsc --noEmit` (`yarn typecheck`), `yarn lint`, `yarn prettier --check` e `gitleaks` no `lefthook.yml` e no CI.
+- Smoke: verificar renderização sem erro HTTP 500 das 4 rotas (`/{slug}`, `/{slug}/animais/{id}`, `/{slug}/doar`, `/{slug}/privacidade`) e retorno 404 para slug inexistente no primeiro passo do E2E e após cada deploy.
+- Regressão: toda a suíte unitária/componente/integração roda em cada PR; todo bug corrigido entra com teste de regressão que falha antes da correção no mesmo PR.
+- Aceitação: cada critério de aceite das histórias US-06, US-07, US-10 e US-11 em [PRD.md](PRD.md) possui ao menos um teste automatizado mapeado na seção [Rastreabilidade](#5-rastreabilidade).
+- Exploratório: antes de cada marco de demonstração (semanas 7 e 9), sessão guiada de 30 minutos em celular real/emulado (390px) e desktop testando duas ONGs com cores contrastantes (uma escura, uma clara), leitor de tela (VoiceOver) e navegação só por teclado.
+- Não funcionais:
+  - Acessibilidade: `@axe-core/playwright` com padrão `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` (zero violações críticas ou sérias) em todas as rotas e estados + checklist manual de teclado e LBI (issue #6).
+  - Desempenho: meta LCP < 2,5 s, CLS < 0,1, Lighthouse Performance >= 90 e Accessibility >= 95 (rodando em preview/nightly).
+  - Segurança: `yarn audit` + `gitleaks` + teste garantindo que nome e telefone do formulário de interesse não aparecem na URL nem em `console.log`/`console.error`.
+  - Compatibilidade: Chromium (desktop 1280x800 e mobile 390x844) obrigatório no CI; Safari/WebKit verificado antes da demonstração.
 
 ## 4. Regras
-- Cada teste no nível mais baixo que pega o defeito; sem repetir caso de borda entre níveis.
-- Teste de regra de negócio nasce antes ou junto do código (TDD, `/tdd`).
-- Dependência externa nunca é real nos testes automatizados de PR: usar fake, stub ou servidor de teste. Produção nunca.
-- Dados de teste: <PREENCHER: fixtures | factories | seed>, sem dado pessoal real.
-- Flaky: corrigir ou quarentenar com issue em até <PREENCHER: 1 semana>; nunca reexecutar até passar.
-- Cobertura: gate de <PREENCHER: %> sobre <PREENCHER: domínio/regra de negócio>. Cobertura é alarme, não meta.
-- Teste visual/E2E de tela referencia o protótipo aprovado em `design/telas.md`.
+- Cada teste roda no nível mais baixo que detecta o defeito; evitar duplicar casos de borda no E2E quando o teste de componente/unitário já cobre.
+- Regras puras (contraste WCAG, validação Zod, formatação de centavos/BRL, montagem do QR Code) nascem com teste junto ou antes do código (TDD).
+- Dependência externa nunca é real nos testes de PR: usar MSW com fixtures aderentes a `../ong-api/openapi.yaml`. Em testes ponta a ponta integrados locais, usar `ong-api` local com seed fictício — nunca produção.
+- Dados de teste: factories/fixtures fictícias em `tests/fixtures/` representando duas ONGs fictícias (ex.: `patas-do-sul` com `#0F766E` e `raio-de-sol` com `#F59E0B`), sem dado pessoal real e sem marca de ONG real.
+- Flaky: corrigir ou abrir issue de quarentena em até 1 semana; nunca reexecutar cegamente até ficar verde.
+- Cobertura: alarme de 80% de linhas/ramificações em `lib/` (cliente da API, contratos Zod, tema/contraste, Pix e formatação). Cobertura é sinal de ponto cego, não meta burocrática.
+- Capturas de tela obrigatórias no Playwright: todo cenário E2E salva prints de estado inicial, transições intermediárias e resultado final (desktop e 390px), comparados com os protótipos em `design/prototypes/` e `design/screenshots/`.
 
 ## 5. Rastreabilidade
 
-| História (PRD) | Critério de aceite | Teste(s) | Nível |
+| História (PRD) | Critério de aceite | Teste(s) planejado(s) | Nível |
 |---|---|---|---|
-| US-01 | <PREENCHER> | <caminho do teste> | <unitário/E2E/manual> |
+| US-06 | Marca da ONG (`nome`, `logo`, `cor` com contraste legível) e lista apenas de animais publicados não adotados com paginação por cursor | `tests/theme/contrast.test.ts`, `tests/catalog/animal-list.test.tsx`, `e2e/catalog.spec.ts` | unitário, integração, E2E + a11y |
+| US-06 | Ficha do animal em `/{slug}/animais/{id}` com fotos, metadados e história; 404 para slug/id inexistente ou de outra ONG | `tests/catalog/animal-detail.test.tsx`, `e2e/catalog.spec.ts` | integração, E2E + a11y |
+| US-07 | Formulário exige nome, telefone, 18+ e ciência de `aviso_versao`; envia POST com campo isca vazio e encaminha para `whatsapp_url`; trata 422 e 429; zero PII em URL/log | `tests/interest/interest-form.test.tsx`, `e2e/interest.spec.ts` | componente/integração, E2E + a11y |
+| US-07 | Aviso de privacidade em `/{slug}/privacidade` exibe ONG controladora, plataforma operadora, prazo de 12 meses, direitos LGPD e `email_privacidade` | `tests/privacy/privacy-page.test.tsx`, `e2e/privacy.spec.ts` | integração, E2E + a11y |
+| US-10 | Página `/{slug}/doar` gera QR Code local a partir de `pix.copia_e_cola`, exibe chave/copia e cola com cópia acessível e estado vazio quando `pix` é nulo | `tests/pix/qrcode.test.ts`, `tests/donations/pix-section.test.tsx`, `e2e/donations.spec.ts` | unitário, componente, E2E + a11y |
+| US-11 | Página `/{slug}/doar` lista campanhas ativas com meta, arrecadado em BRL e barra de progresso acessível, além de estado vazio sem campanhas | `tests/donations/campaigns.test.tsx`, `e2e/donations.spec.ts` | componente/integração, E2E + a11y |
 
 ## 6. Comandos
 
 ```bash
-yarn test    # unitário + componente + integração
-yarn test:e2e     # E2E
-yarn lint && yarn typecheck    # estático
+yarn lint && yarn typecheck   # análise estática (ESLint + Prettier + TypeScript)
+yarn test                     # Vitest (unitário + componente + integração com MSW)
+yarn test:e2e                 # Playwright + @axe-core/playwright (desktop e 390px)
+yarn api:types                # regenera tipos TS a partir de ../ong-api/openapi.yaml
 ```
 
 ## 7. Pronto (Definition of Done) para PR
-- [ ] Testes novos ou alterados cobrem a mudança no nível certo
-- [ ] Suíte completa verde no CI
-- [ ] Bug corrigido tem teste de regressão
-- [ ] Tela nova ou alterada tem protótipo aprovado e teste (E2E/visual/a11y) conforme a tabela da seção 2
-- [ ] Este arquivo atualizado se a estratégia mudou
+- [ ] Testes novos ou alterados cobrem a mudança no nível certo conforme a tabela da seção 2
+- [ ] Suíte completa (`lint`, `typecheck`, `test`, `test:e2e` quando tocar UI) verde no CI
+- [ ] Bug corrigido entra com teste de regressão
+- [ ] Alterações de tela seguem o protótipo em `design/telas.md`, incluem capturas desktop/390px e passam no `@axe-core/playwright`
+- [ ] Este arquivo, `docs/PRD.md`, `docs/ARCHITECTURE.md` e `DESIGN.md` atualizados se o comportamento ou estratégia mudou
