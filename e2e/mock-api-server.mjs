@@ -8,46 +8,50 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300
 const ONGS = {
   "patas-do-vale": {
     slug: "patas-do-vale",
-    nome: "Patas do Vale",
-    cor: "#0F766E",
+    name: "Patas do Vale",
+    color: "#0F766E",
     logo_url: null,
-    email_privacidade: "privacidade@patas-do-vale.example",
-    aviso_versao: "2026-12-08",
+    whatsapp: "5541999990001",
+    privacy_email: "privacidade@patas-do-vale.example",
+    privacy_notice_version: "2026-12-08",
     pix: {
-      chave: "11222333000181",
-      copia_e_cola:
+      key: "11222333000181",
+      payload:
         "00020126360014br.gov.bcb.pix0114112223330001815204000053039865802BR5913Patas do Vale6006BRASIL62070503***63048AE1",
     },
   },
   "lar-dos-bigodes": {
     slug: "lar-dos-bigodes",
-    nome: "Lar dos Bigodes",
-    cor: "#B45309",
+    name: "Lar dos Bigodes",
+    color: "#B45309",
     logo_url: null,
-    email_privacidade: "privacidade@lar-dos-bigodes.example",
-    aviso_versao: "2026-12-08",
+    whatsapp: "5541999990002",
+    privacy_email: "privacidade@lar-dos-bigodes.example",
+    privacy_notice_version: "2026-12-08",
     pix: {
-      chave: "99888777000166",
-      copia_e_cola:
+      key: "99888777000166",
+      payload:
         "00020126360014br.gov.bcb.pix0114998887770001665204000053039865802BR5915Lar dos Bigodes6006BRASIL62070503***63044E5F",
     },
   },
   "ong-clara": {
     slug: "ong-clara",
-    nome: "Abrigo Sol Nascente",
-    cor: "#F59E0B",
+    name: "Abrigo Sol Nascente",
+    color: "#F59E0B",
     logo_url: null,
-    email_privacidade: "privacidade@sol-nascente.example",
-    aviso_versao: "2026-12-08",
+    whatsapp: "5541999990003",
+    privacy_email: "privacidade@sol-nascente.example",
+    privacy_notice_version: "2026-12-08",
     pix: null,
   },
   "ong-vazia": {
     slug: "ong-vazia",
-    nome: "Abrigo Sem Animais",
-    cor: "#0F766E",
+    name: "Abrigo Sem Animais",
+    color: "#0F766E",
     logo_url: null,
-    email_privacidade: null,
-    aviso_versao: "2026-12-08",
+    whatsapp: null,
+    privacy_email: null,
+    privacy_notice_version: "2026-12-08",
     pix: null,
   },
 };
@@ -56,76 +60,76 @@ const ANIMALS = {
   "patas-do-vale": [
     {
       id: "01m9c8vcew0eq46m232nz5pzcp",
-      nome: "Mel",
-      especie: "cao",
-      sexo: "macho",
-      porte: "pequeno",
-      idade_aproximada: "1 ano(s)",
-      historia: "Mel é um animal fictício desta demonstração. Gosta de colo e de brincar.",
-      status: "disponivel",
-      fotos: [
+      name: "Mel",
+      species: "dog",
+      sex: "male",
+      size: "small",
+      approximate_age: "1 ano(s)",
+      story: "Mel é um animal fictício desta demonstração. Gosta de colo e de brincar.",
+      status: "available",
+      photos: [
         { id: "foto-mel-1", url: `${BASE_URL}/media/mel-1.svg` },
         { id: "foto-mel-2", url: `${BASE_URL}/media/mel-2.svg` },
       ],
     },
     {
       id: "01m9c8vcg4b8s470e4fb25955j",
-      nome: "Thor",
-      especie: "gato",
-      sexo: "femea",
-      porte: "medio",
-      idade_aproximada: "2 ano(s)",
-      historia: "Thor está finalizando cuidados veterinários e adora cochilar ao sol.",
-      status: "tratamento",
-      fotos: [],
+      name: "Thor",
+      species: "cat",
+      sex: "female",
+      size: "medium",
+      approximate_age: "2 ano(s)",
+      story: "Thor está finalizando cuidados veterinários e adora cochilar ao sol.",
+      status: "treatment",
+      photos: [],
     },
     {
       id: "01m9c8vcgwpyg12pjaavxdgq23",
-      nome: "Nina",
-      especie: "cao",
-      sexo: "femea",
-      porte: "grande",
-      idade_aproximada: "3 ano(s)",
-      historia: "Nina é calma, sociável e vacinada.",
-      status: "disponivel",
-      fotos: [{ id: "foto-nina-1", url: `${BASE_URL}/media/nina-1.svg` }],
+      name: "Nina",
+      species: "dog",
+      sex: "female",
+      size: "large",
+      approximate_age: "3 ano(s)",
+      story: "Nina é calma, sociável e vacinada.",
+      status: "available",
+      photos: [{ id: "foto-nina-1", url: `${BASE_URL}/media/nina-1.svg` }],
     },
   ],
   "lar-dos-bigodes": [
     {
       id: "01m9c8vd6kx9366zjct77svqrq",
-      nome: "Frida",
-      especie: "cao",
-      sexo: "macho",
-      porte: "pequeno",
-      idade_aproximada: "1 ano(s)",
-      historia: "Frida é um animal fictício desta demonstração. Gosta de colo e de brincar.",
-      status: "disponivel",
-      fotos: [{ id: "foto-frida-1", url: `${BASE_URL}/media/frida-1.svg` }],
+      name: "Frida",
+      species: "dog",
+      sex: "male",
+      size: "small",
+      approximate_age: "1 ano(s)",
+      story: "Frida é um animal fictício desta demonstração. Gosta de colo e de brincar.",
+      status: "available",
+      photos: [{ id: "foto-frida-1", url: `${BASE_URL}/media/frida-1.svg` }],
     },
     {
       id: "01m9c8vd7hafk4psz385eft1tv",
-      nome: "Chico",
-      especie: "gato",
-      sexo: "femea",
-      porte: "medio",
-      idade_aproximada: "2 ano(s)",
-      historia: "Chico adora janelas ensolaradas e carinho.",
-      status: "disponivel",
-      fotos: [{ id: "foto-chico-1", url: `${BASE_URL}/media/chico-1.svg` }],
+      name: "Chico",
+      species: "cat",
+      sex: "female",
+      size: "medium",
+      approximate_age: "2 ano(s)",
+      story: "Chico adora janelas ensolaradas e carinho.",
+      status: "available",
+      photos: [{ id: "foto-chico-1", url: `${BASE_URL}/media/chico-1.svg` }],
     },
   ],
   "ong-clara": [
     {
       id: "01m9c8ve000000000000000001",
-      nome: "Bento",
-      especie: "cao",
-      sexo: "macho",
-      porte: "medio",
-      idade_aproximada: "2 anos",
-      historia: "Bento gosta de passeios tranquilos.",
-      status: "disponivel",
-      fotos: [{ id: "foto-bento-1", url: `${BASE_URL}/media/bento-1.svg` }],
+      name: "Bento",
+      species: "dog",
+      sex: "male",
+      size: "medium",
+      approximate_age: "2 anos",
+      story: "Bento gosta de passeios tranquilos.",
+      status: "available",
+      photos: [{ id: "foto-bento-1", url: `${BASE_URL}/media/bento-1.svg` }],
     },
   ],
   "ong-vazia": [],
@@ -135,29 +139,29 @@ const CAMPAIGNS = {
   "patas-do-vale": [
     {
       id: "01m9c8vckh9hp6h8832bnpk8rv",
-      titulo: "Ração do mês",
-      descricao: "Campanha fictícia para compra de ração de cães e gatos resgatados.",
-      meta_centavos: 200000,
-      arrecadado_centavos: 75000,
-      ativa: true,
+      title: "Ração do mês",
+      description: "Campanha fictícia para compra de ração de cães e gatos resgatados.",
+      goal_cents: 200000,
+      raised_cents: 75000,
+      active: true,
     },
     {
       id: "01m9c8vckh9hp6h8832bnpk8rw",
-      titulo: "Castração solidária",
-      descricao: "Meta alcançada com apoio da comunidade.",
-      meta_centavos: 120000,
-      arrecadado_centavos: 135000,
-      ativa: true,
+      title: "Castração solidária",
+      description: "Meta alcançada com apoio da comunidade.",
+      goal_cents: 120000,
+      raised_cents: 135000,
+      active: true,
     },
   ],
   "lar-dos-bigodes": [
     {
       id: "01m9c8vdagpzbg2vrc7h07s1rg",
-      titulo: "Ração do mês",
-      descricao: "Campanha fictícia.",
-      meta_centavos: 200000,
-      arrecadado_centavos: 75000,
-      ativa: true,
+      title: "Ração do mês",
+      description: "Campanha fictícia.",
+      goal_cents: 200000,
+      raised_cents: 75000,
+      active: true,
     },
   ],
   "ong-clara": [],
@@ -281,19 +285,19 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      if (body.nome === "RATE_LIMIT") {
+      if (body.name === "RATE_LIMIT") {
         sendProblem(res, 429, "Muitas tentativas.");
         return;
       }
-      if (body.nome === "INVALID_PHONE") {
+      if (body.name === "INVALID_PHONE") {
         sendProblem(res, 422, "Dados inválidos.", {
-          errors: { telefone: ["Informe um telefone válido com DDD."] },
+          errors: { phone: ["Informe um telefone válido com DDD."] },
         });
         return;
       }
-      if (!body.nome || !body.telefone || body.maior_de_idade !== true || !body.aviso_versao) {
+      if (!body.name || !body.phone || body.is_adult !== true || !body.privacy_notice_version) {
         sendProblem(res, 422, "Dados inválidos.", {
-          errors: { nome: ["Preencha todos os campos obrigatórios."] },
+          errors: { name: ["Preencha todos os campos obrigatórios."] },
         });
         return;
       }
@@ -301,7 +305,7 @@ const server = http.createServer((req, res) => {
       const phone = slug === "lar-dos-bigodes" ? "5541999990002" : "5541999990001";
       sendJson(res, 201, {
         data: {
-          whatsapp_url: `https://wa.me/${phone}?text=${encodeURIComponent(`Olá! Tenho interesse em adotar ${animal.nome}.`)}`,
+          whatsapp_url: `https://wa.me/${phone}?text=${encodeURIComponent(`Olá! Tenho interesse em adotar ${animal.name}.`)}`,
         },
       });
     });

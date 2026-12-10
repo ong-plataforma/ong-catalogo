@@ -3,10 +3,10 @@ import {
   buildAnimalPhotoAlt,
   extractDigits,
   formatAnimalMetaLine,
-  formatEspecie,
-  formatPorte,
-  formatPorteFull,
-  formatSexo,
+  formatSex,
+  formatSize,
+  formatSizeFull,
+  formatSpecies,
   formatStatus,
   isSafeHttpUrl,
   splitParagraphs,
@@ -14,51 +14,51 @@ import {
 
 describe("animal formatting and URL safety helpers", () => {
   it("maps known enum values to pt-BR and falls back cleanly for unknown values", () => {
-    expect(formatEspecie("cao")).toBe("Cão");
-    expect(formatEspecie("gato")).toBe("Gato");
-    expect(formatEspecie("outro")).toBe("Outro");
-    expect(formatEspecie("coelho")).toBe("coelho");
+    expect(formatSpecies("dog")).toBe("Cão");
+    expect(formatSpecies("cat")).toBe("Gato");
+    expect(formatSpecies("other")).toBe("Outro");
+    expect(formatSpecies("rabbit")).toBe("rabbit");
 
-    expect(formatSexo("macho")).toBe("Macho");
-    expect(formatSexo("femea")).toBe("Fêmea");
-    expect(formatSexo("indefinido")).toBe("indefinido");
+    expect(formatSex("male")).toBe("Macho");
+    expect(formatSex("female")).toBe("Fêmea");
+    expect(formatSex("unknown")).toBe("unknown");
 
-    expect(formatPorte("pequeno")).toBe("Pequeno");
-    expect(formatPorte("medio")).toBe("Médio");
-    expect(formatPorte("grande")).toBe("Grande");
-    expect(formatPorte("gigante")).toBe("gigante");
+    expect(formatSize("small")).toBe("Pequeno");
+    expect(formatSize("medium")).toBe("Médio");
+    expect(formatSize("large")).toBe("Grande");
+    expect(formatSize("giant")).toBe("giant");
 
-    expect(formatPorteFull("medio")).toBe("Porte médio");
-    expect(formatPorteFull("gigante")).toBe("Porte gigante");
+    expect(formatSizeFull("medium")).toBe("Porte médio");
+    expect(formatSizeFull("giant")).toBe("Porte giant");
 
-    expect(formatStatus("disponivel")).toBe("Disponível");
-    expect(formatStatus("tratamento")).toBe("Em tratamento");
-    expect(formatStatus("adotado")).toBe("Adotado");
-    expect(formatStatus("outro")).toBe("outro");
+    expect(formatStatus("available")).toBe("Disponível");
+    expect(formatStatus("treatment")).toBe("Em tratamento");
+    expect(formatStatus("adopted")).toBe("Adotado");
+    expect(formatStatus("other")).toBe("other");
   });
 
   it("omits approximate age from metadata line when null or blank", () => {
     expect(
       formatAnimalMetaLine({
-        especie: "gato",
-        sexo: "femea",
-        porte: "pequeno",
-        idade_aproximada: null,
+        species: "cat",
+        sex: "female",
+        size: "small",
+        approximate_age: null,
       }),
     ).toBe("Gato · Fêmea · Porte pequeno");
     expect(
       formatAnimalMetaLine({
-        especie: "cao",
-        sexo: "macho",
-        porte: "grande",
-        idade_aproximada: " 4 anos ",
+        species: "dog",
+        sex: "male",
+        size: "large",
+        approximate_age: " 4 anos ",
       }),
     ).toBe("Cão · Macho · Porte grande · 4 anos");
   });
 
   it("builds descriptive alt text for animal photos", () => {
     expect(
-      buildAnimalPhotoAlt({ nome: "Pipoca", especie: "cao", sexo: "femea", porte: "medio" }, 1, 3),
+      buildAnimalPhotoAlt({ name: "Pipoca", species: "dog", sex: "female", size: "medium" }, 1, 3),
     ).toBe("Foto 2 de 3 de Pipoca, cão fêmea de porte médio");
   });
 

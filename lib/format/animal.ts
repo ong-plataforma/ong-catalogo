@@ -1,48 +1,48 @@
-import type { AnimalPublico } from "@/lib/contracts/schemas";
+import type { PublicAnimal } from "@/lib/contracts/schemas";
 
-const ESPECIE_LABELS: Record<string, string> = {
-  cao: "Cão",
-  gato: "Gato",
-  outro: "Outro",
+const SPECIES_LABELS: Record<string, string> = {
+  dog: "Cão",
+  cat: "Gato",
+  other: "Outro",
 };
 
-const SEXO_LABELS: Record<string, string> = {
-  macho: "Macho",
-  femea: "Fêmea",
+const SEX_LABELS: Record<string, string> = {
+  male: "Macho",
+  female: "Fêmea",
 };
 
-const PORTE_LABELS: Record<string, string> = {
-  pequeno: "Pequeno",
-  medio: "Médio",
-  grande: "Grande",
+const SIZE_LABELS: Record<string, string> = {
+  small: "Pequeno",
+  medium: "Médio",
+  large: "Grande",
 };
 
-const PORTE_FULL_LABELS: Record<string, string> = {
-  pequeno: "Porte pequeno",
-  medio: "Porte médio",
-  grande: "Porte grande",
+const SIZE_FULL_LABELS: Record<string, string> = {
+  small: "Porte pequeno",
+  medium: "Porte médio",
+  large: "Porte grande",
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  disponivel: "Disponível",
-  tratamento: "Em tratamento",
-  adotado: "Adotado",
+  available: "Disponível",
+  treatment: "Em tratamento",
+  adopted: "Adotado",
 };
 
-export function formatEspecie(especie: string): string {
-  return ESPECIE_LABELS[especie] ?? especie;
+export function formatSpecies(species: string): string {
+  return SPECIES_LABELS[species] ?? species;
 }
 
-export function formatSexo(sexo: string): string {
-  return SEXO_LABELS[sexo] ?? sexo;
+export function formatSex(sex: string): string {
+  return SEX_LABELS[sex] ?? sex;
 }
 
-export function formatPorte(porte: string): string {
-  return PORTE_LABELS[porte] ?? porte;
+export function formatSize(size: string): string {
+  return SIZE_LABELS[size] ?? size;
 }
 
-export function formatPorteFull(porte: string): string {
-  return PORTE_FULL_LABELS[porte] ?? `Porte ${porte}`;
+export function formatSizeFull(size: string): string {
+  return SIZE_FULL_LABELS[size] ?? `Porte ${size}`;
 }
 
 export function formatStatus(status: string): string {
@@ -50,14 +50,10 @@ export function formatStatus(status: string): string {
 }
 
 export function formatAnimalMetaLine(
-  animal: Pick<AnimalPublico, "especie" | "sexo" | "porte" | "idade_aproximada">,
+  animal: Pick<PublicAnimal, "species" | "sex" | "size" | "approximate_age">,
 ): string {
-  const parts = [
-    formatEspecie(animal.especie),
-    formatSexo(animal.sexo),
-    formatPorteFull(animal.porte),
-  ];
-  const age = animal.idade_aproximada?.trim();
+  const parts = [formatSpecies(animal.species), formatSex(animal.sex), formatSizeFull(animal.size)];
+  const age = animal.approximate_age?.trim();
   if (age) {
     parts.push(age);
   }
@@ -65,14 +61,14 @@ export function formatAnimalMetaLine(
 }
 
 export function buildAnimalPhotoAlt(
-  animal: Pick<AnimalPublico, "nome" | "especie" | "sexo" | "porte">,
+  animal: Pick<PublicAnimal, "name" | "species" | "sex" | "size">,
   index: number,
   total: number,
 ): string {
-  const especie = formatEspecie(animal.especie).toLowerCase();
-  const sexo = formatSexo(animal.sexo).toLowerCase();
-  const porte = formatPorte(animal.porte).toLowerCase();
-  return `Foto ${index + 1} de ${total} de ${animal.nome}, ${especie} ${sexo} de porte ${porte}`;
+  const species = formatSpecies(animal.species).toLowerCase();
+  const sex = formatSex(animal.sex).toLowerCase();
+  const size = formatSize(animal.size).toLowerCase();
+  return `Foto ${index + 1} de ${total} de ${animal.name}, ${species} ${sex} de porte ${size}`;
 }
 
 export function isSafeHttpUrl(url: string | null | undefined): url is string {

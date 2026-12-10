@@ -16,7 +16,7 @@ describe("PixCard component (US-10)", () => {
     render(
       <PixCard
         slug={ONG_PATAS_DO_VALE.slug}
-        ongNome={ONG_PATAS_DO_VALE.nome}
+        ongName={ONG_PATAS_DO_VALE.name}
         pix={ONG_PATAS_DO_VALE.pix}
       />,
     );
@@ -28,23 +28,23 @@ describe("PixCard component (US-10)", () => {
     expect(qr.tagName.toLowerCase()).toBe("svg");
 
     expect(screen.getByTestId("pix-chave")).toHaveTextContent("11.222.333/0001-81");
-    expect(screen.getByTestId("pix-copia")).toHaveTextContent(ONG_PATAS_DO_VALE.pix!.copia_e_cola);
+    expect(screen.getByTestId("pix-copia")).toHaveTextContent(ONG_PATAS_DO_VALE.pix!.payload);
 
     await user.click(screen.getByRole("button", { name: "Copiar chave" }));
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent("Chave Pix copiada.");
     });
-    expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.chave);
+    expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.key);
 
     await user.click(screen.getByRole("button", { name: "Copiar código Pix" }));
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent("Código Pix copia e cola copiado.");
     });
-    expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.copia_e_cola);
+    expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.payload);
   });
 
   it("renders a clear empty state when the ONG has no Pix key configured", () => {
-    render(<PixCard slug="patas-do-vale" ongNome="Patas do Vale" pix={null} />);
+    render(<PixCard slug="patas-do-vale" ongName="Patas do Vale" pix={null} />);
 
     expect(
       screen.getByRole("heading", { name: "Chave Pix ainda não cadastrada" }),

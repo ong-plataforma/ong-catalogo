@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 export interface PixCardProps {
   slug: string;
-  ongNome: string;
+  ongName: string;
   pix: PixData | null;
 }
 
@@ -45,14 +45,14 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   return false;
 }
 
-export function PixCard({ slug, ongNome, pix }: PixCardProps) {
-  const [copiedTarget, setCopiedTarget] = useState<"chave" | "copia" | null>(null);
+export function PixCard({ slug, ongName, pix }: PixCardProps) {
+  const [copiedTarget, setCopiedTarget] = useState<"key" | "payload" | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
 
   const qrSvg = useMemo(() => {
-    if (!pix?.copia_e_cola) return null;
+    if (!pix?.payload) return null;
     try {
-      return generatePixQrSvgData(pix.copia_e_cola);
+      return generatePixQrSvgData(pix.payload);
     } catch {
       return null;
     }
@@ -64,7 +64,7 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
         id="no-pix-title"
         className="my-0 max-w-none"
         title="Chave Pix ainda não cadastrada"
-        description={`${ongNome} ainda não publicou uma chave Pix neste catálogo. Enquanto isso, você pode conhecer os animais disponíveis para adoção.`}
+        description={`${ongName} ainda não publicou uma chave Pix neste catálogo. Enquanto isso, você pode conhecer os animais disponíveis para adoção.`}
         illustration={
           <QrCode className="h-9 w-9 text-[var(--muted)]" strokeWidth={1.75} aria-hidden="true" />
         }
@@ -77,9 +77,9 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
     );
   }
 
-  const formattedKey = formatPixKey(pix.chave);
+  const formattedKey = formatPixKey(pix.key);
 
-  async function handleCopy(target: "chave" | "copia", value: string, successText: string) {
+  async function handleCopy(target: "key" | "payload", value: string, successText: string) {
     const ok = await copyTextToClipboard(value);
     if (ok) {
       setCopiedTarget(target);
@@ -104,8 +104,8 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
 
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[268px_minmax(0,1fr)] md:gap-8">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-[236px] w-[236px] items-center justify-center rounded-[12px] border border-[var(--border)] bg-[#FFFFFF] p-4">
-            {qrSvg ? (
+          {qrSvg ? (
+            <div className="flex h-[236px] w-[236px] items-center justify-center rounded-[12px] border border-[var(--border)] bg-[#FFFFFF] p-4">
               <svg
                 data-testid="pix-qr-svg"
                 viewBox={`0 0 ${qrSvg.viewBoxSize} ${qrSvg.viewBoxSize}`}
@@ -113,17 +113,19 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
                 height={204}
                 shapeRendering="crispEdges"
                 role="img"
-                aria-label={`QR Code Pix para doação direta à ONG ${ongNome}`}
+                aria-label={`QR Code Pix para doação direta à ONG ${ongName}`}
               >
                 <rect width={qrSvg.viewBoxSize} height={qrSvg.viewBoxSize} fill="#FFFFFF" />
                 <path d={qrSvg.pathData} fill="#000000" />
               </svg>
-            ) : (
+            </div>
+          ) : (
+            <div className="flex h-[236px] w-[236px] items-center justify-center rounded-[12px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
               <span className="text-center text-sm text-[var(--muted)]">
                 Não foi possível gerar o QR Code. Use o código copia e cola ao lado.
               </span>
-            )}
-          </div>
+            </div>
+          )}
           <span className="text-center text-[0.8125rem] text-[var(--muted)]">
             Aponte a câmera no app do seu banco
           </span>
@@ -142,9 +144,9 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => handleCopy("chave", pix.chave, "Chave Pix copiada.")}
+                onClick={() => handleCopy("key", pix.key, "Chave Pix copiada.")}
               >
-                {copiedTarget === "chave" ? (
+                {copiedTarget === "key" ? (
                   <>
                     <Check className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <span>Copiado</span>
@@ -166,7 +168,7 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
                 data-testid="pix-copia"
                 className="min-w-0 break-all rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-3 font-mono text-sm leading-normal text-[var(--foreground)]"
               >
-                {pix.copia_e_cola}
+                {pix.payload}
               </code>
               <div>
                 <Button
@@ -175,10 +177,10 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
                   size="lg"
                   className="w-full sm:w-auto"
                   onClick={() =>
-                    handleCopy("copia", pix.copia_e_cola, "Código Pix copia e cola copiado.")
+                    handleCopy("payload", pix.payload, "Código Pix copia e cola copiado.")
                   }
                 >
-                  {copiedTarget === "copia" ? (
+                  {copiedTarget === "payload" ? (
                     <>
                       <Check className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Código copiado</span>
@@ -208,7 +210,7 @@ export function PixCard({ slug, ongNome, pix }: PixCardProps) {
               Escaneie o QR Code ou escolha a opção{" "}
               <strong className="font-semibold text-[var(--foreground)]">Pix Copia e Cola</strong>.
             </li>
-            <li>Confira o nome de {ongNome} e informe o valor que desejar doar.</li>
+            <li>Confira o nome de {ongName} e informe o valor que desejar doar.</li>
           </ol>
         </div>
       </div>

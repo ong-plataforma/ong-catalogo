@@ -60,15 +60,15 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
 
       const ongData = (await ongRes.json()).data as {
         slug: string;
-        nome: string;
-        pix: { chave: string; copia_e_cola: string } | null;
+        name: string;
+        pix: { key: string; payload: string } | null;
       };
-      const animals = (await animalsRes.json()).data as Array<{ id: string; nome: string }>;
+      const animals = (await animalsRes.json()).data as Array<{ id: string; name: string }>;
       const otherAnimals = (await otherAnimalsRes.json()).data as Array<{
         id: string;
-        nome: string;
+        name: string;
       }>;
-      const campaigns = (await campaignsRes.json()).data as Array<{ titulo: string }>;
+      const campaigns = (await campaignsRes.json()).data as Array<{ title: string }>;
 
       expect(animals.length).toBeGreaterThan(0);
       expect(otherAnimals.length).toBeGreaterThan(0);
@@ -89,9 +89,9 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
       await page.goto(`/${ong.slug}`);
       await page.waitForLoadState("networkidle");
 
-      await expect(page.getByRole("banner")).toContainText(ongData.nome);
-      await expect(page.getByText(firstAnimal.nome, { exact: true })).toBeVisible();
-      await expect(page.getByText(otherAnimal.nome, { exact: true })).not.toBeVisible();
+      await expect(page.getByRole("banner")).toContainText(ongData.name);
+      await expect(page.getByText(firstAnimal.name, { exact: true })).toBeVisible();
+      await expect(page.getByText(otherAnimal.name, { exact: true })).not.toBeVisible();
 
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `${ong.slug}-01-lista-${vp}.png`),
@@ -102,11 +102,11 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
 
       // 2. Página do animal
       await page
-        .getByRole("link", { name: new RegExp(firstAnimal.nome) })
+        .getByRole("link", { name: new RegExp(firstAnimal.name) })
         .first()
         .click();
       await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("heading", { level: 1, name: firstAnimal.nome })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: firstAnimal.name })).toBeVisible();
 
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `${ong.slug}-02-animal-${vp}.png`),
@@ -166,12 +166,12 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
       await expect(page.getByRole("heading", { level: 1, name: "Apoie com Pix" })).toBeVisible();
       if (ongData.pix) {
         await expect(page.getByTestId("pix-qr-svg")).toBeVisible();
-        await expect(page.getByTestId("pix-chave")).toContainText(formatIfCnpj(ongData.pix.chave));
+        await expect(page.getByTestId("pix-chave")).toContainText(formatIfCnpj(ongData.pix.key));
         await page.getByRole("button", { name: "Copiar código Pix" }).click();
         await expect(page.getByRole("status")).toContainText("Código Pix copia e cola copiado.");
       }
       if (campaigns[0]) {
-        await expect(page.getByRole("heading", { name: campaigns[0].titulo })).toBeVisible();
+        await expect(page.getByRole("heading", { name: campaigns[0].title })).toBeVisible();
       }
 
       await page.screenshot({
@@ -188,7 +188,7 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
         page.getByRole("heading", { level: 1, name: "Aviso de privacidade" }),
       ).toBeVisible();
       await expect(
-        page.getByText(new RegExp(`${ongData.nome} atua como controladora`, "i")),
+        page.getByText(new RegExp(`${ongData.name} atua como controladora`, "i")),
       ).toBeVisible();
 
       const axePrivacy = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

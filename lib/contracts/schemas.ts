@@ -15,76 +15,93 @@ export const ProblemSchema = z.object({
 export type Problem = z.infer<typeof ProblemSchema>;
 
 export const PixDataSchema = z.object({
-  chave: z.string().min(1),
-  copia_e_cola: z.string().min(1),
+  key: z.string().min(1),
+  payload: z.string().min(1),
 });
 
 export type PixData = z.infer<typeof PixDataSchema>;
 
-export const OngPublicaSchema = z.object({
+export const PublicOngSchema = z.object({
   slug: z.string().min(1),
-  nome: z.string().min(1),
-  cor: z.string().min(1),
+  name: z.string().min(1),
+  color: z.string().min(1),
   logo_url: z.string().nullable(),
-  email_privacidade: z.string().nullable(),
-  aviso_versao: z.string().min(1),
+  whatsapp: z.string().nullable().optional(),
+  privacy_email: z.string().nullable(),
+  privacy_notice_version: z.string().min(1),
   pix: PixDataSchema.nullable(),
 });
 
-export type OngPublica = z.infer<typeof OngPublicaSchema>;
+export type PublicOng = z.infer<typeof PublicOngSchema>;
 
-export const OngPublicaResponseSchema = z.object({
-  data: OngPublicaSchema,
+export const PublicOngResponseSchema = z.object({
+  data: PublicOngSchema,
 });
 
-export const FotoSchema = z.object({
+export const PhotoSchema = z.object({
   id: z.string().min(1),
   url: z.string().min(1),
+  thumbnail_url: z.string().min(1).optional(),
+  alt: z.string().nullable().optional(),
+  is_cover: z.boolean().optional(),
 });
 
-export type Foto = z.infer<typeof FotoSchema>;
+export type Photo = z.infer<typeof PhotoSchema>;
 
-export const AnimalStatusSchema = z.enum(["disponivel", "tratamento", "adotado"]);
+export const AnimalStatusSchema = z.enum(["available", "treatment", "adopted"]);
 export type AnimalStatus = z.infer<typeof AnimalStatusSchema>;
 
+export const AnimalSpeciesSchema = z.enum(["dog", "cat", "other"]);
+export type AnimalSpecies = z.infer<typeof AnimalSpeciesSchema>;
+
+export const AnimalSexSchema = z.enum(["male", "female"]);
+export type AnimalSex = z.infer<typeof AnimalSexSchema>;
+
+export const AnimalSizeSchema = z.enum(["small", "medium", "large"]);
+export type AnimalSize = z.infer<typeof AnimalSizeSchema>;
+
 /**
- * Mirrors openapi.yaml AnimalPublico with additionalProperties: false (.strict())
+ * Mirrors openapi.yaml PublicAnimal with additionalProperties: false (.strict())
  * to guarantee no internal panel/moderation field leaks into the public catalog.
  */
-export const AnimalPublicoSchema = z
+export const PublicAnimalSchema = z
   .object({
     id: z.string().min(1),
-    nome: z.string().min(1),
-    especie: z.string().min(1),
-    sexo: z.string().min(1),
-    porte: z.string().min(1),
-    idade_aproximada: z.string().nullable(),
-    historia: z.string().nullable(),
+    name: z.string().min(1),
+    species: AnimalSpeciesSchema,
+    sex: AnimalSexSchema,
+    size: AnimalSizeSchema,
+    approximate_age: z.string().nullable(),
+    story: z.string().nullable(),
+    neutered: z.boolean().nullable().optional(),
+    vaccinated: z.boolean().nullable().optional(),
+    special_needs: z.string().nullable().optional(),
+    temperament: z.string().nullable().optional(),
     status: AnimalStatusSchema,
-    fotos: z.array(FotoSchema),
+    photos: z.array(PhotoSchema),
   })
   .strict();
 
-export type AnimalPublico = z.infer<typeof AnimalPublicoSchema>;
+export type PublicAnimal = z.infer<typeof PublicAnimalSchema>;
 
 export const AnimalListResponseSchema = z.object({
-  data: z.array(AnimalPublicoSchema),
+  data: z.array(PublicAnimalSchema),
   next_cursor: z.string().nullable(),
 });
 
 export type AnimalListResponse = z.infer<typeof AnimalListResponseSchema>;
 
 export const AnimalDetailResponseSchema = z.object({
-  data: AnimalPublicoSchema,
+  data: PublicAnimalSchema,
 });
 
 export const InterestFormSchema = z.object({
-  nome: z
+  name: z
     .string()
     .trim()
     .min(2, "Informe seu nome completo.")
     .max(120, "O nome pode ter no máximo 120 caracteres."),
-  telefone: z
+  phone: z
     .string()
     .trim()
     .refine(
@@ -94,24 +111,24 @@ export const InterestFormSchema = z.object({
       },
       { message: "Informe um telefone válido com DDD (ex.: 41 99999-9999)." },
     ),
-  maior_de_idade: z.literal(true, {
+  is_adult: z.literal(true, {
     error: "É necessário confirmar que você tem 18 anos ou mais para adotar.",
   }),
-  ciencia_aviso: z.literal(true, {
+  privacy_notice_accepted: z.literal(true, {
     error: "É necessário confirmar que leu e está ciente do aviso de privacidade.",
   }),
-  aviso_versao: z.string().min(1),
-  site: z.string().default(""),
+  privacy_notice_version: z.string().min(1),
+  website: z.string().default(""),
 });
 
 export type InterestFormValues = z.infer<typeof InterestFormSchema>;
 
 export interface InterestPayload {
-  nome: string;
-  telefone: string;
-  maior_de_idade: true;
-  aviso_versao: string;
-  site: string;
+  name: string;
+  phone: string;
+  is_adult: true;
+  privacy_notice_version: string;
+  website: string;
 }
 
 export const InterestResponseSchema = z.object({
@@ -121,31 +138,32 @@ export const InterestResponseSchema = z.object({
       .min(1)
       .refine((url) => isSafeHttpUrl(url), {
         message: "URL do WhatsApp inválida.",
-      }),
+      })
+      .nullable(),
   }),
 });
 
 export type InterestResponse = z.infer<typeof InterestResponseSchema>;
 
-export const CampanhaSchema = z.object({
+export const CampaignSchema = z.object({
   id: z.string().min(1),
-  titulo: z.string().min(1),
-  descricao: z.string().nullable(),
-  meta_centavos: z.number().int().nonnegative(),
-  arrecadado_centavos: z.number().int().nonnegative(),
-  ativa: z.boolean(),
+  title: z.string().min(1),
+  description: z.string().nullable(),
+  goal_cents: z.number().int().nonnegative(),
+  raised_cents: z.number().int().nonnegative(),
+  active: z.boolean(),
 });
 
-export type Campanha = z.infer<typeof CampanhaSchema>;
+export type Campaign = z.infer<typeof CampaignSchema>;
 
-export const CampanhasResponseSchema = z.object({
-  data: z.array(CampanhaSchema),
+export const CampaignsResponseSchema = z.object({
+  data: z.array(CampaignSchema),
 });
 
 // Static contract checks ensuring Zod schemas remain assignable to generated openapi.yaml types
 export type _ContractChecks = [
-  AssertAssignable<OngPublica, components["schemas"]["OngPublica"]>,
-  AssertAssignable<AnimalPublico, components["schemas"]["AnimalPublico"]>,
-  AssertAssignable<Campanha, components["schemas"]["Campanha"]>,
+  AssertAssignable<PublicOng, components["schemas"]["PublicOng"]>,
+  AssertAssignable<PublicAnimal, components["schemas"]["PublicAnimal"]>,
+  AssertAssignable<Campaign, components["schemas"]["Campaign"]>,
   AssertAssignable<Problem, components["schemas"]["Problem"]>,
 ];

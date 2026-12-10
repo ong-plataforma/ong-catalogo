@@ -1,13 +1,20 @@
 import type { CSSProperties } from "react";
 
 export const DEFAULT_ONG_ACCENT = "#0F766E";
-export const SURFACE_WHITE = "#FFFFFF";
-export const BACKGROUND_NEUTRAL = "#FAFAF9";
-export const FOREGROUND_NEUTRAL = "#1C1917";
+
+export const LIGHT_BACKGROUND = "#FAFAFA";
+export const LIGHT_SURFACE = "#FFFFFF";
+export const LIGHT_FOREGROUND = "#0A0A0A";
+
+export const DARK_BACKGROUND = "#0A0A0A";
+export const DARK_SURFACE = "#111111";
+export const DARK_FOREGROUND = "#FAFAFA";
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 const PT_STOPWORDS = new Set(["de", "da", "do", "dos", "das", "e"]);
+
+export type ThemeMode = "light" | "dark";
 
 export function normalizeHexColor(color: string | null | undefined): string {
   if (!color) return DEFAULT_ONG_ACCENT;
@@ -23,6 +30,25 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } {
     g: (value >> 8) & 255,
     b: value & 255,
   };
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (value: number) => Math.max(0, Math.min(255, Math.round(value)));
+  return `#${[clamp(r), clamp(g), clamp(b)]
+    .map((channel) => channel.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase()}`;
+}
+
+export function mixHexColors(baseHex: string, targetHex: string, weight: number): string {
+  const base = hexToRgb(baseHex);
+  const target = hexToRgb(targetHex);
+  const t = Math.max(0, Math.min(1, weight));
+  return rgbToHex(
+    base.r * (1 - t) + target.r * t,
+    base.g * (1 - t) + target.g * t,
+    base.b * (1 - t) + target.b * t,
+  );
 }
 
 function linearizeChannel(channel: number): number {
@@ -50,76 +76,160 @@ export function contrastRatio(hexA: string, hexB: string): number {
 }
 
 /**
- * Picks #FFFFFF or #000000 with the highest WCAG contrast against bgHex.
+ * Picks #FFFFFF or #0A0A0A with the highest WCAG contrast against bgHex (ADR-0008).
  */
-export function getBestForeground(bgHex: string): "#FFFFFF" | "#000000" {
+export function getBestForeground(bgHex: string): "#FFFFFF" | "#0A0A0A" {
   const normalized = normalizeHexColor(bgHex);
   const whiteContrast = contrastRatio(normalized, "#FFFFFF");
-  const blackContrast = contrastRatio(normalized, "#000000");
-  return whiteContrast >= blackContrast ? "#FFFFFF" : "#000000";
+  const darkContrast = contrastRatio(normalized, LIGHT_FOREGROUND);
+  return whiteContrast >= darkContrast ? "#FFFFFF" : LIGHT_FOREGROUND;
+}
+
+function stepMixForContrast(
+  baseHex: string,
+  targetHex: string,
+  predicate: (candidate: string) => boolean,
+): string {
+  for (let step = 0; step <= 50; step += 1) {
+    const candidate = mixHexColors(baseHex, targetHex, step * 0.02);
+    if (predicate(candidate)) {
+      return candidate;
+    }
+  }
+  return targetHex;
+}
+
+function deriveStateColor(
+  baseHex: string,
+  targetHex: string,
+  foreground: "#FFFFFF" | "#0A0A0A",
+  initialWeight: number,
+): string {
+  for (let weight = initialWeight; weight > 0; weight = Math.round((weight - 0.02) * 100) / 100) {
+    const candidate = mixHexColors(baseHex, targetHex, weight);
+    if (contrastRatio(candidate, foreground) >= 4.5) {
+      return candidate;
+    }
+  }
+  return baseHex;
 }
 
 /**
- * Returns accentHex for text/links on light surfaces only when it achieves
- * >= 4.5:1 WCAG AA contrast against both #FFFFFF and #FAFAF9; otherwise falls back to #1C1917.
+ * Computes hover and pressed colors for an ONG accent per ADR-0008:
+ * mixes toward the direction that increases contrast with on-accent (black for white text,
+ * white for dark text), inverting direction when the base is already near black or white.
  */
-export function getAccessibleAccentText(accentHex: string): string {
+export function deriveAccentStates(
+  accentHex: string,
+  foreground: "#FFFFFF" | "#0A0A0A",
+): { accentHover: string; accentPressed: string } {
   const normalized = normalizeHexColor(accentHex);
-  const onWhite = contrastRatio(normalized, SURFACE_WHITE);
-  const onBackground = contrastRatio(normalized, BACKGROUND_NEUTRAL);
-  return onWhite >= 4.5 && onBackground >= 4.5 ? normalized : FOREGROUND_NEUTRAL;
+  const primaryTarget = foreground === "#FFFFFF" ? "#000000" : "#FFFFFF";
+  const probe = mixHexColors(normalized, primaryTarget, 0.12);
+  const lumDelta = Math.abs(relativeLuminance(probe) - relativeLuminance(normalized));
+  const direction =
+    lumDelta < 0.015 ? (primaryTarget === "#000000" ? "#FFFFFF" : "#000000") : primaryTarget;
+
+  return {
+    accentHover: deriveStateColor(normalized, direction, foreground, 0.12),
+    accentPressed: deriveStateColor(normalized, direction, foreground, 0.22),
+  };
+}
+
+export interface OngThemeModeTokens {
+  accentSoft: string;
+  accentBorder: string;
+  focusRing: string;
+  accentText: string;
 }
 
 export interface OngThemeTokens {
   accent: string;
   accentHover: string;
-  accentForeground: "#FFFFFF" | "#000000";
-  accentText: string;
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  const clamp = (value: number) => Math.max(0, Math.min(255, Math.round(value)));
-  return `#${[clamp(r), clamp(g), clamp(b)]
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase()}`;
+  accentPressed: string;
+  accentForeground: "#FFFFFF" | "#0A0A0A";
+  light: OngThemeModeTokens;
+  dark: OngThemeModeTokens;
 }
 
 /**
- * Computes a hover background color that moves away from the foreground color
- * (darker for white text, lighter for black text) so WCAG contrast on hover
- * is always equal to or higher than the resting state.
+ * Derives mode-specific ONG tokens (soft surface, border, focus ring, accessible text)
+ * per ADR-0008 so contrast reaches >= 3:1 for UI/borders and >= 4.5:1 for text in both themes.
  */
-export function getAccessibleHoverAccent(
-  accentHex: string,
-  foreground: "#FFFFFF" | "#000000",
-): string {
-  const { r, g, b } = hexToRgb(accentHex);
-  const amount = 0.12;
-  if (foreground === "#FFFFFF") {
-    return rgbToHex(r * (1 - amount), g * (1 - amount), b * (1 - amount));
-  }
-  return rgbToHex(r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount);
-}
+export function resolveOngModeTokens(accentHex: string, mode: ThemeMode): OngThemeModeTokens {
+  const normalized = normalizeHexColor(accentHex);
+  const surface = mode === "light" ? LIGHT_SURFACE : DARK_SURFACE;
+  const page = mode === "light" ? LIGHT_BACKGROUND : DARK_BACKGROUND;
+  const textTarget = mode === "light" ? "#000000" : "#FFFFFF";
 
-export function resolveOngTheme(cor: string | null | undefined): OngThemeTokens {
-  const accent = normalizeHexColor(cor);
-  const accentForeground = getBestForeground(accent);
+  const accentSoft = mixHexColors(normalized, surface, mode === "light" ? 0.88 : 0.82);
+
+  const accentBorder = stepMixForContrast(
+    normalized,
+    textTarget,
+    (candidate) => contrastRatio(candidate, surface) >= 3,
+  );
+
+  const focusRing = stepMixForContrast(
+    normalized,
+    textTarget,
+    (candidate) => contrastRatio(candidate, page) >= 3 && contrastRatio(candidate, surface) >= 3,
+  );
+
+  const accentText = stepMixForContrast(
+    normalized,
+    textTarget,
+    (candidate) =>
+      contrastRatio(candidate, surface) >= 4.5 &&
+      contrastRatio(candidate, page) >= 4.5 &&
+      contrastRatio(candidate, accentSoft) >= 4.5,
+  );
+
   return {
-    accent,
-    accentHover: getAccessibleHoverAccent(accent, accentForeground),
-    accentForeground,
-    accentText: getAccessibleAccentText(accent),
+    accentSoft,
+    accentBorder,
+    focusRing,
+    accentText,
   };
 }
 
-export function buildOngThemeStyle(cor: string | null | undefined): CSSProperties {
-  const tokens = resolveOngTheme(cor);
+/**
+ * Returns an accessible text color derived from accentHex for the given theme mode
+ * (>= 4.5:1 WCAG AA contrast against page, surface, and accent-soft).
+ */
+export function getAccessibleAccentText(accentHex: string, mode: ThemeMode = "light"): string {
+  return resolveOngModeTokens(accentHex, mode).accentText;
+}
+
+export function resolveOngTheme(color: string | null | undefined): OngThemeTokens {
+  const accent = normalizeHexColor(color);
+  const accentForeground = getBestForeground(accent);
+  const { accentHover, accentPressed } = deriveAccentStates(accent, accentForeground);
+  return {
+    accent,
+    accentHover,
+    accentPressed,
+    accentForeground,
+    light: resolveOngModeTokens(accent, "light"),
+    dark: resolveOngModeTokens(accent, "dark"),
+  };
+}
+
+export function buildOngThemeStyle(color: string | null | undefined): CSSProperties {
+  const tokens = resolveOngTheme(color);
   return {
     "--ong-accent": tokens.accent,
     "--ong-accent-hover": tokens.accentHover,
+    "--ong-accent-pressed": tokens.accentPressed,
     "--ong-accent-foreground": tokens.accentForeground,
-    "--ong-accent-text": tokens.accentText,
+    "--ong-accent-soft-light": tokens.light.accentSoft,
+    "--ong-accent-soft-dark": tokens.dark.accentSoft,
+    "--ong-accent-border-light": tokens.light.accentBorder,
+    "--ong-accent-border-dark": tokens.dark.accentBorder,
+    "--ong-focus-ring-light": tokens.light.focusRing,
+    "--ong-focus-ring-dark": tokens.dark.focusRing,
+    "--ong-accent-text-light": tokens.light.accentText,
+    "--ong-accent-text-dark": tokens.dark.accentText,
   } as CSSProperties;
 }
 

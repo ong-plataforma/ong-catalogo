@@ -1,22 +1,22 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { AnimalPublico } from "@/lib/contracts/schemas";
+import type { PublicAnimal } from "@/lib/contracts/schemas";
 import { buildAnimalPhotoAlt, formatAnimalMetaLine, isSafeHttpUrl } from "@/lib/format/animal";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export interface AnimalCardProps {
   slug: string;
-  animal: AnimalPublico;
+  animal: PublicAnimal;
 }
 
 export function AnimalCard({ slug, animal }: AnimalCardProps) {
-  const firstPhoto = animal.fotos[0];
+  const firstPhoto = animal.photos[0];
   const photoUrl = firstPhoto && isSafeHttpUrl(firstPhoto.url) ? firstPhoto.url : null;
   const metaLine = formatAnimalMetaLine(animal);
-  const ctaLabel = animal.status === "tratamento" ? "Ver história" : "Ver história e adotar";
+  const ctaLabel = animal.status === "treatment" ? "Ver história" : "Ver história e adotar";
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-1)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#D6D3D1] hover:shadow-[var(--shadow-2)]">
+    <li className="flex flex-col overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-1)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--border-input)] hover:shadow-[var(--shadow-2)]">
       <Link
         href={`/${slug}/animais/${animal.id}`}
         className="flex h-full flex-col text-inherit no-underline"
@@ -25,7 +25,7 @@ export function AnimalCard({ slug, animal }: AnimalCardProps) {
           {photoUrl ? (
             <img
               src={photoUrl}
-              alt={buildAnimalPhotoAlt(animal, 0, animal.fotos.length)}
+              alt={buildAnimalPhotoAlt(animal, 0, animal.photos.length)}
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover"
@@ -47,7 +47,7 @@ export function AnimalCard({ slug, animal }: AnimalCardProps) {
         <div className="flex flex-1 flex-col gap-2 p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[1.0625rem] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--foreground)]">
-              {animal.nome}
+              {animal.name}
             </h2>
             <StatusBadge status={animal.status} />
           </div>

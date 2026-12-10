@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 
 export interface OngHeaderProps {
   slug: string;
-  nome: string;
+  name: string;
   logoUrl: string | null;
 }
 
-export function OngHeader({ slug, nome, logoUrl }: OngHeaderProps) {
+export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
   const pathname = usePathname() ?? "";
   const basePath = `/${slug}`;
   const isDonate = pathname === `${basePath}/doar` || pathname.startsWith(`${basePath}/doar/`);
@@ -23,7 +23,7 @@ export function OngHeader({ slug, nome, logoUrl }: OngHeaderProps) {
     !isPrivacy &&
     (pathname === basePath || pathname.startsWith(`${basePath}/animais`));
 
-  const initials = getOngInitials(nome);
+  const initials = getOngInitials(name);
   const validLogo = isSafeHttpUrl(logoUrl) ? logoUrl : null;
 
   return (
@@ -51,7 +51,7 @@ export function OngHeader({ slug, nome, logoUrl }: OngHeaderProps) {
             </span>
           )}
           <span className="truncate text-base font-semibold leading-[1.25] tracking-[-0.015em]">
-            {nome}
+            {name}
           </span>
         </Link>
 

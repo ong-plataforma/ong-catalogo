@@ -1,16 +1,16 @@
 import {
   AnimalDetailResponseSchema,
   AnimalListResponseSchema,
-  CampanhasResponseSchema,
+  CampaignsResponseSchema,
   InterestResponseSchema,
-  OngPublicaResponseSchema,
   ProblemSchema,
+  PublicOngResponseSchema,
   type AnimalListResponse,
-  type AnimalPublico,
-  type Campanha,
+  type Campaign,
   type InterestPayload,
-  type OngPublica,
   type Problem,
+  type PublicAnimal,
+  type PublicOng,
 } from "@/lib/contracts/schemas";
 
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
@@ -94,7 +94,7 @@ export interface ApiRequestOptions {
 export async function getPublicOng(
   slug: string,
   options: ApiRequestOptions = {},
-): Promise<OngPublica | null> {
+): Promise<PublicOng | null> {
   const baseUrl = options.baseUrl ?? getServerApiBaseUrl();
   const url = buildApiUrl(baseUrl, `/api/v1/public/${encodeURIComponent(slug)}`);
 
@@ -117,7 +117,7 @@ export async function getPublicOng(
   }
 
   const raw: unknown = await response.json();
-  const parsed = OngPublicaResponseSchema.safeParse(raw);
+  const parsed = PublicOngResponseSchema.safeParse(raw);
   if (!parsed.success) {
     throw new ApiError("Resposta inválida da API para os dados da ONG.", 502);
   }
@@ -164,7 +164,7 @@ export async function getPublicAnimal(
   slug: string,
   id: string,
   options: ApiRequestOptions = {},
-): Promise<AnimalPublico | null> {
+): Promise<PublicAnimal | null> {
   const baseUrl = options.baseUrl ?? getServerApiBaseUrl();
   const url = buildApiUrl(
     baseUrl,
@@ -208,7 +208,7 @@ export async function submitAdoptionInterest(
   animalId: string,
   payload: InterestPayload,
   options: ApiRequestOptions = {},
-): Promise<{ whatsapp_url: string }> {
+): Promise<{ whatsapp_url: string | null }> {
   const baseUrl = options.baseUrl ?? getPublicApiBaseUrl();
   const url = buildApiUrl(
     baseUrl,
@@ -242,7 +242,7 @@ export async function submitAdoptionInterest(
 export async function getPublicCampaigns(
   slug: string,
   options: ApiRequestOptions = {},
-): Promise<Campanha[]> {
+): Promise<Campaign[]> {
   const baseUrl = options.baseUrl ?? getServerApiBaseUrl();
   const url = buildApiUrl(baseUrl, `/api/v1/public/${encodeURIComponent(slug)}/campaigns`);
 
@@ -261,7 +261,7 @@ export async function getPublicCampaigns(
   }
 
   const raw: unknown = await response.json();
-  const parsed = CampanhasResponseSchema.safeParse(raw);
+  const parsed = CampaignsResponseSchema.safeParse(raw);
   if (!parsed.success) {
     throw new ApiError("Resposta inválida da API para as campanhas da ONG.", 502);
   }

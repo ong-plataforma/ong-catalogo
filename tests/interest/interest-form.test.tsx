@@ -12,10 +12,10 @@ function renderForm() {
   return render(
     <InterestForm
       slug={ONG_PATAS_DO_VALE.slug}
-      ongNome={ONG_PATAS_DO_VALE.nome}
-      avisoVersao={ONG_PATAS_DO_VALE.aviso_versao}
+      ongName={ONG_PATAS_DO_VALE.name}
+      privacyNoticeVersion={ONG_PATAS_DO_VALE.privacy_notice_version}
       animalId={ANIMAL_MEL.id}
-      animalNome={ANIMAL_MEL.nome}
+      animalName={ANIMAL_MEL.name}
       apiBaseUrl={API_BASE}
     />,
   );
@@ -29,9 +29,9 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent("Confira os campos destacados abaixo");
-    const nomeInput = screen.getByLabelText("Nome completo");
-    expect(nomeInput).toHaveAttribute("aria-invalid", "true");
-    expect(nomeInput).toHaveFocus();
+    const nameInput = screen.getByLabelText("Nome completo");
+    expect(nameInput).toHaveAttribute("aria-invalid", "true");
+    expect(nameInput).toHaveFocus();
     expect(screen.getByText("Informe seu nome completo.")).toBeInTheDocument();
     expect(
       screen.getByText("É necessário confirmar que você tem 18 anos ou mais para adotar."),
@@ -43,13 +43,13 @@ describe("InterestForm component (US-07 & LGPD)", () => {
 
   it("keeps honeypot hidden from assistive tech and keyboard navigation", () => {
     const { container } = renderForm();
-    const honeypotInput = container.querySelector('input[name="site"]');
+    const honeypotInput = container.querySelector('input[name="website"]');
     expect(honeypotInput).not.toBeNull();
     expect(honeypotInput).toHaveAttribute("tabindex", "-1");
     expect(honeypotInput?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it("submits directly to API with aviso_versao and empty site, shows WhatsApp link, and leaks zero PII", async () => {
+  it("submits directly to API with privacy_notice_version and empty website, shows WhatsApp link, and leaks zero PII", async () => {
     const user = userEvent.setup();
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -84,11 +84,11 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     });
 
     expect(sentPayload).toEqual({
-      nome: "Mariana Souza",
-      telefone: "(41) 99876-5432",
-      maior_de_idade: true,
-      aviso_versao: "2026-12-08",
-      site: "",
+      name: "Mariana Souza",
+      phone: "(41) 99876-5432",
+      is_adult: true,
+      privacy_notice_version: "2026-12-08",
+      website: "",
     });
 
     // Privacy assertions: zero PII in URL, storage, or console
@@ -106,6 +106,34 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     errorSpy.mockRestore();
   });
 
+  it("handles null whatsapp_url cleanly without rendering a broken WhatsApp link", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(`${API_BASE}/api/v1/public/patas-do-vale/animals/${ANIMAL_MEL.id}/interest`, () =>
+        HttpResponse.json({ data: { whatsapp_url: null } }, { status: 201 }),
+      ),
+    );
+
+    renderForm();
+
+    await user.type(screen.getByLabelText("Nome completo"), "Mariana Souza");
+    await user.type(screen.getByLabelText("Telefone com DDD (WhatsApp)"), "(41) 99876-5432");
+    await user.click(screen.getByLabelText("Confirmo que tenho 18 anos ou mais."));
+    await user.click(screen.getByRole("checkbox", { name: /Li e estou ciente do/i }));
+    await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/entrará em contato pelo telefone informado/i)).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole("link", { name: "Abrir conversa no WhatsApp da ONG" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voltar para o catálogo" })).toHaveAttribute(
+      "href",
+      "/patas-do-vale",
+    );
+  });
+
   it("maps 422 server validation errors to individual fields", async () => {
     const user = userEvent.setup();
     server.use(
@@ -115,7 +143,7 @@ describe("InterestForm component (US-07 & LGPD)", () => {
             title: "Erro de validação.",
             status: 422,
             errors: {
-              telefone: ["Informe um número de telefone brasileiro válido."],
+              phone: ["Informe um número de telefone brasileiro válido."],
             },
           },
           { status: 422, headers: { "Content-Type": "application/problem+json" } },

@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PrivacyPageProps): Promise<Me
   }
 
   return {
-    title: `Aviso de privacidade — ${ong.nome}`,
-    description: `Como ${ong.nome} e a Plataforma de Adoção tratam os dados enviados pelo catálogo de adoção conforme a LGPD.`,
+    title: `Aviso de privacidade — ${ong.name}`,
+    description: `Como ${ong.name} e a Plataforma de Adoção tratam os dados enviados pelo catálogo de adoção conforme a LGPD.`,
   };
 }
 
@@ -53,11 +53,11 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
             Aviso de privacidade
           </h1>
           <p className="max-w-[64ch] text-base text-[var(--muted)]">
-            Como {ong.nome} trata os dados enviados pelo catálogo de adoção, em conformidade com a
+            Como {ong.name} trata os dados enviados pelo catálogo de adoção, em conformidade com a
             LGPD (Lei nº 13.709/2018).
           </p>
           <span className="font-mono text-[0.8125rem] text-[var(--muted)]">
-            Versão do aviso: {ong.aviso_versao}
+            Versão do aviso: {ong.privacy_notice_version}
           </span>
         </header>
 
@@ -70,7 +70,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
               Quem é responsável pelos seus dados
             </h2>
             <p className="leading-[1.68] text-[var(--foreground)]">
-              <strong>{ong.nome}</strong> atua como <strong>controladora</strong> dos dados pessoais
+              <strong>{ong.name}</strong> atua como <strong>controladora</strong> dos dados pessoais
               enviados no formulário de interesse em adoção. A <strong>Plataforma de Adoção</strong>{" "}
               atua como <strong>operadora</strong>, fornecendo a infraestrutura técnica do catálogo
               e do painel da ONG.
@@ -171,13 +171,13 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
                 <span className="text-[0.8125rem] font-medium text-[var(--muted)]">
                   Controladora (ONG)
                 </span>
-                <span className="font-semibold text-[var(--foreground)]">{ong.nome}</span>
-                {ong.email_privacidade ? (
+                <span className="font-semibold text-[var(--foreground)]">{ong.name}</span>
+                {ong.privacy_email ? (
                   <a
-                    href={`mailto:${ong.email_privacidade}`}
+                    href={`mailto:${ong.privacy_email}`}
                     className="break-all font-mono text-[0.8125rem] text-[var(--ong-accent-text)] underline decoration-[1.5px] underline-offset-[3px]"
                   >
-                    {ong.email_privacidade}
+                    {ong.privacy_email}
                   </a>
                 ) : (
                   <span className="text-sm text-[var(--muted)]">

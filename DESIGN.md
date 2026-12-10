@@ -35,43 +35,41 @@ Status do design system: provisório, pendente de revisão (2026-12-08).
 Tokens vivem em código em `app/globals.css` (CSS custom properties consumidas pelo Tailwind CSS e pelos primitivos shadcn/ui em `components/ui/`). Este arquivo documenta o contrato visual; componentes nunca usam valores literais fora dos tokens.
 
 ### 3.1 Cor
-Camada semântica no tema claro (único modo do MVP). A cor da ONG entra em `--ong-accent` no elemento raiz de `/{slug}`.
+Camada semântica nos temas claro e escuro (segue a preferência do sistema via `@media (prefers-color-scheme: dark)`), alinhada ao Figma aprovado (`ong-docs/docs/design-system.md`, ADR-0001 e ADR-0008). A cor da ONG entra em `--ong-accent` no elemento raiz de `/{slug}` (`.ong-theme`), derivando automaticamente os tokens de contraste para ambos os temas.
 
-| Token semântico | Valor (Claro) | Uso |
-|---|---|---|
-| `--background` | `#FAFAF9` | Fundo geral da página |
-| `--surface` | `#FFFFFF` | Cartões, cabeçalho, rodapé, blocos de conteúdo |
-| `--surface-raised` | `#FFFFFF` | Modais, galerias ampliadas, popovers (com elevação `shadow-md`) |
-| `--surface-subtle` | `#F5F5F4` | Fundo de placeholders, skeletons, bloco monospace de código Pix |
-| `--foreground` | `#1C1917` | Texto principal, títulos e ícones ativos |
-| `--muted` | `#57534E` | Texto secundário, metadados, legendas (contraste 7,3:1 sobre `#FAFAF9`) |
-| `--border` | `#E7E5E4` | Divisórias sutis e contornos de cartões |
-| `--border-input` | `#8C857E` | Borda padrão de campos de formulário e checkboxes (contraste >= 3,5:1 sobre `#FFFFFF`, WCAG 2.2 1.4.11) |
-| `--primary` | `#1C1917` | Ação primária neutra (quando não competir com a cor da ONG) e foco estrutural |
-| `--primary-hover` | `#292524` | Hover e active do primário neutro |
-| `--primary-foreground` | `#FFFFFF` | Texto sobre `--primary` |
-| `--ong-accent` | `#0F766E` (padrão; sobrescrito por `ong.cor`) | Destaque da ONG: CTA principal ("Tenho interesse", "Copiar código Pix"), barra de progresso de campanha, indicador ativo de navegação |
-| `--ong-accent-hover` | Calculado em runtime (12% mais escuro para texto branco; 12% mais claro para texto preto) | Estado hover de botões `--ong-accent` sem perda de contraste WCAG |
-| `--ong-accent-foreground` | `#FFFFFF` ou `#000000` (calculado em runtime) | Texto e ícones sobre `--ong-accent`, escolhendo o de maior razão de contraste WCAG |
-| `--ong-accent-text` | `ong.cor` se contraste >= 4,5:1 contra `#FFFFFF` e `#FAFAF9`; senão `#1C1917` | Links e destaques tipográficos sobre fundo claro |
-| `--success` | `#15803D` | Confirmação (interesse enviado, Pix copiado, animal disponível) |
-| `--success-surface` | `#F0FDF4` | Fundo suave de feedback de sucesso (borda `#BBF7D0`) |
-| `--warning` | `#B45309` | Atenção (animal "Em tratamento", limite 429) |
-| `--warning-surface` | `#FFFBEB` | Fundo suave de aviso (borda `#FDE68A`) |
-| `--danger` | `#B91C1C` | Erro de validação, falha de carregamento |
-| `--danger-surface` | `#FEF2F2` | Fundo suave de alerta de erro (borda `#FECACA`) |
-| `--info` | `#0369A1` | Informação neutra (ex.: nota de atualização manual de campanhas) |
-| `--info-surface` | `#F0F9FF` | Fundo suave informativo (borda `#BAE6FD`) |
-| `--focus-ring` | `#1C1917` | Anel de foco de teclado (`2px solid` com `2px` de deslocamento e halo claro) |
-| `--disabled-bg` | `#F5F5F4` | Fundo de controle desabilitado |
-| `--disabled-fg` | `#78716C` | Texto de controle desabilitado |
+| Token semântico | Claro | Escuro | Uso |
+|---|---|---|---|
+| `--background` | `#FAFAFA` | `#0A0A0A` | Fundo geral da página |
+| `--surface` | `#FFFFFF` | `#111111` | Cartões, cabeçalho, rodapé, blocos de conteúdo |
+| `--surface-raised` | `#FFFFFF` | `#1A1A1A` | Modais, galerias ampliadas, popovers |
+| `--surface-subtle` | `#F4F4F5` | `#1A1A1A` | Fundo de placeholders, skeletons, bloco monospace de código Pix |
+| `--foreground` | `#0A0A0A` | `#FAFAFA` | Texto principal, títulos e ícones ativos |
+| `--muted` | `#52525B` | `#A1A1AA` | Texto secundário, metadados, legendas |
+| `--border` | `#E4E4E7` | `#27272A` | Divisórias sutis e contornos de cartões |
+| `--border-input` | `#71717A` | `#71717A` | Borda padrão de campos de formulário e checkboxes (>= 3:1 nos dois temas) |
+| `--primary` | `#18181B` | `#FAFAFA` | Ação primária neutra e foco estrutural |
+| `--primary-hover` | `#4B4B4D` | `#C3C3C3` | Hover do primário neutro |
+| `--primary-foreground` | `#FFFFFF` | `#0A0A0A` | Texto sobre `--primary` |
+| `--ong-accent` | `ong.color` (padrão `#0F766E`) | `ong.color` (padrão `#0F766E`) | Cor-base da ONG (nunca alterada — ADR-0008) |
+| `--ong-accent-hover` | Derivado em runtime (12%) | Derivado em runtime (12%) | Hover de botões `--ong-accent` (>= 4,5:1 com `--ong-accent-foreground`) |
+| `--ong-accent-pressed` | Derivado em runtime (22%) | Derivado em runtime (22%) | Estado pressionado de botões `--ong-accent` (>= 4,5:1) |
+| `--ong-accent-foreground` | `#FFFFFF` ou `#0A0A0A` | `#FFFFFF` ou `#0A0A0A` | Texto e ícones sobre `--ong-accent` (maior contraste WCAG) |
+| `--ong-accent-soft` | 12% base + 88% surface | 18% base + 82% surface | Fundo suave derivado da cor da ONG |
+| `--ong-accent-border` | Derivado (>= 3:1 sobre surface) | Derivado (>= 3:1 sobre surface) | Borda de destaque da ONG |
+| `--ong-accent-text` | Derivado (>= 4,5:1 sobre page, surface e soft) | Derivado (>= 4,5:1 sobre page, surface e soft) | Links e destaques tipográficos na cor da ONG |
+| `--success` / `-surface` | `#15803D` / `#F0FDF4` | `#4ADE80` / `#052E16` | Confirmação (interesse enviado, Pix copiado, animal disponível) |
+| `--warning` / `-surface` | `#A16207` / `#FEFCE8` | `#FACC15` / `#422006` | Atenção (animal "Em tratamento", limite 429) |
+| `--danger` / `-surface` | `#B91C1C` / `#FEF2F2` | `#F87171` / `#450A0A` | Erro de validação, falha de carregamento |
+| `--info` / `-surface` | `#1D4ED8` / `#EFF6FF` | `#60A5FA` / `#172554` | Informação neutra |
+| `--focus-ring` | Derivado da ONG (>= 3:1) ou `#18181B` | Derivado da ONG (>= 3:1) ou `#FAFAFA` | Anel de foco de teclado (`2px solid` com `2px` de deslocamento) |
+| `--disabled-bg` / `-fg` | `#F4F4F5` / `#52525B` | `#1A1A1A` / `#A1A1AA` | Controle desabilitado |
 
-- **Dark mode**: não previsto no MVP (mantém consistência de contraste para cores arbitrárias de ONGs e reduz escopo).
+- **Dark mode**: suportado automaticamente via `@media (prefers-color-scheme: dark)` e `color-scheme: light dark`, sem alternador manual (conforme desenho aprovado).
 - **Contraste (WCAG 2.2 AA e LBI)**:
-  - Texto normal >= 4,5:1; texto grande (>= 24 px ou >= 18,66 px negrito) e elementos de UI/bordas de campos >= 3:1.
-  - Regra da cor da ONG: calcular luminância relativa $L$ da cor `ong.cor`. Comparar razão com branco $(1{,}05)/(L + 0{,}05)$ versus preto $(L + 0{,}05)/0{,}05$; usar `#FFFFFF` ou `#000000` conforme o maior valor. Para texto sobre `#FFFFFF`/`#FAFAF9`, só usar `ong.cor` diretamente se atingir >= 4,5:1 contra ambos; caso contrário, usar `#1C1917`.
+  - Texto normal >= 4,5:1; texto grande (>= 24 px ou >= 18,66 px negrito) e elementos de UI/bordas de campos >= 3:1 nos dois temas.
+  - Regra da cor da ONG (ADR-0008): a cor-base `ong.color` nunca é alterada; `on-accent` escolhe `#FFFFFF` ou `#0A0A0A` pelo maior contraste; `accent-hover`, `accent-pressed`, `accent-soft`, `accent-border`, `focus-ring` e `accent-text` são derivados em runtime para cada tema (`lib/theme/contrast.ts`).
   - Cor nunca é o único sinal de estado: sempre acompanhar de texto explícito e ícone (ex.: "Disponível", "Em tratamento", ícone de alerta em erros).
-- **Dados/gráficos**: N/A no MVP (apenas barra de progresso linear em campanhas usando `--ong-accent` sobre trilha `#E7E5E4`).
+- **Dados/gráficos**: N/A no MVP (apenas barra de progresso linear em campanhas usando `--ong-accent` sobre trilha `--border`).
 
 ### 3.2 Tipografia
 - Display/heading: **Geist Sans** · Corpo: **Geist Sans** · Mono: **Geist Mono** (para chave Pix, código copia e cola e versão do aviso).
@@ -223,4 +221,5 @@ O inventário e o status de cada tela vivem em [design/telas.md](design/telas.md
 - Arquivos de marca neutra e ilustrações próprias: [design/brand/](design/brand/).
 
 ## Histórico
+- 2026-12-10: suporte a modo escuro (`prefers-color-scheme: dark`), tokens alinhados ao Figma aprovado e derivação da cor da ONG por tema conforme ADR-0008 (issue #26).
 - 2026-12-08: definição completa do design system do catálogo público (`provisório, pendente de revisão (2026-12-08)`).

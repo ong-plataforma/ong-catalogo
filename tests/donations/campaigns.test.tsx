@@ -4,34 +4,34 @@ import { describe, expect, it } from "vitest";
 import { server } from "../mocks/server";
 import { CampaignsSection } from "@/components/donations/campaigns-section";
 import { getPublicCampaigns } from "@/lib/api/client";
-import type { Campanha } from "@/lib/contracts/schemas";
+import type { Campaign } from "@/lib/contracts/schemas";
 
 const API_BASE = "http://localhost:8000";
 
-const SAMPLE_CAMPAIGNS: Campanha[] = [
+const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: "camp-1",
-    titulo: "Ração do mês",
-    descricao: "Compra de ração para cães e gatos.",
-    meta_centavos: 200000,
-    arrecadado_centavos: 75000,
-    ativa: true,
+    title: "Ração do mês",
+    description: "Compra de ração para cães e gatos.",
+    goal_cents: 200000,
+    raised_cents: 75000,
+    active: true,
   },
   {
     id: "camp-2",
-    titulo: "Castração solidária",
-    descricao: null,
-    meta_centavos: 100000,
-    arrecadado_centavos: 120000,
-    ativa: true,
+    title: "Castração solidária",
+    description: null,
+    goal_cents: 100000,
+    raised_cents: 120000,
+    active: true,
   },
   {
     id: "camp-inactive",
-    titulo: "Campanha encerrada",
-    descricao: "Não deve aparecer.",
-    meta_centavos: 50000,
-    arrecadado_centavos: 50000,
-    ativa: false,
+    title: "Campanha encerrada",
+    description: "Não deve aparecer.",
+    goal_cents: 50000,
+    raised_cents: 50000,
+    active: false,
   },
 ];
 
@@ -76,6 +76,6 @@ describe("CampaignsSection component and API client (US-11)", () => {
 
     const campaigns = await getPublicCampaigns("patas-do-vale", { baseUrl: API_BASE });
     expect(campaigns).toHaveLength(1);
-    expect(campaigns[0]?.titulo).toBe("Ração do mês");
+    expect(campaigns[0]?.title).toBe("Ração do mês");
   });
 });

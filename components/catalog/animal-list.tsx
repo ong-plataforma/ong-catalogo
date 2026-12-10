@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import type { AnimalPublico } from "@/lib/contracts/schemas";
+import type { PublicAnimal } from "@/lib/contracts/schemas";
 import { getPublicAnimals } from "@/lib/api/client";
 import { AnimalCard } from "@/components/catalog/animal-card";
 import { Button } from "@/components/ui/button";
@@ -12,20 +12,20 @@ import { Alert } from "@/components/ui/alert";
 
 export interface AnimalListProps {
   slug: string;
-  ongNome: string;
-  initialAnimals: AnimalPublico[];
+  ongName: string;
+  initialAnimals: PublicAnimal[];
   initialNextCursor: string | null;
   apiBaseUrl: string;
 }
 
 export function AnimalList({
   slug,
-  ongNome,
+  ongName,
   initialAnimals,
   initialNextCursor,
   apiBaseUrl,
 }: AnimalListProps) {
-  const [animals, setAnimals] = useState<AnimalPublico[]>(initialAnimals);
+  const [animals, setAnimals] = useState<PublicAnimal[]>(initialAnimals);
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export function AnimalList({
             Animais para adoção
           </h1>
           <p className="mt-2 max-w-[64ch] text-base text-[var(--muted)]">
-            Conheça os animais cuidados por {ongNome}. Clique em um animal para ler a história
+            Conheça os animais cuidados por {ongName}. Clique em um animal para ler a história
             completa e iniciar a conversa pelo WhatsApp.
           </p>
         </div>
@@ -75,7 +75,7 @@ export function AnimalList({
         <EmptyState
           id="empty-animals-title"
           title="Nenhum animal disponível no momento"
-          description={`Todos os animais cadastrados por ${ongNome} já encontraram um lar ou estão em atualização pela equipe. Você ainda pode apoiar o abrigo com uma doação.`}
+          description={`Todos os animais cadastrados por ${ongName} já encontraram um lar ou estão em atualização pela equipe. Você ainda pode apoiar o abrigo com uma doação.`}
           illustration={
             <img
               src="/brand/illustrations/empty-animals.svg"
