@@ -80,9 +80,36 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
     await expect(secondThumb).toHaveAttribute("aria-pressed", "true");
 
     // Campo isca (honeypot) inacessível a teclado e leitores de tela
-    const honeypot = page.locator('input[name="site"]');
+    const honeypot = page.locator('input[name="website"]');
     await expect(honeypot).toHaveAttribute("tabindex", "-1");
     await expect(honeypot.locator("xpath=..")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("sem violações axe no modo escuro nas rotas principais e com cores distintas de ONG", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    const darkRoutes = [
+      "/",
+      "/patas-do-vale",
+      "/lar-dos-bigodes",
+      "/ong-clara",
+      "/ong-vazia",
+      "/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp",
+      "/patas-do-vale/animais/01m9c8vcg4b8s470e4fb25955j",
+      "/ong-clara/animais/01m9c8ve000000000000000001",
+      "/patas-do-vale/doar",
+      "/ong-clara/doar",
+      "/patas-do-vale/privacidade",
+      "/ong-inexistente",
+    ];
+
+    for (const routePath of darkRoutes) {
+      await page.goto(routePath);
+      await page.waitForLoadState("networkidle");
+      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(results.violations, `Dark mode axe violations on ${routePath}`).toEqual([]);
+    }
   });
 
   test("mantém conformidade axe nos estados de erro de validação do formulário e prefers-reduced-motion", async ({

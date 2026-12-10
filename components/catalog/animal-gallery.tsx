@@ -1,16 +1,16 @@
 "use client";
 
 import { useState, useRef } from "react";
-import type { AnimalPublico } from "@/lib/contracts/schemas";
+import type { PublicAnimal } from "@/lib/contracts/schemas";
 import { buildAnimalPhotoAlt, isSafeHttpUrl } from "@/lib/format/animal";
 import { cn } from "@/lib/utils";
 
 export interface AnimalGalleryProps {
-  animal: Pick<AnimalPublico, "nome" | "especie" | "sexo" | "porte" | "fotos">;
+  animal: Pick<PublicAnimal, "name" | "species" | "sex" | "size" | "photos">;
 }
 
 export function AnimalGallery({ animal }: AnimalGalleryProps) {
-  const validPhotos = animal.fotos.filter((photo) => isSafeHttpUrl(photo.url)).slice(0, 6);
+  const validPhotos = animal.photos.filter((photo) => isSafeHttpUrl(photo.url)).slice(0, 6);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const thumbRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -64,7 +64,7 @@ export function AnimalGallery({ animal }: AnimalGalleryProps) {
       {validPhotos.length > 1 ? (
         <div
           role="group"
-          aria-label={`Fotos de ${animal.nome}`}
+          aria-label={`Fotos de ${animal.name}`}
           className="mt-3 flex flex-wrap gap-3"
         >
           {validPhotos.map((photo, index) => {
@@ -77,13 +77,13 @@ export function AnimalGallery({ animal }: AnimalGalleryProps) {
                 }}
                 type="button"
                 aria-pressed={isSelected}
-                aria-label={`Ver foto ${index + 1} de ${validPhotos.length} de ${animal.nome}`}
+                aria-label={`Ver foto ${index + 1} de ${validPhotos.length} de ${animal.name}`}
                 onClick={() => setSelectedIndex(index)}
                 onKeyDown={(event) => handleThumbKeyDown(event, index)}
                 className={cn(
                   "h-16 w-[84px] cursor-pointer overflow-hidden rounded-[8px] border-2 bg-[var(--surface-subtle)] p-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
                   isSelected
-                    ? "border-[var(--ong-accent)]"
+                    ? "border-[var(--ong-accent-border)]"
                     : "border-[var(--border)] hover:border-[var(--border-input)]",
                 )}
               >

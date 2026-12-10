@@ -25,7 +25,7 @@ describe("AnimalList component", () => {
     render(
       <AnimalList
         slug={ONG_PATAS_DO_VALE.slug}
-        ongNome={ONG_PATAS_DO_VALE.nome}
+        ongName={ONG_PATAS_DO_VALE.name}
         initialAnimals={[ANIMAL_MEL]}
         initialNextCursor="cursor-page-2"
         apiBaseUrl={API_BASE}
@@ -52,7 +52,7 @@ describe("AnimalList component", () => {
     render(
       <AnimalList
         slug={ONG_PATAS_DO_VALE.slug}
-        ongNome={ONG_PATAS_DO_VALE.nome}
+        ongName={ONG_PATAS_DO_VALE.name}
         initialAnimals={[]}
         initialNextCursor={null}
         apiBaseUrl={API_BASE}
@@ -77,7 +77,7 @@ describe("AnimalList component", () => {
     render(
       <AnimalList
         slug={ONG_PATAS_DO_VALE.slug}
-        ongNome={ONG_PATAS_DO_VALE.nome}
+        ongName={ONG_PATAS_DO_VALE.name}
         initialAnimals={[ANIMAL_MEL]}
         initialNextCursor="cursor-fail"
         apiBaseUrl={API_BASE}

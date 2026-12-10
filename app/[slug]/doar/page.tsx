@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: DonatePageProps): Promise<Met
   }
 
   return {
-    title: `Apoiar com Pix — ${ong.nome}`,
-    description: `Faça uma doação direta por Pix para ${ong.nome} e acompanhe as campanhas ativas.`,
+    title: `Apoiar com Pix — ${ong.name}`,
+    description: `Faça uma doação direta por Pix para ${ong.name} e acompanhe as campanhas ativas.`,
   };
 }
 
@@ -44,16 +44,16 @@ export default async function DonatePage({ params }: DonatePageProps) {
             Apoie com Pix
           </h1>
           <p className="mt-2 max-w-[64ch] text-base text-[var(--muted)]">
-            Sua contribuição ajuda nos resgates, ração e cuidados veterinários de {ong.nome}.
+            Sua contribuição ajuda nos resgates, ração e cuidados veterinários de {ong.name}.
           </p>
         </div>
 
         <Alert variant="info" role="note" title="Doação direta para a ONG">
-          O dinheiro vai direto para a conta de {ong.nome}. A Plataforma de Adoção não recebe, não
+          O dinheiro vai direto para a conta de {ong.name}. A Plataforma de Adoção não recebe, não
           intermedia valores e não registra dados de doadores.
         </Alert>
 
-        <PixCard slug={ong.slug} ongNome={ong.nome} pix={ong.pix} />
+        <PixCard slug={ong.slug} ongName={ong.name} pix={ong.pix} />
 
         <CampaignsSection campaigns={campaigns} />
       </div>

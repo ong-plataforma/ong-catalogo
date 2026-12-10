@@ -1,35 +1,37 @@
-import type { Campanha } from "@/lib/contracts/schemas";
+import type { Campaign } from "@/lib/contracts/schemas";
 import { calculateCampaignProgress, formatBrlFromCents } from "@/lib/format/currency";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export interface CampaignCardProps {
-  campaign: Campanha;
+  campaign: Campaign;
 }
 
 export function CampaignCard({ campaign }: CampaignCardProps) {
   const { percent, clampedPercent, reachedGoal } = calculateCampaignProgress(
-    campaign.arrecadado_centavos,
-    campaign.meta_centavos,
+    campaign.raised_cents,
+    campaign.goal_cents,
   );
-  const raisedFormatted = formatBrlFromCents(campaign.arrecadado_centavos);
-  const goalFormatted = formatBrlFromCents(campaign.meta_centavos);
+  const raisedFormatted = formatBrlFromCents(campaign.raised_cents);
+  const goalFormatted = formatBrlFromCents(campaign.goal_cents);
 
   return (
     <article className="flex flex-col gap-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-1)]">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-[1.0625rem] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--foreground)]">
-          {campaign.titulo}
+          {campaign.title}
         </h3>
         <StatusBadge
-          variant={reachedGoal ? "disponivel" : "neutral"}
+          variant={reachedGoal ? "available" : "neutral"}
           label={`${percent}%`}
           showDot={false}
           className="shrink-0 tabular-nums"
         />
       </div>
 
-      {campaign.descricao?.trim() ? (
-        <p className="text-[0.9375rem] leading-[1.55] text-[var(--muted)]">{campaign.descricao}</p>
+      {campaign.description?.trim() ? (
+        <p className="text-[0.9375rem] leading-[1.55] text-[var(--muted)]">
+          {campaign.description}
+        </p>
       ) : null}
 
       <div className="mt-auto flex flex-col gap-2">
@@ -42,7 +44,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
 
         <div
           role="progressbar"
-          aria-label={`Progresso da campanha ${campaign.titulo}`}
+          aria-label={`Progresso da campanha ${campaign.title}`}
           aria-valuenow={clampedPercent}
           aria-valuemin={0}
           aria-valuemax={100}

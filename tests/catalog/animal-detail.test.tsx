@@ -12,7 +12,7 @@ describe("AnimalGallery component", () => {
     const mainImage = screen.getByRole("img", {
       name: "Foto 1 de 2 de Mel, cão macho de porte pequeno",
     });
-    expect(mainImage).toHaveAttribute("src", ANIMAL_MEL.fotos[0]?.url);
+    expect(mainImage).toHaveAttribute("src", ANIMAL_MEL.photos[0]?.url);
 
     const thumb1 = screen.getByRole("button", { name: "Ver foto 1 de 2 de Mel" });
     const thumb2 = screen.getByRole("button", { name: "Ver foto 2 de 2 de Mel" });
@@ -23,7 +23,7 @@ describe("AnimalGallery component", () => {
     expect(thumb2).toHaveAttribute("aria-pressed", "true");
     expect(
       screen.getByRole("img", { name: "Foto 2 de 2 de Mel, cão macho de porte pequeno" }),
-    ).toHaveAttribute("src", ANIMAL_MEL.fotos[1]?.url);
+    ).toHaveAttribute("src", ANIMAL_MEL.photos[1]?.url);
 
     thumb2.focus();
     await user.keyboard("{ArrowLeft}");

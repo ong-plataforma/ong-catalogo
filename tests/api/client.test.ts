@@ -44,11 +44,11 @@ describe("public API client and Zod contract validation", () => {
     expect(await getPublicAnimal("patas-do-vale", "outro", { baseUrl: API_BASE })).toBeNull();
   });
 
-  it("rejects AnimalPublico responses that contain unexpected internal fields (additionalProperties: false)", async () => {
+  it("rejects PublicAnimal responses that contain unexpected internal fields (additionalProperties: false)", async () => {
     server.use(
       http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals`, () =>
         HttpResponse.json({
-          data: [{ ...ANIMAL_MEL, motivo_devolucao: "campo interno vazado" }],
+          data: [{ ...ANIMAL_MEL, return_reason: "campo interno vazado" }],
           next_cursor: null,
         }),
       ),
@@ -76,7 +76,7 @@ describe("public API client and Zod contract validation", () => {
     expect(result.data).toHaveLength(1);
   });
 
-  it("submits interest via POST body only (never query params) and parses RFC 9457 errors", async () => {
+  it("submits interest via POST body only (never query params) and accepts null whatsapp_url", async () => {
     let capturedUrl = "";
     let capturedBody: unknown = null;
 
@@ -92,17 +92,20 @@ describe("public API client and Zod contract validation", () => {
           );
         },
       ),
+      http.post(`${API_BASE}/api/v1/public/patas-do-vale/animals/no-wa/interest`, () =>
+        HttpResponse.json({ data: { whatsapp_url: null } }, { status: 201 }),
+      ),
     );
 
     const res = await submitAdoptionInterest(
       "patas-do-vale",
       ANIMAL_MEL.id,
       {
-        nome: "Mariana Souza",
-        telefone: "(41) 99876-5432",
-        maior_de_idade: true,
-        aviso_versao: "2026-12-08",
-        site: "",
+        name: "Mariana Souza",
+        phone: "(41) 99876-5432",
+        is_adult: true,
+        privacy_notice_version: "2026-12-08",
+        website: "",
       },
       { baseUrl: API_BASE },
     );
@@ -111,12 +114,26 @@ describe("public API client and Zod contract validation", () => {
     expect(capturedUrl).not.toContain("Mariana");
     expect(capturedUrl).not.toContain("99876");
     expect(capturedBody).toEqual({
-      nome: "Mariana Souza",
-      telefone: "(41) 99876-5432",
-      maior_de_idade: true,
-      aviso_versao: "2026-12-08",
-      site: "",
+      name: "Mariana Souza",
+      phone: "(41) 99876-5432",
+      is_adult: true,
+      privacy_notice_version: "2026-12-08",
+      website: "",
     });
+
+    const resNoWa = await submitAdoptionInterest(
+      "patas-do-vale",
+      "no-wa",
+      {
+        name: "Mariana Souza",
+        phone: "(41) 99876-5432",
+        is_adult: true,
+        privacy_notice_version: "2026-12-08",
+        website: "",
+      },
+      { baseUrl: API_BASE },
+    );
+    expect(resNoWa.whatsapp_url).toBeNull();
   });
 
   it("parses RFC 9457 422 field errors and 429 status", async () => {
@@ -126,7 +143,7 @@ describe("public API client and Zod contract validation", () => {
           {
             title: "Dados inválidos.",
             status: 422,
-            errors: { telefone: ["Telefone inválido."] },
+            errors: { phone: ["Telefone inválido."] },
           },
           { status: 422, headers: { "Content-Type": "application/problem+json" } },
         ),
@@ -138,11 +155,11 @@ describe("public API client and Zod contract validation", () => {
         "patas-do-vale",
         ANIMAL_MEL.id,
         {
-          nome: "Mariana",
-          telefone: "123",
-          maior_de_idade: true,
-          aviso_versao: "2026-12-08",
-          site: "",
+          name: "Mariana",
+          phone: "123",
+          is_adult: true,
+          privacy_notice_version: "2026-12-08",
+          website: "",
         },
         { baseUrl: API_BASE },
       );
@@ -151,7 +168,7 @@ describe("public API client and Zod contract validation", () => {
       expect(error).toBeInstanceOf(ApiError);
       const apiErr = error as ApiError;
       expect(apiErr.isValidation).toBe(true);
-      expect(apiErr.fieldErrors.telefone).toEqual(["Telefone inválido."]);
+      expect(apiErr.fieldErrors.phone).toEqual(["Telefone inválido."]);
     }
   });
 
@@ -195,11 +212,11 @@ describe("public API client and Zod contract validation", () => {
         "patas-do-vale",
         "bad-url",
         {
-          nome: "Mariana",
-          telefone: "41999999999",
-          maior_de_idade: true,
-          aviso_versao: "2026-12-08",
-          site: "",
+          name: "Mariana",
+          phone: "41999999999",
+          is_adult: true,
+          privacy_notice_version: "2026-12-08",
+          website: "",
         },
         { baseUrl: API_BASE },
       ),

@@ -7,9 +7,9 @@ const statusBadgeVariants = cva(
   {
     variants: {
       variant: {
-        disponivel:
+        available:
           "bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]",
-        tratamento:
+        treatment:
           "bg-[var(--warning-surface)] text-[var(--warning)] border-[var(--warning-border)]",
         neutral: "bg-[var(--surface-subtle)] text-[var(--foreground)] border-[var(--border)]",
       },
@@ -36,7 +36,7 @@ export function StatusBadge({
 }: StatusBadgeProps) {
   const resolvedVariant =
     variant ??
-    (status === "disponivel" ? "disponivel" : status === "tratamento" ? "tratamento" : "neutral");
+    (status === "available" ? "available" : status === "treatment" ? "treatment" : "neutral");
   const text = label ?? (status ? formatStatus(status) : "");
 
   return (

@@ -15,24 +15,24 @@ export interface CampaignProgress {
 }
 
 export function calculateCampaignProgress(
-  arrecadadoCentavos: number,
-  metaCentavos: number,
+  raisedCents: number,
+  goalCents: number,
 ): CampaignProgress {
-  if (metaCentavos <= 0) {
+  if (goalCents <= 0) {
     return { percent: 0, clampedPercent: 0, reachedGoal: false };
   }
-  const safeRaised = Math.max(0, arrecadadoCentavos);
-  const rawPercent = Math.round((safeRaised / metaCentavos) * 100);
+  const safeRaised = Math.max(0, raisedCents);
+  const rawPercent = Math.round((safeRaised / goalCents) * 100);
   const clampedPercent = Math.min(100, Math.max(0, rawPercent));
   return {
     percent: rawPercent,
     clampedPercent,
-    reachedGoal: safeRaised >= metaCentavos,
+    reachedGoal: safeRaised >= goalCents,
   };
 }
 
-export function formatPixKey(chave: string): { display: string; label: string } {
-  const trimmed = chave.trim();
+export function formatPixKey(key: string): { display: string; label: string } {
+  const trimmed = key.trim();
   const digits = trimmed.replace(/\D/g, "");
   if (/^\d{14}$/.test(trimmed) || (digits.length === 14 && /^[\d./-]+$/.test(trimmed))) {
     const formatted = `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12, 14)}`;

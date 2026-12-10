@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getCachedPublicAnimal, getCachedPublicOng } from "@/lib/api/cached";
 import { getPublicApiBaseUrl } from "@/lib/api/client";
-import { formatEspecie, formatPorte, formatSexo, splitParagraphs } from "@/lib/format/animal";
+import { formatSex, formatSize, formatSpecies, splitParagraphs } from "@/lib/format/animal";
 import { AnimalGallery } from "@/components/catalog/animal-gallery";
 import { InterestForm } from "@/components/interest/interest-form";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -25,12 +25,12 @@ export async function generateMetadata({ params }: AnimalDetailPageProps): Promi
   }
   const animal = await getCachedPublicAnimal(slug, id);
   if (!animal) {
-    return { title: `Animal não encontrado — ${ong.nome}` };
+    return { title: `Animal não encontrado — ${ong.name}` };
   }
 
   return {
-    title: `${animal.nome} — ${ong.nome}`,
-    description: `Conheça ${animal.nome} (${formatEspecie(animal.especie)}, ${formatSexo(animal.sexo)}, porte ${formatPorte(animal.porte).toLowerCase()}) para adoção em ${ong.nome}.`,
+    title: `${animal.name} — ${ong.name}`,
+    description: `Conheça ${animal.name} (${formatSpecies(animal.species)}, ${formatSex(animal.sex)}, porte ${formatSize(animal.size).toLowerCase()}) para adoção em ${ong.name}.`,
   };
 }
 
@@ -46,11 +46,11 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
     notFound();
   }
 
-  const storyParagraphs = splitParagraphs(animal.historia);
-  const isInTreatment = animal.status === "tratamento";
+  const storyParagraphs = splitParagraphs(animal.story);
+  const isInTreatment = animal.status === "treatment";
   const ctaText = isInTreatment
-    ? `Demonstrar interesse em ${animal.nome}`
-    : `Tenho interesse em adotar ${animal.nome}`;
+    ? `Demonstrar interesse em ${animal.name}`
+    : `Tenho interesse em adotar ${animal.name}`;
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
@@ -72,13 +72,13 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
                 <StatusBadge status={animal.status} />
               </div>
               <h1 className="text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--foreground)]">
-                {animal.nome}
+                {animal.name}
               </h1>
             </div>
 
             {isInTreatment ? (
               <Alert variant="warning" role="status" title="Animal em cuidado veterinário">
-                {animal.nome} ainda está finalizando o tratamento, mas você já pode registrar
+                {animal.name} ainda está finalizando o tratamento, mas você já pode registrar
                 interesse para conversar com a equipe sobre a previsão de adoção.
               </Alert>
             ) : null}
@@ -87,25 +87,25 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
               <div className="rounded-[8px] bg-[var(--surface-subtle)] p-3">
                 <dt className="text-[0.8125rem] text-[var(--muted)]">Espécie</dt>
                 <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--foreground)]">
-                  {formatEspecie(animal.especie)}
+                  {formatSpecies(animal.species)}
                 </dd>
               </div>
               <div className="rounded-[8px] bg-[var(--surface-subtle)] p-3">
                 <dt className="text-[0.8125rem] text-[var(--muted)]">Sexo</dt>
                 <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--foreground)]">
-                  {formatSexo(animal.sexo)}
+                  {formatSex(animal.sex)}
                 </dd>
               </div>
               <div className="rounded-[8px] bg-[var(--surface-subtle)] p-3">
                 <dt className="text-[0.8125rem] text-[var(--muted)]">Porte</dt>
                 <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--foreground)]">
-                  {formatPorte(animal.porte)}
+                  {formatSize(animal.size)}
                 </dd>
               </div>
               <div className="rounded-[8px] bg-[var(--surface-subtle)] p-3">
                 <dt className="text-[0.8125rem] text-[var(--muted)]">Idade aproximada</dt>
                 <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--foreground)]">
-                  {animal.idade_aproximada?.trim() || "Não informada"}
+                  {animal.approximate_age?.trim() || "Não informada"}
                 </dd>
               </div>
             </dl>
@@ -116,7 +116,7 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
 
             <p className="text-sm leading-normal text-[var(--muted)]">
               Ao clicar, você informa nome e telefone, confirma maioridade e segue para a conversa
-              no WhatsApp de {ong.nome}.
+              no WhatsApp de {ong.name}.
             </p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
               id="story-title"
               className="text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-[var(--foreground)]"
             >
-              História de {animal.nome}
+              História de {animal.name}
             </h2>
             {storyParagraphs.map((paragraph, index) => (
               <p key={index} className="leading-[1.68] text-[var(--foreground)]">
@@ -142,10 +142,10 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
 
         <InterestForm
           slug={ong.slug}
-          ongNome={ong.nome}
-          avisoVersao={ong.aviso_versao}
+          ongName={ong.name}
+          privacyNoticeVersion={ong.privacy_notice_version}
           animalId={animal.id}
-          animalNome={animal.nome}
+          animalName={animal.name}
           apiBaseUrl={getPublicApiBaseUrl()}
         />
       </article>

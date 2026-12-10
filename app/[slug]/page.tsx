@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: OngCatalogPageProps): Promise
   }
 
   return {
-    title: `${ong.nome} — Animais para adoção`,
-    description: `Conheça os animais disponíveis para adoção em ${ong.nome}.`,
+    title: `${ong.name} — Animais para adoção`,
+    description: `Conheça os animais disponíveis para adoção em ${ong.name}.`,
   };
 }
 
@@ -38,7 +38,7 @@ export default async function OngCatalogPage({ params }: OngCatalogPageProps) {
     <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
       <AnimalList
         slug={ong.slug}
-        ongNome={ong.nome}
+        ongName={ong.name}
         initialAnimals={animalsPage.data}
         initialNextCursor={animalsPage.next_cursor}
         apiBaseUrl={getPublicApiBaseUrl()}

@@ -3,8 +3,8 @@ import { generatePixQrSvgData } from "@/lib/pix/qrcode";
 import { ONG_LAR_DOS_BIGODES, ONG_PATAS_DO_VALE } from "../fixtures/ongs";
 
 describe("local Pix QR Code generator", () => {
-  it("generates deterministic SVG path data from pix.copia_e_cola with quiet zone", () => {
-    const payload = ONG_PATAS_DO_VALE.pix!.copia_e_cola;
+  it("generates deterministic SVG path data from pix.payload with quiet zone", () => {
+    const payload = ONG_PATAS_DO_VALE.pix!.payload;
     const first = generatePixQrSvgData(payload);
     const second = generatePixQrSvgData(payload);
 
@@ -16,8 +16,8 @@ describe("local Pix QR Code generator", () => {
   });
 
   it("produces distinct matrices for different ONG Pix payloads", () => {
-    const patas = generatePixQrSvgData(ONG_PATAS_DO_VALE.pix!.copia_e_cola);
-    const bigodes = generatePixQrSvgData(ONG_LAR_DOS_BIGODES.pix!.copia_e_cola);
+    const patas = generatePixQrSvgData(ONG_PATAS_DO_VALE.pix!.payload);
+    const bigodes = generatePixQrSvgData(ONG_LAR_DOS_BIGODES.pix!.payload);
 
     expect(patas.pathData).not.toBe(bigodes.pathData);
   });

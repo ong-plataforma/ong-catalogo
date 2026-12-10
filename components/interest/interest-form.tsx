@@ -12,20 +12,20 @@ import { Alert } from "@/components/ui/alert";
 
 export interface InterestFormProps {
   slug: string;
-  ongNome: string;
-  avisoVersao: string;
+  ongName: string;
+  privacyNoticeVersion: string;
   animalId: string;
-  animalNome: string;
+  animalName: string;
   apiBaseUrl: string;
 }
 
-type FieldKey = "nome" | "telefone" | "maior_de_idade" | "ciencia_aviso";
+type FieldKey = "name" | "phone" | "is_adult" | "privacy_notice_accepted";
 type FieldErrors = Partial<Record<FieldKey, string>>;
 
 type FormStatus =
   | { kind: "idle" }
   | { kind: "submitting" }
-  | { kind: "success"; whatsappUrl: string }
+  | { kind: "success"; whatsappUrl: string | null }
   | { kind: "validation"; summary: string }
   | { kind: "rate_limited" }
   | { kind: "unavailable" }
@@ -33,47 +33,47 @@ type FormStatus =
 
 export function InterestForm({
   slug,
-  ongNome,
-  avisoVersao,
+  ongName,
+  privacyNoticeVersion,
   animalId,
-  animalNome,
+  animalName,
   apiBaseUrl,
 }: InterestFormProps) {
-  const [nome, setNome] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [maiorDeIdade, setMaiorDeIdade] = useState(false);
-  const [cienciaAviso, setCienciaAviso] = useState(false);
-  const [site, setSite] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [isAdult, setIsAdult] = useState(false);
+  const [privacyNoticeAccepted, setPrivacyNoticeAccepted] = useState(false);
+  const [website, setWebsite] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<FormStatus>({ kind: "idle" });
   const [focusRequest, setFocusRequest] = useState<{ field: FieldKey; seq: number } | null>(null);
 
-  const nomeRef = useRef<HTMLInputElement>(null);
-  const telefoneRef = useRef<HTMLInputElement>(null);
-  const maiorRef = useRef<HTMLInputElement>(null);
-  const cienciaRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const isAdultRef = useRef<HTMLInputElement>(null);
+  const privacyNoticeRef = useRef<HTMLInputElement>(null);
   const successActionRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     if (!focusRequest || status.kind === "submitting") return;
     const refMap: Record<FieldKey, React.RefObject<HTMLInputElement | null>> = {
-      nome: nomeRef,
-      telefone: telefoneRef,
-      maior_de_idade: maiorRef,
-      ciencia_aviso: cienciaRef,
+      name: nameRef,
+      phone: phoneRef,
+      is_adult: isAdultRef,
+      privacy_notice_accepted: privacyNoticeRef,
     };
     refMap[focusRequest.field].current?.focus();
   }, [focusRequest, status.kind]);
 
   function focusFirstInvalid(errors: FieldErrors) {
-    const firstField: FieldKey | undefined = errors.nome
-      ? "nome"
-      : errors.telefone
-        ? "telefone"
-        : errors.maior_de_idade
-          ? "maior_de_idade"
-          : errors.ciencia_aviso
-            ? "ciencia_aviso"
+    const firstField: FieldKey | undefined = errors.name
+      ? "name"
+      : errors.phone
+        ? "phone"
+        : errors.is_adult
+          ? "is_adult"
+          : errors.privacy_notice_accepted
+            ? "privacy_notice_accepted"
             : undefined;
     if (firstField) {
       setFocusRequest((prev) => ({ field: firstField, seq: (prev?.seq ?? 0) + 1 }));
@@ -94,12 +94,12 @@ export function InterestForm({
     if (status.kind === "submitting") return;
 
     const validation = InterestFormSchema.safeParse({
-      nome,
-      telefone,
-      maior_de_idade: maiorDeIdade,
-      ciencia_aviso: cienciaAviso,
-      aviso_versao: avisoVersao,
-      site,
+      name,
+      phone,
+      is_adult: isAdult,
+      privacy_notice_accepted: privacyNoticeAccepted,
+      privacy_notice_version: privacyNoticeVersion,
+      website,
     });
 
     if (!validation.success) {
@@ -127,21 +127,21 @@ export function InterestForm({
         slug,
         animalId,
         {
-          nome: validation.data.nome,
-          telefone: validation.data.telefone,
-          maior_de_idade: true,
-          aviso_versao: avisoVersao,
-          site: validation.data.site,
+          name: validation.data.name,
+          phone: validation.data.phone,
+          is_adult: true,
+          privacy_notice_version: privacyNoticeVersion,
+          website: validation.data.website,
         },
         { baseUrl: apiBaseUrl },
       );
 
       // Clear personal data from memory immediately after confirmed submission
-      setNome("");
-      setTelefone("");
-      setMaiorDeIdade(false);
-      setCienciaAviso(false);
-      setSite("");
+      setName("");
+      setPhone("");
+      setIsAdult(false);
+      setPrivacyNoticeAccepted(false);
+      setWebsite("");
       setStatus({ kind: "success", whatsappUrl: result.whatsapp_url });
       requestAnimationFrame(() => {
         successActionRef.current?.focus();
@@ -159,13 +159,13 @@ export function InterestForm({
         if (error.isValidation) {
           const serverErrors = error.fieldErrors;
           const mapped: FieldErrors = {};
-          if (serverErrors.nome?.[0]) mapped.nome = serverErrors.nome[0];
-          if (serverErrors.telefone?.[0]) mapped.telefone = serverErrors.telefone[0];
-          if (serverErrors.maior_de_idade?.[0]) {
-            mapped.maior_de_idade = serverErrors.maior_de_idade[0];
+          if (serverErrors.name?.[0]) mapped.name = serverErrors.name[0];
+          if (serverErrors.phone?.[0]) mapped.phone = serverErrors.phone[0];
+          if (serverErrors.is_adult?.[0]) {
+            mapped.is_adult = serverErrors.is_adult[0];
           }
-          if (serverErrors.aviso_versao?.[0]) {
-            mapped.ciencia_aviso = serverErrors.aviso_versao[0];
+          if (serverErrors.privacy_notice_version?.[0]) {
+            mapped.privacy_notice_accepted = serverErrors.privacy_notice_version[0];
           }
           setFieldErrors(mapped);
           setStatus({
@@ -199,39 +199,50 @@ export function InterestForm({
           id="interest-section-title"
           className="text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-[var(--foreground)]"
         >
-          Demonstrar interesse em adotar {animalNome}
+          Demonstrar interesse em adotar {animalName}
         </h2>
         <p className="mt-2 text-base text-[var(--muted)]">
-          Preencha seus dados para entrar na fila de adoção de {ongNome} e abrir a conversa no
+          Preencha seus dados para entrar na fila de adoção de {ongName} e abrir a conversa no
           WhatsApp.
         </p>
 
         <div className="mt-5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-1)] sm:p-6">
           {status.kind === "success" ? (
             <div role="status" aria-live="polite" className="flex flex-col gap-4">
-              <Alert variant="success" title="Interesse registrado na fila de adoção">
-                Seu pedido por {animalNome} já foi encaminhado para {ongNome}. Continue pelo botão
-                abaixo para iniciar a conversa no WhatsApp.
-              </Alert>
+              {status.whatsappUrl ? (
+                <>
+                  <Alert variant="success" title="Interesse registrado na fila de adoção">
+                    Seu pedido por {animalName} já foi encaminhado para {ongName}. Continue pelo
+                    botão abaixo para iniciar a conversa no WhatsApp.
+                  </Alert>
 
-              <Button asChild variant="accent" size="lg" fullWidth>
-                <a
-                  ref={successActionRef}
-                  href={status.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>Abrir conversa no WhatsApp da ONG</span>
-                  <ExternalLink
-                    className="h-4 w-4 shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </a>
-              </Button>
+                  <Button asChild variant="accent" size="lg" fullWidth>
+                    <a
+                      ref={successActionRef}
+                      href={status.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>Abrir conversa no WhatsApp da ONG</span>
+                      <ExternalLink
+                        className="h-4 w-4 shrink-0"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </Button>
+                </>
+              ) : (
+                <Alert variant="success" title="Interesse registrado na fila de adoção">
+                  Seu pedido por {animalName} já foi encaminhado para {ongName}. A equipe da ONG
+                  entrará em contato pelo telefone informado.
+                </Alert>
+              )}
 
               <Button asChild variant="secondary" fullWidth>
-                <Link href={`/${slug}`}>Voltar para o catálogo</Link>
+                <Link ref={status.whatsappUrl ? undefined : successActionRef} href={`/${slug}`}>
+                  Voltar para o catálogo
+                </Link>
               </Button>
             </div>
           ) : (
@@ -280,125 +291,125 @@ export function InterestForm({
 
               <div className="flex flex-col gap-1.5">
                 <label
-                  htmlFor="interest-nome"
+                  htmlFor="interest-name"
                   className="text-[0.9375rem] font-medium text-[var(--foreground)]"
                 >
                   Nome completo
                 </label>
                 <Input
-                  ref={nomeRef}
-                  id="interest-nome"
-                  name="nome"
+                  ref={nameRef}
+                  id="interest-name"
+                  name="name"
                   type="text"
                   maxLength={120}
                   autoComplete="name"
                   placeholder="Ex.: Mariana Souza"
                   required
                   disabled={isSubmitting}
-                  value={nome}
+                  value={name}
                   onChange={(event) => {
-                    setNome(event.target.value);
-                    clearFieldError("nome");
+                    setName(event.target.value);
+                    clearFieldError("name");
                   }}
-                  aria-invalid={fieldErrors.nome ? true : undefined}
-                  aria-describedby={fieldErrors.nome ? "interest-nome-error" : undefined}
+                  aria-invalid={fieldErrors.name ? true : undefined}
+                  aria-describedby={fieldErrors.name ? "interest-name-error" : undefined}
                 />
-                {fieldErrors.nome ? (
+                {fieldErrors.name ? (
                   <span
-                    id="interest-nome-error"
+                    id="interest-name-error"
                     className="text-sm font-medium text-[var(--danger)]"
                   >
-                    {fieldErrors.nome}
+                    {fieldErrors.name}
                   </span>
                 ) : null}
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label
-                  htmlFor="interest-telefone"
+                  htmlFor="interest-phone"
                   className="text-[0.9375rem] font-medium text-[var(--foreground)]"
                 >
                   Telefone com DDD (WhatsApp)
                 </label>
                 <Input
-                  ref={telefoneRef}
-                  id="interest-telefone"
-                  name="telefone"
+                  ref={phoneRef}
+                  id="interest-phone"
+                  name="phone"
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
                   placeholder="(41) 99999-9999"
                   required
                   disabled={isSubmitting}
-                  value={telefone}
+                  value={phone}
                   onChange={(event) => {
-                    setTelefone(event.target.value);
-                    clearFieldError("telefone");
+                    setPhone(event.target.value);
+                    clearFieldError("phone");
                   }}
-                  aria-invalid={fieldErrors.telefone ? true : undefined}
+                  aria-invalid={fieldErrors.phone ? true : undefined}
                   aria-describedby={
-                    fieldErrors.telefone
-                      ? "interest-telefone-error interest-telefone-hint"
-                      : "interest-telefone-hint"
+                    fieldErrors.phone
+                      ? "interest-phone-error interest-phone-hint"
+                      : "interest-phone-hint"
                   }
                 />
-                {fieldErrors.telefone ? (
+                {fieldErrors.phone ? (
                   <span
-                    id="interest-telefone-error"
+                    id="interest-phone-error"
                     className="text-sm font-medium text-[var(--danger)]"
                   >
-                    {fieldErrors.telefone}
+                    {fieldErrors.phone}
                   </span>
                 ) : null}
-                <span id="interest-telefone-hint" className="text-sm text-[var(--muted)]">
+                <span id="interest-phone-hint" className="text-sm text-[var(--muted)]">
                   Guardamos apenas os dígitos para a equipe da ONG entrar em contato.
                 </span>
               </div>
 
-              {/* Campo isca contra envios automatizados (openapi: site deve ficar vazio) */}
+              {/* Campo isca contra envios automatizados (openapi: website deve ficar vazio) */}
               <div className="sr-honeypot" aria-hidden="true">
-                <label htmlFor="interest-site">Site</label>
+                <label htmlFor="interest-website">Site</label>
                 <input
-                  id="interest-site"
-                  name="site"
+                  id="interest-website"
+                  name="website"
                   type="text"
                   tabIndex={-1}
                   autoComplete="off"
-                  value={site}
-                  onChange={(event) => setSite(event.target.value)}
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5 pt-1">
                 <CheckboxField
-                  ref={maiorRef}
-                  id="interest-maior-de-idade"
-                  name="maior_de_idade"
+                  ref={isAdultRef}
+                  id="interest-is-adult"
+                  name="is_adult"
                   required
                   disabled={isSubmitting}
-                  checked={maiorDeIdade}
+                  checked={isAdult}
                   onChange={(event) => {
-                    setMaiorDeIdade(event.target.checked);
-                    clearFieldError("maior_de_idade");
+                    setIsAdult(event.target.checked);
+                    clearFieldError("is_adult");
                   }}
-                  error={fieldErrors.maior_de_idade}
-                  errorId="interest-maior-de-idade-error"
+                  error={fieldErrors.is_adult}
+                  errorId="interest-is-adult-error"
                   label="Confirmo que tenho 18 anos ou mais."
                 />
 
                 <CheckboxField
-                  ref={cienciaRef}
-                  id="interest-ciencia-aviso"
-                  name="ciencia_aviso"
+                  ref={privacyNoticeRef}
+                  id="interest-privacy-notice"
+                  name="privacy_notice_accepted"
                   required
                   disabled={isSubmitting}
-                  checked={cienciaAviso}
+                  checked={privacyNoticeAccepted}
                   onChange={(event) => {
-                    setCienciaAviso(event.target.checked);
-                    clearFieldError("ciencia_aviso");
+                    setPrivacyNoticeAccepted(event.target.checked);
+                    clearFieldError("privacy_notice_accepted");
                   }}
-                  error={fieldErrors.ciencia_aviso}
-                  errorId="interest-ciencia-aviso-error"
+                  error={fieldErrors.privacy_notice_accepted}
+                  errorId="interest-privacy-notice-error"
                   label={
                     <>
                       Li e estou ciente do{" "}
@@ -408,7 +419,7 @@ export function InterestForm({
                       >
                         Aviso de privacidade
                       </Link>{" "}
-                      de {ongNome} (versão {avisoVersao}).
+                      de {ongName} (versão {privacyNoticeVersion}).
                     </>
                   }
                 />

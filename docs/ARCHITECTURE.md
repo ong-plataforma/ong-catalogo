@@ -17,10 +17,10 @@ Inventário das partes do catálogo. Partes inexistentes neste repositório (com
 |---|---|---|---|---|---|
 | Rotas e layout por ONG (`/{slug}`) | Resolver `{slug}`, carregar marca/tema dinâmico, metadados e páginas (`lista`, `animal`, `doar`, `privacidade`, `404`) | Next.js App Router (Server Components), TypeScript | `app/[slug]/` | Cliente da API, Tema/contraste, Componentes | não |
 | Componentes e design system | Primitivos acessíveis (botão, campo, card, badge, alerta, skeleton, galeria, barra de progresso) seguindo tokens do `DESIGN.md` | Tailwind CSS, shadcn/ui, Radix UI, Lucide | `components/ui/`, `components/` | Tema/contraste | não |
-| Tema dinâmico e contraste white label | Aplicar `ong.cor` (fallback `#0F766E`) via CSS custom properties e calcular texto `#000000` ou `#FFFFFF` pelo maior contraste WCAG | TypeScript puro (luminância relativa WCAG 2.1/2.2) | `lib/theme/` | - | não |
-| Cliente da API e validação de contrato | Consumir `/api/v1/public/{slug}/*`, validar respostas com Zod, mapear erros RFC 9457 (`Problem`) e usar tipos gerados de `openapi.yaml` | `fetch`, `openapi-typescript`, Zod | `lib/api/`, `lib/contracts/` | `ong-api` (`http://localhost:8000`) | sim (em trânsito no POST de interesse) |
-| Fluxo de interesse (LGPD + WhatsApp) | Formulário cliente com validação inline, confirmação 18+, ciência de `aviso_versao`, campo isca `site`, tratamento 422/429 e redirecionamento para `whatsapp_url` | React Client Component, Zod | `components/interest/` | Cliente da API | sim (nome e telefone enviados via POST, nunca persistidos no cliente) |
-| Doação por Pix e campanhas | Gerar QR Code SVG localmente a partir de `pix.copia_e_cola`, copiar chave/código com feedback acessível e renderizar progresso das campanhas em BRL | Biblioteca local de QR Code (`qrcode`), `Intl.NumberFormat` | `components/donations/`, `lib/pix/` | Cliente da API | não (chave Pix da ONG é CNPJ ou aleatória) |
+| Tema dinâmico e contraste white label | Aplicar `ong.color` (fallback `#0F766E`) via CSS custom properties e derivar papéis de contraste (`on-accent`, hover, pressed, soft, border, focus, text) nos temas claro e escuro conforme ADR-0008 | TypeScript puro (luminância relativa WCAG 2.1/2.2) | `lib/theme/` | - | não |
+| Cliente da API e validação de contrato | Consumir `/api/v1/public/{slug}/*`, validar respostas com Zod, mapear erros RFC 9457 (`Problem`) e usar tipos gerados de `openapi.yaml` (contrato em inglês — ADR-0004) | `fetch`, `openapi-typescript`, Zod | `lib/api/`, `lib/contracts/` | `ong-api` (`http://localhost:8000`) | sim (em trânsito no POST de interesse) |
+| Fluxo de interesse (LGPD + WhatsApp) | Formulário cliente com validação inline, confirmação 18+ (`is_adult`), ciência de `privacy_notice_version`, campo isca `website`, tratamento 422/429 e encaminhamento para `whatsapp_url` (ou confirmação sem link quando `null`) | React Client Component, Zod | `components/interest/` | Cliente da API | sim (nome e telefone enviados via POST, nunca persistidos no cliente) |
+| Doação por Pix e campanhas | Gerar QR Code SVG localmente a partir de `pix.payload`, copiar chave/código com feedback acessível e renderizar progresso das campanhas em BRL | Biblioteca local de QR Code (`qrcode`), `Intl.NumberFormat` | `components/donations/`, `lib/pix/` | Cliente da API | não (chave Pix da ONG é CNPJ ou aleatória) |
 | API / backend | - (vive no repo `ong-api`) | - | - | - | - |
 | Persistência (banco, arquivos) | - (vive no repo `ong-api`; fotos servidas pelas URLs retornadas na API) | - | - | - | - |
 | Autenticação e permissões | - (catálogo é 100% público e sem sessão/cookie; ver `ong-api`) | - | - | - | - |
@@ -69,10 +69,10 @@ flowchart LR
 
 ## 5. Dados
 - O catálogo não possui banco de dados próprio nem armazena dados pessoais em `localStorage`, `sessionStorage`, cookies ou parâmetros de URL.
-- Entidades consumidas do `ong-api` (`../ong-api/openapi.yaml`):
-  - `OngPublica`: `slug`, `nome`, `cor`, `logo_url`, `email_privacidade`, `aviso_versao`, `pix` (`chave`, `copia_e_cola` | `null`).
-  - `AnimalPublico`: `id`, `nome`, `especie`, `sexo`, `porte`, `idade_aproximada`, `historia`, `status`, `fotos[]` (`id`, `url`). Note `additionalProperties: false` no contrato para reforçar que nenhum campo interno vaze.
-  - `Campanha`: `id`, `titulo`, `descricao`, `meta_centavos`, `arrecadado_centavos`, `ativa`.
+- Entidades consumidas do `ong-api` (`../ong-api/openapi.yaml`, em inglês conforme ADR-0004):
+  - `PublicOng`: `slug`, `name`, `color`, `logo_url`, `whatsapp`, `privacy_email`, `privacy_notice_version`, `pix` (`key`, `payload` | `null`).
+  - `PublicAnimal`: `id`, `name`, `species`, `sex`, `size`, `approximate_age`, `story`, `neutered`, `vaccinated`, `special_needs`, `temperament`, `status`, `photos[]` (`id`, `url`, `thumbnail_url`, `alt`, `is_cover`). Note `additionalProperties: false` no contrato para reforçar que nenhum campo interno vaze.
+  - `Campaign`: `id`, `title`, `description`, `goal_cents`, `raised_cents`, `active`.
   - `Problem` (RFC 9457): `type`, `title`, `status`, `detail`, `errors`.
 - Cache e revalidação: leituras públicas usam cache curto ou `no-store` em dev/preview (decisão final de cache HTTP/ISR ajustada antes da produção, priorizando refletir rapidamente quando um animal é adotado ou retirado do ar).
 

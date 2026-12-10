@@ -1,12 +1,12 @@
-import type { Campanha } from "@/lib/contracts/schemas";
+import type { Campaign } from "@/lib/contracts/schemas";
 import { CampaignCard } from "@/components/donations/campaign-card";
 
 export interface CampaignsSectionProps {
-  campaigns: Campanha[];
+  campaigns: Campaign[];
 }
 
 export function CampaignsSection({ campaigns }: CampaignsSectionProps) {
-  const activeCampaigns = campaigns.filter((campaign) => campaign.ativa);
+  const activeCampaigns = campaigns.filter((campaign) => campaign.active);
 
   if (activeCampaigns.length === 0) {
     return (
