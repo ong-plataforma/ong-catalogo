@@ -79,7 +79,7 @@ Camada semântica nos temas claro e escuro (segue a preferência do sistema via 
 |---|---|---|---|---|
 | `display` | `clamp(1.75rem, 3vw, 2.25rem)` (28–36 px) / `1.15` | `600` | `-0.025em` | Nome da ONG no cabeçalho de destaque ou nome do animal na ficha |
 | `h1` | `clamp(1.5rem, 2.5vw, 1.875rem)` (24–30 px) / `1.2` | `600` | `-0.02em` | Título principal de página (`Animais para adoção`, `Apoie com Pix`, `Aviso de privacidade`) |
-| `h2` | `1.25rem` (20 px) / `1.3` | `600` | `-0.015em` | Título de seção (`Sobre o animal`, `Demonstrar interesse`, `Campanhas ativas`) |
+| `h2` | `1.25rem` (20 px) / `1.3` | `600` | `-0.015em` | Título de seção (`Sobre o animal`, `Campanhas ativas`) |
 | `h3` | `1.0625rem` (17 px) / `1.35` | `600` | `-0.01em` | Nome do animal no card, título de campanha |
 | `body` | `1rem` (16 px) / `1.6` | `400` | `0` | Texto corrido, história do animal, aviso de privacidade |
 | `body-sm` | `0.875rem` (14 px) / `1.5` | `400` / `500` | `0` | Metadados do animal, rótulos de formulário, mensagens de ajuda e erro |
