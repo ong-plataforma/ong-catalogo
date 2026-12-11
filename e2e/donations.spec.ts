@@ -57,6 +57,13 @@ test.describe("Doação por Pix e campanhas (US-10 e US-11)", () => {
     expect(axeResults.violations).toEqual([]);
   });
 
+  test("mantém o Pix quando só a API de campanhas falha", async ({ page }) => {
+    await page.goto("/campanhas-fora/doar");
+
+    await expect(page.getByTestId("pix-qr-svg")).toBeVisible();
+    await expect(page.getByText("Não deu para carregar as campanhas")).toBeVisible();
+  });
+
   test("exibe estado vazio claro quando ONG não possui chave Pix nem campanhas", async ({
     page,
   }) => {
