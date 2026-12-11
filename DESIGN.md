@@ -27,7 +27,7 @@ Status do design system: provisório, pendente de revisão (2026-12-08).
 1. **A ONG e o animal são protagonistas**: a interface da plataforma é neutra e contida; a foto do animal e a identidade da ONG lideram cada tela.
 2. **Contraste garantido, qualquer que seja a cor da ONG**: nunca confiar que a cor cadastrada no painel é escura ou clara; calcular o texto sobre a cor da ONG (`#000000` ou `#FFFFFF`) e nunca usar cor clara da ONG como texto solto sobre fundo claro.
 3. **Transparência radical (LGPD e doação)**: antes de enviar nome/telefone ou fazer um Pix, o visitante sabe exatamente para onde o dado ou o dinheiro vai, sem letras miúdas nem truques.
-4. **Mobile primeiro, sem atrito**: quem abre o link no WhatsApp precisa ver o animal, ler a história e iniciar o interesse ou copiar o Pix com o polegar, sem zoom e sem rolagem horizontal em `390 px`.
+4. **Mobile primeiro, sem atrito**: quem abre o link no WhatsApp precisa ver o animal, ler a história e iniciar o interesse ou copiar o Pix com o polegar, sem zoom e sem rolagem horizontal a partir de `320 px`.
 5. **Nunca esconder erro nem estado vazio**: carregamento, lista vazia, 404 e limite de envio (429) explicam o que aconteceu em português claro e oferecem o próximo passo.
 
 ## 3. Tokens
@@ -117,7 +117,7 @@ Camada semântica nos temas claro e escuro (segue a preferência do sistema via 
 - Biblioteca de ícones: **Lucide** (`lucide-react`), traço `1.75 px`, tamanhos `16 px` (inline com texto/badges), `20 px` (botões e alertas), `24 px` (cabeçalho e estados vazios). Ícones decorativos usam `aria-hidden="true"`.
 - Fotos dos animais:
   - Proporção fixa `4:3` nos cartões da lista e na foto principal da galeria (`object-cover`, borda `12 px`), garantindo leitura harmônica sem distorção.
-  - Texto alternativo obrigatório e descritivo gerado a partir dos dados do animal (ex.: `"Foto 1 de 3 de Pipoca, cão fêmea de porte médio"`).
+  - Texto alternativo na ficha: o texto salvo pela ONG (`photo.alt`); sem texto, o nome do animal. O cartão da lista ainda gera a descrição a partir dos dados (`buildAnimalPhotoAlt`).
   - Quando `fotos` vier vazio, renderizar placeholder neutro (`--surface-subtle`) com ilustração vetorial própria e texto `"Sem foto cadastrada"`.
   - Protótipos e seeds locais usam exclusivamente ilustrações SVG próprias em `design/brand/illustrations/`, nunca fotos baixadas de terceiros.
 - QR Code Pix: renderizado em SVG puro (`#000000` sobre `#FFFFFF`) com zona de silêncio mínima de `16 px` ao redor, tamanho mínimo `200 x 200 px` e `role="img"` com `aria-label` claro.
@@ -132,10 +132,10 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 | Campo de texto (`Input`) | padrão (texto, tel) com rótulo visível, texto de ajuda e mensagem de erro | `md` (altura 44 px) | padrão, hover, foco visível, erro (`aria-invalid` + `aria-describedby`), desabilitado | `components/ui/input.tsx` | componente + a11y |
 | Caixa de seleção (`Checkbox`) | com rótulo clicável e link opcional (maioridade e ciência do aviso) | alvo mínimo 44 x 44 px | desmarcado, marcado, foco visível, erro, desabilitado | `components/ui/checkbox.tsx` | componente + a11y |
 | Link (`Link`) | inline sublinhado, navegação de cabeçalho, voltar (breadcrumb) | `body`, `body-sm` | padrão, hover, foco visível, ativo (`aria-current="page"`) | `components/ui/link.tsx` | componente + a11y |
-| Cabeçalho da ONG (`OngHeader`) | logo da ONG + nome + nav (`Animais`, `Doar`) | barra única responsiva | padrão, item ativo, fallback sem logo (`ong-fallback-avatar.svg`) | `components/layout/ong-header.tsx` | integração + visual + a11y |
-| Rodapé da ONG (`OngFooter`) | link para `/{slug}/privacidade`, aviso de plataforma neutra | bloco compacto | padrão | `components/layout/ong-footer.tsx` | componente + a11y |
+| Cabeçalho da ONG (`OngHeader`) | logo da ONG + nome + nav (`Animais`, `Doar`); abaixo de `1024 px` só `Doar` | barra única responsiva | padrão, item ativo, fallback sem logo (`ong-fallback-avatar.svg`) | `components/layout/ong-header.tsx` | integração + visual + a11y |
+| Rodapé da ONG (`OngFooter`) | logo, nome e e-mail da ONG; links `Animais`, `Doar`, `WhatsApp` e `Aviso de privacidade` com ícone; divisória e "Feito com a Plataforma de Adoção" | empilhado abaixo de `1024 px`, em linha a partir dele; links de 44 px | padrão, página atual (`aria-current`), sem logo (monograma), sem e-mail, sem WhatsApp | `components/layout/ong-footer.tsx` | componente + a11y |
 | Cartão de animal (`AnimalCard`) | grade de catálogo | largura fluida (foto `4:3`) | padrão, hover, foco no card/link, sem foto, `disponível`, `em tratamento`, skeleton | `components/catalog/animal-card.tsx` | componente + visual + a11y |
-| Galeria de fotos (`AnimalGallery`) | foto principal + até 6 miniaturas | mobile 100%, desktop 7/12 | 1 foto, 2–6 fotos, sem foto (ilustração fallback), troca por clique e teclado | `components/catalog/animal-gallery.tsx` | componente + a11y |
+| Galeria de fotos (`AnimalGallery`) | slide: foto principal `4:3` com setas de 44 px sobre ela e faixa rolável de até 10 miniaturas (`thumbnail_url`), capa primeiro | mobile 100% (miniatura `72 x 54`; tablet `152 x 114`), desktop 7/12 (miniatura `134 x 101`) | 1 foto (sem setas nem faixa), 2–10 fotos, sem foto (ilustração fallback), troca por seta, clique e teclado, posição anunciada (`aria-live`) | `components/catalog/animal-gallery.tsx` | componente + a11y |
 | Selo de status (`StatusBadge`) | `disponivel` (`--success`), `tratamento` (`--warning`), neutro | `sm` | padrão (sempre com ícone/ponto e texto) | `components/ui/status-badge.tsx` | componente + a11y |
 | Formulário de interesse (`InterestForm`) | página própria `/{slug}/animais/{id}/interesse` | coluna até `480 px` | padrão, enviando, enviado com WhatsApp, enviado sem WhatsApp (sem botão), erro por campo, aguardar (429), animal indisponível, falha de envio | `components/interest/interest-form.tsx` | integração + E2E + a11y |
 | Bloco Pix (`PixCard`) | QR Code SVG + chave + copia e cola | mobile empilhado, desktop 2 colunas | padrão, copiado (`aria-live`), carregando, sem Pix cadastrado (vazio), erro | `components/donations/pix-card.tsx` | componente + unitário + a11y |
@@ -160,9 +160,10 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 - **Estado de erro**: explica em linguagem simples o que falhou (sem expor stack trace ou código técnico cru) e oferece botão "Tentar novamente" ou retorno seguro ao catálogo da ONG.
 - **Navegação**:
   - Profundidade máxima de 2 níveis: `/{slug}` -> `/{slug}/animais/{id}` e `/{slug}` <-> `/{slug}/doar` / `/{slug}/privacidade`.
-  - Cabeçalho fixo discreto com marca da ONG à esquerda e dois links claros (`Animais` e `Doar`) à direita; link `"Pular para o conteúdo"` (`skip link`) como primeiro item focável em todas as páginas.
+  - Cabeçalho fixo discreto com marca da ONG à esquerda e os links `Animais` e `Doar` à direita (telefone e tablet: só `Doar`; `Animais` fica no rodapé); a rolagem desconta o cabeçalho (`scroll-padding-top`); link `"Pular para o conteúdo"` (`skip link`) como primeiro item focável em todas as páginas.
   - Link para `/{slug}/privacidade` presente no rodapé de todas as telas e inline no formulário de interesse.
 - **Responsividade**:
+  - Layout funciona a partir de `320 px`, sem rolagem horizontal.
   - Em `390 px`, cabeçalho mantém logo + nome da ONG (truncamento seguro se longo) e links sem quebra deselegante; ficha do animal empilha galeria -> resumo/CTA -> história -> formulário; página de doação empilha QR Code + copia e cola -> campanhas.
   - Nenhuma tabela larga ou bloco horizontal com overflow; strings longas (`pix.copia_e_cola`) quebram corretamente dentro do contêiner.
 
