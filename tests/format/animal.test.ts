@@ -58,6 +58,31 @@ describe("animal formatting and URL safety helpers", () => {
     ).toBe("Cachorro · Porte grande · 4 anos");
   });
 
+  it("includes sex in the metadata line when withSex is enabled", () => {
+    expect(
+      formatAnimalMetaLine(
+        {
+          species: "dog",
+          sex: "male",
+          size: "small",
+          approximate_age: "1 ano(s)",
+        },
+        { withSex: true },
+      ),
+    ).toBe("Cachorro · Macho · Porte pequeno · 1 ano(s)");
+    expect(
+      formatAnimalMetaLine(
+        {
+          species: "cat",
+          sex: "female",
+          size: "medium",
+          approximate_age: null,
+        },
+        { withSex: true },
+      ),
+    ).toBe("Gata · Fêmea · Porte médio");
+  });
+
   it("allows only http and https URLs and rejects unsafe protocols", () => {
     expect(isSafeHttpUrl("https://wa.me/5541999999999")).toBe(true);
     expect(isSafeHttpUrl("http://localhost:8000/storage/foto.webp")).toBe(true);

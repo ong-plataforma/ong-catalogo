@@ -49,7 +49,7 @@ flowchart LR
    - O layout server-side de `app/[slug]/layout.tsx` chama `GET /api/v1/public/{slug}` via cliente tipado + Zod. Se receber `404`, renderiza `notFound()`.
    - O layout calcula a cor de texto sobre `ong.cor` (`#000000` ou `#FFFFFF`) e injeta as variáveis CSS da marca (`--ong-accent`, `--ong-accent-foreground`, `--ong-accent-text`).
    - O mesmo layout passa nome, logo, `privacy_email` e `whatsapp` da ONG ao rodapé; e-mail e link do WhatsApp só aparecem quando a API devolve o valor.
-   - A página `app/[slug]/page.tsx` busca `GET /api/v1/public/{slug}/animals` (primeira página de até 24 animais) e renderiza a grade; se houver `next_cursor`, o botão "Carregar mais" busca a próxima página no cliente preservando a ordem da API.
+   - A página `app/[slug]/page.tsx` busca `GET /api/v1/public/{slug}/animals` (primeira página de até 24 animais) e renderiza a grade; se houver `next_cursor`, o botão "Carregar mais" busca a próxima página no cliente preservando a ordem da API. Em `429`, exibe aviso de atenção (`Muitos acessos agora`) sem cair no erro genérico; em `5xx` ou falha de contrato, o `error.tsx` da rota mostra o aviso de erro com `"Tentar de novo"`.
 
 2. **Ficha do animal e envio de interesse (US-06 e US-07)**:
    - Visitante acessa `/{slug}/animais/{id}`.

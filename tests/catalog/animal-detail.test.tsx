@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../mocks/server";
 import { ANIMAL_MEL, ANIMAL_THOR, ONG_PATAS_DO_VALE } from "../fixtures/ongs";
 import AnimalDetailPage from "@/app/[slug]/animais/[id]/page";
+import AnimalDetailError from "@/app/[slug]/animais/[id]/error";
 import { AnimalGallery } from "@/components/catalog/animal-gallery";
 
 describe("AnimalGallery component", () => {
@@ -80,9 +81,12 @@ describe("AnimalGallery component", () => {
 });
 
 describe("AnimalDetailPage", () => {
-  it.each([ANIMAL_MEL, ANIMAL_THOR])(
-    "links 'Quero adotar' to the interest route and renders no form ($name)",
-    async (animal) => {
+  it.each([
+    [ANIMAL_MEL, "Cachorro · Macho · Porte pequeno · 1 ano(s)"],
+    [ANIMAL_THOR, "Gata · Fêmea · Porte médio · 2 ano(s)"],
+  ])(
+    "links 'Quero adotar' to the interest route, renders full metadata with sex, and renders no form (%s)",
+    async (animal, expectedMetaLine) => {
       server.use(
         http.get("http://localhost:8000/api/v1/public/patas-do-vale", () =>
           HttpResponse.json({ data: ONG_PATAS_DO_VALE }),
@@ -104,7 +108,27 @@ describe("AnimalDetailPage", () => {
       );
       expect(container.querySelector("form")).toBeNull();
       expect(screen.getByRole("heading", { level: 2, name: "História" })).toBeInTheDocument();
-      expect(screen.getByText(/ · Porte /)).toBeInTheDocument();
+      expect(screen.getByText(expectedMetaLine)).toBeInTheDocument();
     },
   );
+});
+
+describe("AnimalDetailError boundary (UC019 E2)", () => {
+  it("renders the approved error alert, back link to the catalog, and retry action", async () => {
+    const user = userEvent.setup();
+    const reset = vi.fn();
+
+    render(<AnimalDetailError error={new Error("network")} reset={reset} />);
+
+    expect(screen.getByRole("link", { name: "Todos os animais" })).toHaveAttribute(
+      "href",
+      "/patas-do-vale",
+    );
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Não deu para carregar este animal");
+    expect(alert).toHaveTextContent("Confira sua conexão.");
+
+    await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(reset).toHaveBeenCalledTimes(1);
+  });
 });

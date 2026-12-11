@@ -156,8 +156,8 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 - **Carregamento**:
   - Skeletons estruturais com a mesma geometria do conteúdo final para evitar CLS (`< 0,1`), aplicados quando o carregamento ultrapassa `150 ms` ou durante transições de rota (`loading.tsx`).
   - Botões em submissão exibem indicador discreto + texto de ação em curso (`"Enviando..."`) com `disabled` e `aria-busy="true"`.
-- **Estado vazio**: explica de forma acolhedora por que não há itens e oferece ação útil (ex.: "Apoiar a ONG com Pix" quando não há animais disponíveis, ou "Ver animais para adoção" quando não há campanhas).
-- **Estado de erro**: explica em linguagem simples o que falhou (sem expor stack trace ou código técnico cru) e oferece botão "Tentar novamente" ou retorno seguro ao catálogo da ONG.
+- **Estado vazio**: alerta informativo (`Alert` `info`) explicando de forma direta que não há itens no momento (`"Nenhum animal para adoção agora"` / `"Volte em alguns dias."`, `"Pix ainda não disponível"`, `"Nenhuma campanha agora"`).
+- **Estado de erro**: alerta de erro (`Alert` `danger`) explicando em linguagem simples o que falhou (sem expor stack trace ou código técnico cru) com ação secundária `"Tentar de novo"` (e link de retorno quando aplicável, como `"Todos os animais"` em C02 e `"Voltar"` em C04).
 - **Navegação**:
   - Profundidade máxima de 2 níveis: `/{slug}` -> `/{slug}/animais/{id}` e `/{slug}` <-> `/{slug}/doar` / `/{slug}/privacidade`.
   - Cabeçalho fixo discreto com marca da ONG à esquerda e os links `Animais` e `Doar` à direita (telefone e tablet: só `Doar`; `Animais` fica no rodapé); a rolagem desconta o cabeçalho (`scroll-padding-top`); link `"Pular para o conteúdo"` (`skip link`) como primeiro item focável em todas as páginas.

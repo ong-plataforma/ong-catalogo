@@ -2,6 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ONG_PATAS_DO_VALE } from "../fixtures/ongs";
+import DonateLoading from "@/app/[slug]/doar/loading";
+import DonateError from "@/app/[slug]/doar/error";
 import { PixCard } from "@/components/donations/pix-card";
 
 describe("PixCard component (US-10)", () => {
@@ -69,5 +71,28 @@ describe("PixCard component (US-10)", () => {
     render(<PixCard ongName="Patas do Vale" pix={null} hasWhatsapp={false} />);
 
     expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument();
+  });
+
+  it("keeps real Doar por Pix and Campanhas headings in DonateLoading (TC-UC022-08 & TC-UC023-07)", () => {
+    render(<DonateLoading />);
+
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("heading", { level: 1, name: "Doar por Pix" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Campanhas" })).toBeInTheDocument();
+  });
+
+  it("renders the approved danger alert and retry button in DonateError (TC-UC022-05)", async () => {
+    const user = userEvent.setup();
+    const reset = vi.fn();
+
+    render(<DonateError error={new Error("network")} reset={reset} />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Doar por Pix" })).toBeInTheDocument();
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Não deu para carregar o Pix");
+    expect(alert).toHaveTextContent("Confira sua conexão.");
+
+    await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(reset).toHaveBeenCalledTimes(1);
   });
 });

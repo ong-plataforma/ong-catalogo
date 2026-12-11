@@ -78,6 +78,7 @@ export function InterestForm({
   const privacyNoticeRef = useRef<HTMLInputElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const rateLimitRef = useRef<HTMLDivElement>(null);
+  const errorAlertRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!focusRequest || status.kind === "submitting") return;
@@ -95,6 +96,9 @@ export function InterestForm({
     // o aviso fica no topo do formulário e o envio no fim: traz o título para a tela
     if (status.kind === "rate_limited") {
       rateLimitRef.current?.scrollIntoView?.({ block: "nearest" });
+    }
+    if (status.kind === "error") {
+      errorAlertRef.current?.scrollIntoView?.({ block: "nearest" });
     }
   }, [status.kind]);
 
@@ -238,7 +242,7 @@ export function InterestForm({
         >
           Veja outros animais da ONG.
         </Alert>
-        <Button asChild variant="secondary">
+        <Button asChild variant="secondary" size="sm">
           <Link href={`/${slug}`}>
             <PawPrint className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Todos os animais</span>
@@ -272,9 +276,11 @@ export function InterestForm({
       ) : null}
 
       {status.kind === "error" ? (
-        <Alert variant="danger" role="alert" title="Não deu para enviar">
-          Confira sua conexão. Seus dados continuam preenchidos.
-        </Alert>
+        <div ref={errorAlertRef}>
+          <Alert variant="danger" role="alert" title="Não deu para enviar">
+            Confira sua conexão. Seus dados continuam preenchidos.
+          </Alert>
+        </div>
       ) : null}
 
       <div className="flex flex-col gap-1.5">
@@ -408,7 +414,7 @@ export function InterestForm({
 
       <Button type="submit" variant="accent" size="lg" fullWidth loading={isSubmitting}>
         {isSubmitting ? (
-          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:hidden" aria-hidden="true" />
         ) : (
           <Send className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         )}

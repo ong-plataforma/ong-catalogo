@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-[12px] border border-transparent font-medium leading-[1.3] text-center no-underline cursor-pointer transition-[transform,opacity,background-color,border-color] duration-150 ease-out active:enabled:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-not-allowed disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-fg)] disabled:border-[var(--border)] disabled:opacity-100 aria-disabled:cursor-not-allowed aria-disabled:bg-[var(--disabled-bg)] aria-disabled:text-[var(--disabled-fg)] aria-disabled:border-[var(--border)]",
+  "inline-flex items-center justify-center gap-2 rounded-[12px] border border-transparent font-medium leading-[1.3] text-center no-underline cursor-pointer transition-[transform,opacity,background-color,border-color] duration-150 ease-out active:enabled:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] aria-disabled:cursor-not-allowed aria-disabled:bg-[var(--disabled-bg)] aria-disabled:text-[var(--disabled-fg)] aria-disabled:border-[var(--border)]",
   {
     variants: {
       variant: {
@@ -62,7 +62,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         ref={ref}
-        className={cn(buttonVariants({ variant, size, fullWidth }), className)}
+        className={cn(
+          buttonVariants({ variant, size, fullWidth }),
+          loading
+            ? "disabled:cursor-wait disabled:opacity-100"
+            : "disabled:cursor-not-allowed disabled:border-[var(--border)] disabled:bg-[var(--disabled-bg)] disabled:text-[var(--disabled-fg)] disabled:opacity-100",
+          className,
+        )}
         disabled={!asChild ? disabled || loading : undefined}
         aria-busy={loading || undefined}
         {...props}
