@@ -179,7 +179,7 @@ export function InterestForm({
           setStatus({ kind: "rate_limited" });
           return;
         }
-        if (error.isNotFound || error.status === 409) {
+        if (error.isNotFound) {
           setStatus({ kind: "unavailable" });
           return;
         }

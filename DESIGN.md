@@ -185,7 +185,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 - Tom: humano, objetivo e transparente — sem exagerar no sentimentalismo nem soar burocrático.
 - Exemplos de rótulos e mensagens:
   - CTA principal da ficha: `"Quero adotar"`; botão de envio `"Enviar interesse"`; depois do envio, `"Abrir conversa no WhatsApp"`.
-  - Status do animal: `"Disponível"` e `"Em tratamento"` (nunca códigos crus como `disponivel` ou `femea`; mapear para `"Cão"`, `"Gato"`, `"Outro"`, `"Macho"`, `"Fêmea"`, `"Porte pequeno"`, `"Porte médio"`, `"Porte grande"`).
+  - Status do animal: `"Disponível"` e `"Em tratamento"` (nunca códigos crus como `disponivel` ou `femea`; mapear para `"Cachorro"`/`"Cachorra"`, `"Gato"`/`"Gata"` conforme o sexo do animal, `"Outro"`, `"Macho"`, `"Fêmea"`, `"Porte pequeno"`, `"Porte médio"`, `"Porte grande"`).
   - Erro de campo com prefixo: `"Erro: informe um telefone."`
   - Erro 429: `"Muitos envios agora"` / `"Aguarde 10 minutos. Seus dados continuam preenchidos."`
   - Confirmação sem WhatsApp: `"A ONG recebeu seu contato e vai falar com você pelo telefone informado."`
@@ -195,7 +195,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
   - Datas: `dd/mm/aaaa` (quando exibidas).
   - Moeda: `R$ 1.850,00` (`Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`).
   - Números e percentuais: separador brasileiro (`62%`, `1.200`).
-  - Capitalização: frase (apenas a primeira letra maiúscula) em títulos, abas e botões (`"Copiar código Pix"`, `"Carregar mais animais"`).
+  - Capitalização: frase (apenas a primeira letra maiúscula) em títulos, abas e botões (`"Copiar código Pix"`, `"Carregar mais"`).
 
 ## 8. Regras (anti "AI slop")
 - Sem degradê decorativo, sem texto em degradê (`background-clip: text`), sem glassmorphism e sem emoji na interface.

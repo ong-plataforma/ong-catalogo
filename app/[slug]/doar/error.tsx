@@ -11,7 +11,7 @@ export interface DonateErrorProps {
 
 export default function DonateError({ reset }: DonateErrorProps) {
   return (
-    <div className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1120px] lg:px-8">
+    <div className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1280px] lg:px-16">
       <div className="flex max-w-[480px] flex-col items-start gap-4">
         <h1 className="text-2xl font-semibold leading-normal tracking-[-0.2px] text-[var(--foreground)] sm:text-[2rem]">
           Doar por Pix

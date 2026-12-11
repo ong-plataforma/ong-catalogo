@@ -13,7 +13,10 @@ import {
 
 describe("animal formatting and URL safety helpers", () => {
   it("maps known enum values to pt-BR and falls back cleanly for unknown values", () => {
-    expect(formatSpecies("dog")).toBe("Cão");
+    expect(formatSpecies("dog")).toBe("Cachorro");
+    expect(formatSpecies("dog", "female")).toBe("Cachorra");
+    expect(formatSpecies("cat", "female")).toBe("Gata");
+    expect(formatSpecies("other", "female")).toBe("Outro");
     expect(formatSpecies("cat")).toBe("Gato");
     expect(formatSpecies("other")).toBe("Outro");
     expect(formatSpecies("rabbit")).toBe("rabbit");
@@ -44,7 +47,7 @@ describe("animal formatting and URL safety helpers", () => {
         size: "small",
         approximate_age: null,
       }),
-    ).toBe("Gato · Fêmea · Porte pequeno");
+    ).toBe("Gata · Porte pequeno");
     expect(
       formatAnimalMetaLine({
         species: "dog",
@@ -52,7 +55,7 @@ describe("animal formatting and URL safety helpers", () => {
         size: "large",
         approximate_age: " 4 anos ",
       }),
-    ).toBe("Cão · Macho · Porte grande · 4 anos");
+    ).toBe("Cachorro · Porte grande · 4 anos");
   });
 
   it("allows only http and https URLs and rejects unsafe protocols", () => {

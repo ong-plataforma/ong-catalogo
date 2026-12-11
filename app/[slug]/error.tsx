@@ -11,7 +11,7 @@ export interface OngErrorProps {
 
 export default function OngError({ reset }: OngErrorProps) {
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-16">
       <EmptyState
         id="ong-error-title"
         headingLevel="h1"

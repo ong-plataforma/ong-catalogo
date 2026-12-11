@@ -34,7 +34,7 @@ describe("AnimalList component", () => {
 
     expect(screen.getByRole("heading", { name: "Animais para adoção" })).toBeInTheDocument();
     expect(screen.getByText("Mel")).toBeInTheDocument();
-    expect(screen.getByText("Cão · Macho · Porte pequeno · 1 ano(s)")).toBeInTheDocument();
+    expect(screen.getByText("Cachorro · Porte pequeno · 1 ano(s)")).toBeInTheDocument();
     expect(screen.getByText("Disponível")).toBeInTheDocument();
 
     const loadMoreBtn = screen.getByRole("button", { name: "Carregar mais animais" });

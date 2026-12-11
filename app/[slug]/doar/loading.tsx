@@ -4,7 +4,7 @@ export default function DonateLoading() {
   return (
     <div
       role="status"
-      className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1120px] lg:px-8"
+      className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1280px] lg:px-16"
       aria-busy="true"
       aria-label="Carregando dados de doação"
     >

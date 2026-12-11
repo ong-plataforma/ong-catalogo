@@ -21,12 +21,12 @@ describe("PrivacyPage (LGPD notice)", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Aviso de privacidade" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Versão do aviso: 2026-12-08/)).toBeInTheDocument();
+    expect(screen.getByText(/Versão 2026-12-08 do aviso/)).toBeInTheDocument();
     expect(screen.getAllByText(/controladora/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/operadora/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/12\s+meses sem nenhuma atualização do pedido/i)).toBeInTheDocument();
     expect(screen.getByText(/art\. 7º, V/i)).toBeInTheDocument();
-    expect(screen.getByText(/art\. 18 da LGPD/i)).toBeInTheDocument();
+    expect(screen.getByText(/LGPD, art\. 18/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "privacidade@patas-do-vale.example" })).toHaveAttribute(
       "href",
       "mailto:privacidade@patas-do-vale.example",

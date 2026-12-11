@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import type { PublicAnimal } from "@/lib/contracts/schemas";
 import { getPublicAnimals } from "@/lib/api/client";
 import { AnimalCard } from "@/components/catalog/animal-card";
@@ -54,22 +54,13 @@ export function AnimalList({
 
   return (
     <>
-      <div className="mb-7 flex flex-col gap-3 md:mb-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-[clamp(1.5rem,2.5vw,1.875rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--foreground)]">
-            Animais para adoção
-          </h1>
-          <p className="mt-2 max-w-[64ch] text-base text-[var(--muted)]">
-            Conheça os animais cuidados por {ongName}. Clique em um animal para ler a história
-            completa e iniciar a conversa pelo WhatsApp.
-          </p>
-        </div>
-        {animals.length > 0 ? (
-          <p className="whitespace-nowrap text-sm font-medium text-[var(--muted)] tabular-nums">
-            {countLabel}
-          </p>
-        ) : null}
-      </div>
+      <h1 className="mb-6 text-[clamp(1.5rem,2.5vw,1.875rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--foreground)]">
+        Animais para adoção
+      </h1>
+      {/* fora do desenho: só para leitor de tela, anuncia o total depois de carregar mais */}
+      <p role="status" className="sr-only">
+        {animals.length > 0 ? countLabel : null}
+      </p>
 
       {animals.length === 0 ? (
         <EmptyState
@@ -108,10 +99,12 @@ export function AnimalList({
           ) : null}
 
           {nextCursor ? (
-            <div className="mt-8 flex justify-center">
+            <div className="mt-6 flex justify-center">
               <Button
                 type="button"
                 variant="secondary"
+                size="sm"
+                className="w-full border-[var(--border)] bg-[var(--surface-subtle)] sm:w-auto"
                 loading={loadingMore}
                 onClick={handleLoadMore}
               >
@@ -124,7 +117,12 @@ export function AnimalList({
                     <span>Carregando mais animais...</span>
                   </>
                 ) : (
-                  "Carregar mais animais"
+                  <>
+                    <Plus className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>
+                      Carregar mais<span className="sr-only"> animais</span>
+                    </span>
+                  </>
                 )}
               </Button>
             </div>

@@ -132,10 +132,12 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it.each([404, 409])("replaces the form with the unavailable state on %i", async (status) => {
+  it("replaces the form with the unavailable state on 404", async () => {
     const user = userEvent.setup();
     server.use(
-      http.post(INTEREST_URL, () => HttpResponse.json({ title: "x", status }, { status })),
+      http.post(INTEREST_URL, () =>
+        HttpResponse.json({ title: "x", status: 404 }, { status: 404 }),
+      ),
     );
 
     renderForm();
@@ -149,6 +151,25 @@ describe("InterestForm component (US-07 & LGPD)", () => {
       "/patas-do-vale",
     );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  // 409 no envio só significa ONG sem e-mail de privacidade: o animal continua disponível
+  it("shows the send error, not unavailable, on 409", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(INTEREST_URL, () =>
+        HttpResponse.json({ title: "x", status: 409 }, { status: 409 }),
+      ),
+    );
+
+    renderForm();
+    await fillAndSubmit(user);
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Não deu para enviar");
+    });
+    expect(screen.getByLabelText("Nome")).toHaveValue("Mariana Souza");
+    expect(screen.queryByText(/não está mais disponível/)).not.toBeInTheDocument();
   });
 
   it("keeps the typed data on server failure", async () => {
