@@ -44,6 +44,7 @@ Uma linha para cada parte existente em [ARCHITECTURE.md](ARCHITECTURE.md).
 - Flaky: corrigir ou abrir issue de quarentena em até 1 semana; nunca reexecutar cegamente até ficar verde.
 - Cobertura: alarme de 80% de linhas/ramificações em `lib/` (cliente da API, contratos Zod, tema/contraste, Pix e formatação). Cobertura é sinal de ponto cego, não meta burocrática.
 - Capturas de tela obrigatórias no Playwright: todo cenário E2E salva prints de estado inicial, transições intermediárias e resultado final (desktop e 390px), comparados com os protótipos em `design/prototypes/` e `design/screenshots/`.
+- Estados de tela (`e2e/estados.spec.ts`, só desktop-chromium): erro e limite (429) da lista, ficha (erro, 404), formulário (validação, 422, 429, enviando, enviado, indisponível, falha de envio), aviso e Pix (carregando, erro, 404) e cópia (copiado, falha de cópia) em claro 1440, claro 320 e escuro 1440, com mocks de rota e prints em `test-results/estados` (ou `SHOT_DIR`). Regressão do erro de layout da ONG: cenários `/ong-falha/*`.
 
 ## 5. Rastreabilidade
 

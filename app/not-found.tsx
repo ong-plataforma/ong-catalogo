@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { House } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 
@@ -23,20 +24,14 @@ export default function GlobalNotFound() {
           <EmptyState
             id="global-not-found-title"
             headingLevel="h1"
-            title="Página não encontrada"
-            description="O catálogo ou animal informado não foi encontrado. Confira o endereço compartilhado pela ONG."
-            illustration={
-              <img
-                src="/brand/illustrations/empty-animals.svg"
-                alt=""
-                width={180}
-                height={120}
-                className="h-[120px] w-[180px]"
-              />
-            }
+            title="Não encontrado"
+            description="Esta página não existe ou saiu do ar."
             actions={
               <Button asChild variant="secondary">
-                <Link href="/">Voltar para o início</Link>
+                <Link href="/">
+                  <House className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Voltar ao início</span>
+                </Link>
               </Button>
             }
           />

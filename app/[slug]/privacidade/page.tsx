@@ -88,7 +88,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
           {ong.privacy_email ? (
             <a
               href={`mailto:${ong.privacy_email}`}
-              className="text-[var(--ong-accent-text)] underline underline-offset-[3px]"
+              className="text-[inherit] underline underline-offset-[3px]"
             >
               {ong.privacy_email}
             </a>
@@ -101,7 +101,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
           Privacidade na Plataforma de Adoção:{" "}
           <a
             href={`mailto:${operatorEmail}`}
-            className="text-[var(--ong-accent-text)] underline underline-offset-[3px]"
+            className="text-[inherit] underline underline-offset-[3px]"
           >
             {operatorEmail}
           </a>

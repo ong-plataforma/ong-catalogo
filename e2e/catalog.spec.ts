@@ -75,7 +75,7 @@ test.describe("Catálogo por ONG e ficha do animal (US-06)", () => {
     const crossRes = await page.goto("/patas-do-vale/animais/01m9c8vd6kx9366zjct77svqrq");
     expect(crossRes?.status()).toBe(404);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Animal não encontrado" }),
+      page.getByRole("heading", { level: 1, name: "Não encontrado" }),
     ).toBeVisible();
     await expect(page.getByText("Frida")).not.toBeVisible();
   });
@@ -84,7 +84,7 @@ test.describe("Catálogo por ONG e ficha do animal (US-06)", () => {
     const missingRes = await page.goto("/ong-que-nao-existe");
     expect(missingRes?.status()).toBe(404);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+      page.getByRole("heading", { level: 1, name: "Não encontrado" }),
     ).toBeVisible();
 
     await page.goto("/ong-vazia");

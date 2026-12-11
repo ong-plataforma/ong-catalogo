@@ -15,7 +15,7 @@ const buttonVariants = cva(
         primary:
           "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]",
         secondary:
-          "bg-[var(--surface)] text-[var(--foreground)] border-[var(--border-input)] hover:bg-[var(--surface-subtle)]",
+          "bg-[var(--surface-subtle)] text-[var(--foreground)] border-[var(--border-input)] hover:bg-[var(--border)]",
         ghost:
           "bg-transparent text-[var(--muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]",
       },

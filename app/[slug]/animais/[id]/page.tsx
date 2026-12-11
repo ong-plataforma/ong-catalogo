@@ -79,7 +79,7 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
                 História
               </h2>
               {storyParagraphs.map((paragraph, index) => (
-                <p key={index} className="leading-[1.5] text-[var(--muted)]">
+                <p key={index} className="[text-wrap:wrap] leading-[1.5] text-[var(--muted)]">
                   {paragraph}
                 </p>
               ))}

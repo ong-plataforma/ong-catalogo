@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -20,11 +19,14 @@ const alertVariants = cva(
   },
 );
 
-const ICON_COLORS: Record<NonNullable<VariantProps<typeof alertVariants>["variant"]>, string> = {
-  info: "text-[var(--info)]",
-  success: "text-[var(--success)]",
-  warning: "text-[var(--warning)]",
-  danger: "text-[var(--danger)]",
+type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>;
+
+// Figma (C01, C03, C05): ícone é um círculo preenchido com glifo claro, não contorno.
+const ICON_BADGE: Record<AlertVariant, { bg: string; glyph: string }> = {
+  info: { bg: "bg-[var(--info)]", glyph: "i" },
+  success: { bg: "bg-[var(--success)]", glyph: "✓" },
+  warning: { bg: "bg-[var(--warning)]", glyph: "!" },
+  danger: { bg: "bg-[var(--danger)]", glyph: "×" },
 };
 
 export interface AlertProps extends VariantProps<typeof alertVariants> {
@@ -36,16 +38,19 @@ export interface AlertProps extends VariantProps<typeof alertVariants> {
 
 export function Alert({ variant = "info", title, children, role, className }: AlertProps) {
   const safeVariant = variant ?? "info";
-  const IconComp =
-    safeVariant === "success" ? CheckCircle2 : safeVariant === "info" ? Info : AlertCircle;
+  const badge = ICON_BADGE[safeVariant];
 
   return (
     <div role={role} className={cn(alertVariants({ variant: safeVariant }), className)}>
-      <IconComp
-        className={cn("mt-0.5 h-5 w-5 shrink-0", ICON_COLORS[safeVariant])}
-        strokeWidth={1.75}
+      <span
         aria-hidden="true"
-      />
+        className={cn(
+          "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold leading-none text-[var(--surface)]",
+          badge.bg,
+        )}
+      >
+        {badge.glyph}
+      </span>
       <div className="flex min-w-0 flex-col gap-1">
         {title ? <span className="font-semibold text-[var(--foreground)]">{title}</span> : null}
         <div>{children}</div>

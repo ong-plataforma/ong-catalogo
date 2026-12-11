@@ -201,7 +201,7 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
       const crossRes = await page.goto(`/${ong.slug}/animais/${otherAnimal.id}`);
       expect(crossRes?.status()).toBe(404);
       await expect(
-        page.getByRole("heading", { level: 1, name: "Animal não encontrado" }),
+        page.getByRole("heading", { level: 1, name: "Não encontrado" }),
       ).toBeVisible();
     });
   }
