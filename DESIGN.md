@@ -46,7 +46,7 @@ Camada semântica nos temas claro e escuro (segue a preferência do sistema via 
 | `--foreground` | `#0A0A0A` | `#FAFAFA` | Texto principal, títulos e ícones ativos |
 | `--muted` | `#52525B` | `#A1A1AA` | Texto secundário, metadados, legendas |
 | `--border` | `#E4E4E7` | `#27272A` | Divisórias sutis e contornos de cartões |
-| `--border-input` | `#71717A` | `#71717A` | Borda padrão de campos de formulário e checkboxes (>= 3:1 nos dois temas) |
+| `--border-input` | `#71717A` | `#71717A` | Borda padrão de campos de formulário (>= 3:1 nos dois temas). Checkboxes usam `--ong-accent` (borda e fundo marcado) |
 | `--primary` | `#18181B` | `#FAFAFA` | Ação primária neutra e foco estrutural |
 | `--primary-hover` | `#4B4B4D` | `#C3C3C3` | Hover do primário neutro |
 | `--primary-foreground` | `#FFFFFF` | `#0A0A0A` | Texto sobre `--primary` |
@@ -87,7 +87,7 @@ Camada semântica nos temas claro e escuro (segue a preferência do sistema via 
 | `code` | `0.875rem` (14 px) / `1.5` | `400` | `0` | Chave Pix, payload copia e cola (com `word-break: break-all`), `aviso_versao` |
 
 - Medida de linha: limitar texto corrido (história do animal, aviso de privacidade, descrições) a `65ch–72ch`.
-- Quebra equilibrada: `text-wrap: balance` em `h1–h3` e `text-wrap: pretty` em parágrafos longos.
+- Quebra equilibrada: `text-wrap: balance` em `h1–h3` e `text-wrap: pretty` em parágrafos longos (regra global em ` base`; a história da ficha do animal usa `[text-wrap:wrap]` para ocupar a largura do container em 320 px).
 - Números de valores financeiros (`R$`) e contagens usam `font-variant-numeric: tabular-nums`.
 
 ### 3.3 Espaçamento e layout
@@ -128,19 +128,19 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 
 | Componente | Variantes | Tamanhos | Estados cobertos | Código previsto | Teste |
 |---|---|---|---|---|---|
-| Botão (`Button`) | `accent` (cor da ONG), `primary` (neutro `#1C1917`), `secondary` (contorno neutro), `outline` (contorno na cor da ONG: `--ong-accent-border` e `--ong-accent-text`), `ghost` | `sm` (36 px desktop / 44 px toque), `md` (44 px), `lg` (48 px) | padrão, hover, foco visível, ativo, desabilitado, carregando (`aria-busy`) | `components/ui/button.tsx` | componente + a11y |
+| Botão (`Button`) | `accent` (cor da ONG), `primary` (neutro `#1C1917`), `secondary` (fundo `--surface-subtle`, contorno `--border-input`), `outline` (contorno na cor da ONG: `--ong-accent-border` e `--ong-accent-text`), `ghost` | `sm` (36 px desktop / 44 px toque), `md` (44 px), `lg` (48 px) | padrão, hover, foco visível, ativo, desabilitado, carregando (`aria-busy`) | `components/ui/button.tsx` | componente + a11y |
 | Campo de texto (`Input`) | padrão (texto, tel) com rótulo visível, texto de ajuda e mensagem de erro | `md` (altura 44 px) | padrão, hover, foco visível, erro (`aria-invalid` + `aria-describedby`), desabilitado | `components/ui/input.tsx` | componente + a11y |
-| Caixa de seleção (`Checkbox`) | com rótulo clicável e link opcional (maioridade e ciência do aviso) | alvo mínimo 44 x 44 px | desmarcado, marcado, foco visível, erro, desabilitado | `components/ui/checkbox.tsx` | componente + a11y |
+| Caixa de seleção (`Checkbox`) | com rótulo clicável e link opcional (maioridade e ciência do aviso); borda e marcado na cor da ONG (`.ui-checkbox` em `app/globals.css`, `appearance: none`, check em SVG) | alvo mínimo 44 x 44 px | desmarcado, marcado, foco visível, erro, desabilitado | `components/ui/checkbox.tsx` | componente + a11y + E2E (`e2e/checkbox.spec.ts`) |
 | Link (`Link`) | inline sublinhado, navegação de cabeçalho, voltar (breadcrumb) | `body`, `body-sm` | padrão, hover, foco visível, ativo (`aria-current="page"`) | `components/ui/link.tsx` | componente + a11y |
-| Cabeçalho da ONG (`OngHeader`) | logo da ONG (`32 px`) + nome + nav: `Animais` (link com ícone em `--ong-accent-text`) e `Doar` (botão na cor da ONG com ícone); abaixo de `1024 px` só `Doar` | barra única responsiva | padrão, hover, foco, página atual (`aria-current`), fallback sem logo (`ong-fallback-avatar.svg`) | `components/layout/ong-header.tsx` | integração + visual + a11y |
-| Rodapé da ONG (`OngFooter`) | logo, nome e e-mail da ONG; links `Animais`, `Doar`, `WhatsApp` e `Aviso de privacidade` com ícone; divisória e "Feito com a Plataforma de Adoção" | empilhado abaixo de `1024 px`, em linha a partir dele; links de 44 px | padrão, página atual (`aria-current`), sem logo (monograma), sem e-mail, sem WhatsApp | `components/layout/ong-footer.tsx` | componente + a11y |
+| Cabeçalho da ONG (`OngHeader`) | logo da ONG (`32 px`) + nome + nav: `Animais` (link com ícone em `--ong-accent-text`) e `Doar` (botão na cor da ONG com ícone); abaixo de `1024 px` só `Doar` | barra única responsiva | padrão, hover, foco, página atual (`aria-current`), fallback sem logo: quadrado liso na cor da ONG, sem iniciais | `components/layout/ong-header.tsx` | integração + visual + a11y |
+| Rodapé da ONG (`OngFooter`) | logo, nome e e-mail da ONG; links `Animais`, `Doar`, `WhatsApp` e `Aviso de privacidade` com ícone; divisória e "Feito com a Plataforma de Adoção" | empilhado abaixo de `1024 px`, em linha a partir dele; links de 44 px | padrão, página atual (`aria-current`), sem logo (quadrado liso na cor da ONG, sem iniciais), sem e-mail, sem WhatsApp | `components/layout/ong-footer.tsx` | componente + a11y |
 | Cartão de animal (`AnimalCard`) | foto (`thumbnail_url`), nome, linha de dados e selo, empilhados; o cartão inteiro é o link | largura fluida (foto `4:3`) | padrão, hover, foco no card/link, sem foto, `disponível`, `em tratamento`, skeleton | `components/catalog/animal-card.tsx` | componente + visual + a11y |
 | Galeria de fotos (`AnimalGallery`) | slide: foto principal `4:3` com setas de 44 px sobre ela e faixa rolável com as miniaturas (`thumbnail_url`) das fotos 2 a 10; a capa é a primeira foto e volta pelas setas, sem miniatura marcada | mobile 100% (miniatura `72 x 54`; tablet `152 x 114`), desktop 7/12 (miniatura `134 x 101`) | 1 foto (sem setas nem faixa), 2–10 fotos, sem foto (ilustração fallback), troca por seta, clique e teclado, posição anunciada (`aria-live`) | `components/catalog/animal-gallery.tsx` | componente + a11y |
 | Selo de status (`StatusBadge`) | `disponivel` (`--success`), `tratamento` (`--warning`), neutro; texto `12 px` em `--foreground`, borda e ponto na cor do status | `sm` | padrão (sempre com ponto e texto) | `components/ui/status-badge.tsx` | componente + a11y |
 | Formulário de interesse (`InterestForm`) | página própria `/{slug}/animais/{id}/interesse` | coluna até `480 px` | padrão, enviando, enviado com WhatsApp, enviado sem WhatsApp (sem botão), erro por campo, aguardar (429), animal indisponível, falha de envio | `components/interest/interest-form.tsx` | integração + E2E + a11y |
 | Bloco Pix (`PixCard`) | três cartões empilhados: QR Code SVG (`200 px`, fundo branco) com legenda; chave com `Copiar chave` (`accent`); copia e cola com `Copiar código` (`outline`) | largura fluida; na página, coluna de `480 px` a partir de `1024 px` | padrão, copiado e falha de cópia (aviso entre o QR e a chave, em `aria-live`), carregando, sem Pix cadastrado (aviso `info`), erro | `components/donations/pix-card.tsx` | componente + unitário + a11y |
 | Cartão de campanha (`CampaignCard`) | título, descrição, barra de progresso (`8 px`) e linha `R$ X de R$ Y (n%)` | largura fluida; uma coluna | em andamento (0–99%), meta atingida (>= 100%), sem descrição, skeleton; no bloco: vazio (aviso `info`) e erro (aviso `danger`, Pix continua) | `components/donations/campaign-card.tsx` | componente + a11y |
-| Alerta / Banner (`Alert`) | `info`, `success`, `warning`, `danger` | largura total | padrão (`role="status"` ou `role="alert"`), com ação de tentar novamente | `components/ui/alert.tsx` | componente + a11y |
+| Alerta / Banner (`Alert`) | `info`, `success`, `warning`, `danger` (ícone em selo preenchido, como no Figma) | largura total | padrão (`role="status"` ou `role="alert"`), com ação de tentar novamente | `components/ui/alert.tsx` | componente + a11y |
 | Esqueleto (`Skeleton`) | card de animal, ficha, bloco Pix, campanha | conforme componente | animado (desligado em `prefers-reduced-motion`) | `components/ui/skeleton.tsx` | visual |
 | Estado vazio (`EmptyState`) | lista sem animais, sem Pix, sem campanhas, 404 | centralizado | ícone/ilustração, título claro, explicação e próxima ação | `components/ui/empty-state.tsx` | componente + a11y |
 
@@ -157,7 +157,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
   - Skeletons estruturais com a mesma geometria do conteúdo final para evitar CLS (`< 0,1`), aplicados quando o carregamento ultrapassa `150 ms` ou durante transições de rota (`loading.tsx`).
   - Botões em submissão exibem indicador discreto + texto de ação em curso (`"Enviando..."`) com `disabled` e `aria-busy="true"`.
 - **Estado vazio**: alerta informativo (`Alert` `info`) explicando de forma direta que não há itens no momento (`"Nenhum animal para adoção agora"` / `"Volte em alguns dias."`, `"Pix ainda não disponível"`, `"Nenhuma campanha agora"`).
-- **Estado de erro**: alerta de erro (`Alert` `danger`) explicando em linguagem simples o que falhou (sem expor stack trace ou código técnico cru) com ação secundária `"Tentar de novo"` (e link de retorno quando aplicável, como `"Todos os animais"` em C02 e `"Voltar"` em C04).
+- **Estado de erro**: alerta de erro (`Alert` `danger`) explicando em linguagem simples o que falhou (sem expor stack trace ou código técnico cru) com ação secundária `"Tentar de novo"` (e link de retorno quando aplicável, como `"Todos os animais"` em C02). Erro de layout de `/{slug}` (API da ONG fora do ar) cai no `app/error.tsx` da raiz, que escolhe o título pelo caminho (aviso, Pix ou animais).
 - **Navegação**:
   - Profundidade máxima de 2 níveis: `/{slug}` -> `/{slug}/animais/{id}` e `/{slug}` <-> `/{slug}/doar` / `/{slug}/privacidade`.
   - Cabeçalho fixo discreto com marca da ONG à esquerda e os links `Animais` e `Doar` à direita (telefone e tablet: só `Doar`; `Animais` fica no rodapé); a rolagem desconta o cabeçalho (`scroll-padding-top`); link `"Pular para o conteúdo"` (`skip link`) como primeiro item focável em todas as páginas.

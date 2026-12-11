@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, PawPrint } from "lucide-react";
-import { getOngInitials } from "@/lib/theme/contrast";
 import { isSafeHttpUrl } from "@/lib/format/animal";
 import { Button } from "@/components/ui/button";
 
@@ -19,7 +18,6 @@ export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
   const isDonate = pathname === `${basePath}/doar` || pathname.startsWith(`${basePath}/doar/`);
   const isAnimals = pathname === basePath || pathname.startsWith(`${basePath}/animais`);
 
-  const initials = getOngInitials(name);
   const validLogo = isSafeHttpUrl(logoUrl) ? logoUrl : null;
 
   return (
@@ -40,10 +38,8 @@ export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
           ) : (
             <span
               aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--ong-accent)] text-[0.8125rem] font-semibold tracking-[-0.02em] text-[var(--ong-accent-foreground)]"
-            >
-              {initials}
-            </span>
+              className="inline-flex h-8 w-8 shrink-0 rounded-[8px] bg-[var(--ong-accent)]"
+            />
           )}
           <span className="truncate text-lg font-semibold leading-7 tracking-[-0.015em]">
             {name}

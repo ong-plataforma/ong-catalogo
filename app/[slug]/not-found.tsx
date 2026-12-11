@@ -1,27 +1,23 @@
 import Link from "next/link";
+import { House } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 
+// Figma (C01, C02, C04 "Não encontrado"): sem ilustração, botão secundário com ícone de início.
 export default function OngNotFound() {
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-16">
       <EmptyState
         id="ong-not-found-title"
         headingLevel="h1"
-        title="Página não encontrada"
-        description="Não encontramos o conteúdo solicitado neste endereço. Confira o link compartilhado pela ONG."
-        illustration={
-          <img
-            src="/brand/illustrations/empty-animals.svg"
-            alt=""
-            width={180}
-            height={120}
-            className="h-[120px] w-[180px]"
-          />
-        }
+        title="Não encontrado"
+        description="Esta página não existe ou saiu do ar."
         actions={
           <Button asChild variant="secondary">
-            <Link href="/">Voltar para o início</Link>
+            <Link href="/">
+              <House className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Voltar ao início</span>
+            </Link>
           </Button>
         }
       />

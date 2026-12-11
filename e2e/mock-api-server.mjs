@@ -80,6 +80,47 @@ const ONGS = {
     privacy_notice_version: "2026-12-08",
     pix: null,
   },
+  // ONG que falha só na consulta da ONG (aviso de privacidade em erro, C04)
+  "ong-falha": {
+    slug: "ong-falha",
+    name: "Patas do Vale",
+    color: "#0F766E",
+    logo_url: null,
+    whatsapp: null,
+    privacy_email: "privacidade@patas-do-vale.example",
+    privacy_notice_version: "2026-12-08",
+    pix: null,
+  },
+  // Resposta lenta em todas as rotas (estado de carregamento, C04 e C01)
+  "ong-lenta": {
+    slug: "ong-lenta",
+    name: "Patas do Vale",
+    color: "#0F766E",
+    logo_url: null,
+    whatsapp: "5541999990001",
+    privacy_email: "privacidade@patas-do-vale.example",
+    privacy_notice_version: "2026-12-08",
+    pix: {
+      key: "11222333000181",
+      payload:
+        "00020126360014br.gov.bcb.pix0114112223330001815204000053039865802BR5913Patas do Vale6006BRASIL62070503***63048AE1",
+    },
+  },
+  // Campanhas vazias com Pix cadastrado (C05 vazio)
+  "campanhas-vazias": {
+    slug: "campanhas-vazias",
+    name: "Abrigo Campanhas Vazias",
+    color: "#0F766E",
+    logo_url: null,
+    whatsapp: null,
+    privacy_email: null,
+    privacy_notice_version: "2026-12-08",
+    pix: {
+      key: "11222333000181",
+      payload:
+        "00020126360014br.gov.bcb.pix0114112223330001815204000053039865802BR5913Patas do Vale6006BRASIL62070503***63048AE1",
+    },
+  },
   // /animals e /animals/:id respondem 500 (UC018 E2 / UC019 E2)
   "ong-erro": {
     slug: "ong-erro",
@@ -213,6 +254,10 @@ const CAMPAIGNS = {
   "ong-vazia": [],
 };
 
+ANIMALS["ong-lenta"] = ANIMALS["patas-do-vale"];
+CAMPAIGNS["ong-lenta"] = CAMPAIGNS["patas-do-vale"];
+CAMPAIGNS["campanhas-vazias"] = [];
+
 function sendJson(res, status, payload, contentType = "application/json") {
   res.writeHead(status, {
     "Content-Type": contentType,
@@ -228,7 +273,18 @@ function sendProblem(res, status, title, extra = {}) {
   sendJson(res, status, { title, status, ...extra }, "application/problem+json");
 }
 
+// ong-lenta responde depois de 4 s (estado de carregamento nos testes de tela)
+const SLOW_MS = 4000;
 const server = http.createServer((req, res) => {
+  const slow = new URL(req.url ?? "/", BASE_URL).pathname.includes("/ong-lenta");
+  if (slow) {
+    setTimeout(() => handleRequest(req, res), SLOW_MS);
+    return;
+  }
+  handleRequest(req, res);
+});
+
+function handleRequest(req, res) {
   const url = new URL(req.url ?? "/", BASE_URL);
   const { pathname, searchParams } = url;
 
@@ -260,6 +316,10 @@ const server = http.createServer((req, res) => {
   const ongMatch = pathname.match(/^\/api\/v1\/public\/([^/]+)$/);
   if (req.method === "GET" && ongMatch) {
     const slug = decodeURIComponent(ongMatch[1]);
+    if (slug === "ong-falha") {
+      sendProblem(res, 500, "Falha simulada.");
+      return;
+    }
     const ong = ONGS[slug];
     if (!ong) {
       sendProblem(res, 404, "Não encontrado.");
@@ -392,7 +452,7 @@ const server = http.createServer((req, res) => {
   }
 
   sendProblem(res, 404, "Rota não encontrada.");
-});
+}
 
 server.listen(PORT, "127.0.0.1", () => {
   process.stdout.write(`Mock API listening on ${BASE_URL}\n`);

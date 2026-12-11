@@ -25,6 +25,17 @@ describe("OngFooter", () => {
     expect(screen.getByText("Feito com a Plataforma de Adoção")).toBeInTheDocument();
   });
 
+  it("uses a plain accent square, not initials, when the ONG has no logo", () => {
+    const { container } = render(
+      <OngFooter slug="patas-do-vale" name="Patas do Vale" logoUrl={null} email={null} whatsapp={null} />,
+    );
+
+    expect(screen.queryByText("PV")).toBeNull();
+    const square = container.querySelector('span[aria-hidden="true"]');
+    expect(square?.textContent).toBe("");
+    expect(square?.className).toContain("bg-[var(--ong-accent)]");
+  });
+
   it("omits WhatsApp and email when the ONG has none", () => {
     render(<OngFooter slug="x" name="Abrigo" logoUrl={null} email={null} whatsapp={null} />);
 

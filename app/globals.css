@@ -194,8 +194,11 @@ h4 {
   text-wrap: balance;
 }
 
-p {
-  text-wrap: pretty;
+/* Em @layer base para que utilitários (ex.: [text-wrap:wrap] na história da ficha) possam sobrescrever. */
+@layer base {
+  p {
+    text-wrap: pretty;
+  }
 }
 
 :focus-visible {
@@ -246,4 +249,32 @@ p {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Checkbox do formulário: o nativo ignora a borda na cor da ONG; marcado = fundo da ONG + check branco. */
+.ui-checkbox {
+  appearance: none;
+  background-color: var(--surface);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 14px 14px;
+}
+
+.ui-checkbox:checked {
+  background-color: var(--ong-accent);
+}
+
+/* A marca é uma máscara pintada com --ong-accent-foreground: a cor muda com a cor da ONG (ADR-0008). */
+.ui-checkbox-mark {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--ong-accent-foreground);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+}
+
+.ui-checkbox:checked + .ui-checkbox-mark {
+  display: block;
 }

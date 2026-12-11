@@ -10,7 +10,6 @@ import {
   contrastRatio,
   getAccessibleAccentText,
   getBestForeground,
-  getOngInitials,
   normalizeHexColor,
   resolveOngTheme,
 } from "@/lib/theme/contrast";
@@ -143,12 +142,5 @@ describe("theme contrast and ADR-0008 WCAG derivation helpers", () => {
     expect(style["--ong-focus-ring-dark"]).toMatch(/^#[0-9A-F]{6}$/);
     expect(style["--ong-accent-text-light"]).toMatch(/^#[0-9A-F]{6}$/);
     expect(style["--ong-accent-text-dark"]).toMatch(/^#[0-9A-F]{6}$/);
-  });
-
-  it("derives readable two-letter ONG initials skipping Portuguese stopwords", () => {
-    expect(getOngInitials("Patas do Vale")).toBe("PV");
-    expect(getOngInitials("Lar dos Bigodes")).toBe("LB");
-    expect(getOngInitials("Abrigo")).toBe("AB");
-    expect(getOngInitials("  ")).toBe("ON");
   });
 });
