@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCachedPublicOng } from "@/lib/api/cached";
 import { getPublicCampaigns } from "@/lib/api/client";
-import { Alert } from "@/components/ui/alert";
 import { PixCard } from "@/components/donations/pix-card";
 import { CampaignsSection } from "@/components/donations/campaigns-section";
 
@@ -21,7 +20,7 @@ export async function generateMetadata({ params }: DonatePageProps): Promise<Met
   }
 
   return {
-    title: `Apoiar com Pix — ${ong.name}`,
+    title: `Doar por Pix — ${ong.name}`,
     description: `Faça uma doação direta por Pix para ${ong.name} e acompanhe as campanhas ativas.`,
   };
 }
@@ -34,26 +33,22 @@ export default async function DonatePage({ params }: DonatePageProps) {
     notFound();
   }
 
-  const campaigns = await getPublicCampaigns(slug);
+  // falha só das campanhas não pode derrubar o Pix (UC023 E1)
+  const campaigns = await getPublicCampaigns(slug).catch(() => null);
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-7">
-        <div>
-          <h1 className="text-[clamp(1.5rem,2.5vw,1.875rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--foreground)]">
-            Apoie com Pix
+    <div className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1120px] lg:px-8">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[480px_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 className="text-2xl font-semibold leading-normal tracking-[-0.2px] text-[var(--foreground)] sm:text-[2rem]">
+            Doar por Pix
           </h1>
-          <p className="mt-2 max-w-[64ch] text-base text-[var(--muted)]">
-            Sua contribuição ajuda nos resgates, ração e cuidados veterinários de {ong.name}.
+          <p className="leading-normal text-[var(--muted)]">
+            A doação vai direto para a {ong.name}. A plataforma não recebe dinheiro nem registra
+            quem doou.
           </p>
+          <PixCard ongName={ong.name} pix={ong.pix} hasWhatsapp={Boolean(ong.whatsapp)} />
         </div>
-
-        <Alert variant="info" role="note" title="Doação direta para a ONG">
-          O dinheiro vai direto para a conta de {ong.name}. A Plataforma de Adoção não recebe, não
-          intermedia valores e não registra dados de doadores.
-        </Alert>
-
-        <PixCard slug={ong.slug} ongName={ong.name} pix={ong.pix} />
 
         <CampaignsSection campaigns={campaigns} />
       </div>

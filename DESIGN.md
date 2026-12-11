@@ -128,7 +128,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 
 | Componente | Variantes | Tamanhos | Estados cobertos | Código previsto | Teste |
 |---|---|---|---|---|---|
-| Botão (`Button`) | `accent` (cor da ONG), `primary` (neutro `#1C1917`), `secondary` (contorno), `ghost` | `sm` (36 px desktop / 44 px toque), `md` (44 px), `lg` (48 px) | padrão, hover, foco visível, ativo, desabilitado, carregando (`aria-busy`) | `components/ui/button.tsx` | componente + a11y |
+| Botão (`Button`) | `accent` (cor da ONG), `primary` (neutro `#1C1917`), `secondary` (contorno neutro), `outline` (contorno na cor da ONG: `--ong-accent-border` e `--ong-accent-text`), `ghost` | `sm` (36 px desktop / 44 px toque), `md` (44 px), `lg` (48 px) | padrão, hover, foco visível, ativo, desabilitado, carregando (`aria-busy`) | `components/ui/button.tsx` | componente + a11y |
 | Campo de texto (`Input`) | padrão (texto, tel) com rótulo visível, texto de ajuda e mensagem de erro | `md` (altura 44 px) | padrão, hover, foco visível, erro (`aria-invalid` + `aria-describedby`), desabilitado | `components/ui/input.tsx` | componente + a11y |
 | Caixa de seleção (`Checkbox`) | com rótulo clicável e link opcional (maioridade e ciência do aviso) | alvo mínimo 44 x 44 px | desmarcado, marcado, foco visível, erro, desabilitado | `components/ui/checkbox.tsx` | componente + a11y |
 | Link (`Link`) | inline sublinhado, navegação de cabeçalho, voltar (breadcrumb) | `body`, `body-sm` | padrão, hover, foco visível, ativo (`aria-current="page"`) | `components/ui/link.tsx` | componente + a11y |
@@ -138,8 +138,8 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 | Galeria de fotos (`AnimalGallery`) | slide: foto principal `4:3` com setas de 44 px sobre ela e faixa rolável com as miniaturas (`thumbnail_url`) das fotos 2 a 10; a capa é a primeira foto e volta pelas setas, sem miniatura marcada | mobile 100% (miniatura `72 x 54`; tablet `152 x 114`), desktop 7/12 (miniatura `134 x 101`) | 1 foto (sem setas nem faixa), 2–10 fotos, sem foto (ilustração fallback), troca por seta, clique e teclado, posição anunciada (`aria-live`) | `components/catalog/animal-gallery.tsx` | componente + a11y |
 | Selo de status (`StatusBadge`) | `disponivel` (`--success`), `tratamento` (`--warning`), neutro; texto `12 px` em `--foreground`, borda e ponto na cor do status | `sm` | padrão (sempre com ponto e texto) | `components/ui/status-badge.tsx` | componente + a11y |
 | Formulário de interesse (`InterestForm`) | página própria `/{slug}/animais/{id}/interesse` | coluna até `480 px` | padrão, enviando, enviado com WhatsApp, enviado sem WhatsApp (sem botão), erro por campo, aguardar (429), animal indisponível, falha de envio | `components/interest/interest-form.tsx` | integração + E2E + a11y |
-| Bloco Pix (`PixCard`) | QR Code SVG + chave + copia e cola | mobile empilhado, desktop 2 colunas | padrão, copiado (`aria-live`), carregando, sem Pix cadastrado (vazio), erro | `components/donations/pix-card.tsx` | componente + unitário + a11y |
-| Cartão de campanha (`CampaignCard`) | título, descrição, arrecadado/meta e barra de progresso | largura fluida | em andamento (0–99%), meta atingida (>= 100%), sem descrição, skeleton | `components/donations/campaign-card.tsx` | componente + a11y |
+| Bloco Pix (`PixCard`) | três cartões empilhados: QR Code SVG (`200 px`, fundo branco) com legenda; chave com `Copiar chave` (`accent`); copia e cola com `Copiar código` (`outline`) | largura fluida; na página, coluna de `480 px` a partir de `1024 px` | padrão, copiado e falha de cópia (aviso entre o QR e a chave, em `aria-live`), carregando, sem Pix cadastrado (aviso `info`), erro | `components/donations/pix-card.tsx` | componente + unitário + a11y |
+| Cartão de campanha (`CampaignCard`) | título, descrição, barra de progresso (`8 px`) e linha `R$ X de R$ Y (n%)` | largura fluida; uma coluna | em andamento (0–99%), meta atingida (>= 100%), sem descrição, skeleton; no bloco: vazio (aviso `info`) e erro (aviso `danger`, Pix continua) | `components/donations/campaign-card.tsx` | componente + a11y |
 | Alerta / Banner (`Alert`) | `info`, `success`, `warning`, `danger` | largura total | padrão (`role="status"` ou `role="alert"`), com ação de tentar novamente | `components/ui/alert.tsx` | componente + a11y |
 | Esqueleto (`Skeleton`) | card de animal, ficha, bloco Pix, campanha | conforme componente | animado (desligado em `prefers-reduced-motion`) | `components/ui/skeleton.tsx` | visual |
 | Estado vazio (`EmptyState`) | lista sem animais, sem Pix, sem campanhas, 404 | centralizado | ícone/ilustração, título claro, explicação e próxima ação | `components/ui/empty-state.tsx` | componente + a11y |
@@ -151,7 +151,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
   - Erro exibido imediatamente abaixo do campo ligado por `aria-describedby`, acompanhado de resumo/foco automático no primeiro campo inválido.
   - Nenhum dado digitado é apagado em erro de rede ou `429`.
 - **Feedback**:
-  - Cópia de chave Pix / copia e cola: mudança imediata no botão (`"Copiado"`) + anúncio em região `aria-live="polite"`.
+  - Cópia de chave Pix / copia e cola: aviso `"Copiado"` (ou `"Não deu para copiar"`) em região `aria-live="polite"`; o rótulo do botão não muda e o foco fica nele.
   - Erros de envio (`422`, `429`, `500`) e sucesso do formulário de interesse: alerta inline dentro do contexto da ação (nunca esconder erro atrás de toast que some sozinho).
 - **Carregamento**:
   - Skeletons estruturais com a mesma geometria do conteúdo final para evitar CLS (`< 0,1`), aplicados quando o carregamento ultrapassa `150 ms` ou durante transições de rota (`loading.tsx`).

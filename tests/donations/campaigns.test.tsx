@@ -39,7 +39,7 @@ describe("CampaignsSection component and API client (US-11)", () => {
   it("renders active campaigns with BRL amounts, accessible progressbars, and clamps bar width at 100%", () => {
     render(<CampaignsSection campaigns={SAMPLE_CAMPAIGNS} />);
 
-    expect(screen.getByRole("heading", { name: "Campanhas ativas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Campanhas" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ração do mês" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Castração solidária" })).toBeInTheDocument();
     expect(screen.queryByText("Campanha encerrada")).not.toBeInTheDocument();
@@ -50,21 +50,23 @@ describe("CampaignsSection component and API client (US-11)", () => {
     expect(firstBar).toHaveAttribute("aria-valuenow", "38");
     expect(firstBar).toHaveAttribute("aria-valuemin", "0");
     expect(firstBar).toHaveAttribute("aria-valuemax", "100");
-    expect(screen.getByText(/750,00 arrecadados/)).toBeInTheDocument();
-    expect(screen.getByText(/Meta: R\$\s?2\.000,00/)).toBeInTheDocument();
+    expect(screen.getByText(/750,00 de R\$\s?2\.000,00 \(38%\)/)).toBeInTheDocument();
 
     const secondBar = screen.getByRole("progressbar", {
       name: "Progresso da campanha Castração solidária",
     });
     expect(secondBar).toHaveAttribute("aria-valuenow", "100");
-    expect(screen.getByText("120%")).toBeInTheDocument();
+    expect(screen.getByText(/1\.200,00 de R\$\s?1\.000,00 \(120%\)/)).toBeInTheDocument();
   });
 
   it("renders an informative empty state when there are no active campaigns", () => {
     render(<CampaignsSection campaigns={[]} />);
-    expect(
-      screen.getByText(/Não há campanhas específicas em andamento no momento/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Nenhuma campanha agora")).toBeInTheDocument();
+  });
+
+  it("shows an error only in the campaigns block when the API fails", () => {
+    render(<CampaignsSection campaigns={null} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Não deu para carregar as campanhas");
   });
 
   it("loads and validates campaigns via getPublicCampaigns", async () => {

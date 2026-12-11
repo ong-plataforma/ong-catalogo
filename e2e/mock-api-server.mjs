@@ -34,6 +34,21 @@ const ONGS = {
         "00020126360014br.gov.bcb.pix0114998887770001665204000053039865802BR5915Lar dos Bigodes6006BRASIL62070503***63044E5F",
     },
   },
+  // tem Pix, mas /campaigns responde 500 (UC023 E1)
+  "campanhas-fora": {
+    slug: "campanhas-fora",
+    name: "Abrigo Campanhas Fora",
+    color: "#0F766E",
+    logo_url: null,
+    whatsapp: null,
+    privacy_email: null,
+    privacy_notice_version: "2026-12-08",
+    pix: {
+      key: "11222333000181",
+      payload:
+        "00020126360014br.gov.bcb.pix0114112223330001815204000053039865802BR5913Patas do Vale6006BRASIL62070503***63048AE1",
+    },
+  },
   "ong-clara": {
     slug: "ong-clara",
     name: "Abrigo Sol Nascente",
@@ -325,6 +340,10 @@ const server = http.createServer((req, res) => {
   const campaignsMatch = pathname.match(/^\/api\/v1\/public\/([^/]+)\/campaigns$/);
   if (req.method === "GET" && campaignsMatch) {
     const slug = decodeURIComponent(campaignsMatch[1]);
+    if (slug === "campanhas-fora") {
+      sendProblem(res, 500, "Falha simulada.");
+      return;
+    }
     const list = CAMPAIGNS[slug];
     if (!list) {
       sendProblem(res, 404, "Não encontrado.");

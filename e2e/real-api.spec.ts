@@ -167,12 +167,12 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
       // 4. Doação por Pix e campanhas
       await page.goto(`/${ong.slug}/doar`);
       await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("heading", { level: 1, name: "Apoie com Pix" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Doar por Pix" })).toBeVisible();
       if (ongData.pix) {
         await expect(page.getByTestId("pix-qr-svg")).toBeVisible();
         await expect(page.getByTestId("pix-chave")).toContainText(formatIfCnpj(ongData.pix.key));
-        await page.getByRole("button", { name: "Copiar código Pix" }).click();
-        await expect(page.getByRole("status")).toContainText("Código Pix copia e cola copiado.");
+        await page.getByRole("button", { name: "Copiar código" }).click();
+        await expect(page.getByRole("status")).toContainText("Copiado");
       }
       if (campaigns[0]) {
         await expect(page.getByRole("heading", { name: campaigns[0].title })).toBeVisible();
