@@ -8,26 +8,40 @@ import AnimalDetailPage from "@/app/[slug]/animais/[id]/page";
 import { AnimalGallery } from "@/components/catalog/animal-gallery";
 
 describe("AnimalGallery component", () => {
-  it("switches photos via thumbnail clicks and keyboard arrow keys", async () => {
+  it("starts the strip at photo 2 and switches via click, arrows and keyboard", async () => {
     const user = userEvent.setup();
-    render(<AnimalGallery animal={ANIMAL_MEL} />);
-
+    const photos = Array.from({ length: 3 }, (_, i) => ({
+      id: `p${i}`,
+      url: `https://img.example/${i}.webp`,
+      thumbnail_url: `https://img.example/${i}-thumb.webp`,
+      alt: null,
+      is_cover: i === 0,
+    }));
+    render(<AnimalGallery animal={{ name: "Mel", photos }} />);
     const mainImage = screen.getByRole("img", { name: "Mel" });
-    expect(mainImage).toHaveAttribute("src", ANIMAL_MEL.photos[0]?.url);
 
-    const thumb1 = screen.getByRole("button", { name: "Ver foto 1 de 2 de Mel" });
-    const thumb2 = screen.getByRole("button", { name: "Ver foto 2 de 2 de Mel" });
-    expect(thumb1).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "Ver foto 1 de 3 de Mel" })).toBeNull();
+    const thumb2 = screen.getByRole("button", { name: "Ver foto 2 de 3 de Mel" });
+    const thumb3 = screen.getByRole("button", { name: "Ver foto 3 de 3 de Mel" });
     expect(thumb2).toHaveAttribute("aria-pressed", "false");
 
     await user.click(thumb2);
     expect(thumb2).toHaveAttribute("aria-pressed", "true");
-    expect(mainImage).toHaveAttribute("src", ANIMAL_MEL.photos[1]?.url);
+    expect(mainImage).toHaveAttribute("src", photos[1]?.url);
 
-    thumb2.focus();
     await user.keyboard("{ArrowLeft}");
-    expect(thumb1).toHaveAttribute("aria-pressed", "true");
-    expect(thumb1).toHaveFocus();
+    expect(thumb3).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(thumb2).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(thumb3).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(thumb2).toHaveFocus();
+
+    // a capa volta pela seta sobre a foto; nenhuma miniatura fica marcada
+    await user.click(screen.getByRole("button", { name: "Foto anterior" }));
+    expect(mainImage).toHaveAttribute("src", photos[0]?.url);
+    expect(screen.queryByRole("button", { pressed: true })).toBeNull();
   });
 
   it("puts the cover first, caps at 10, uses thumbnails and the saved alt", async () => {
@@ -45,8 +59,8 @@ describe("AnimalGallery component", () => {
       "src",
       photos[10]?.url,
     );
-    expect(screen.getAllByRole("button", { name: /^Ver foto/ })).toHaveLength(10);
-    expect(container.querySelector("button img")).toHaveAttribute("src", photos[10]?.thumbnail_url);
+    expect(screen.getAllByRole("button", { name: /^Ver foto/ })).toHaveLength(9);
+    expect(container.querySelector("button img")).toHaveAttribute("src", photos[0]?.thumbnail_url);
 
     await user.click(screen.getByRole("button", { name: "Foto anterior" }));
     expect(screen.getByRole("img", { name: "Mel" })).toHaveAttribute("src", photos[8]?.url);
@@ -61,7 +75,7 @@ describe("AnimalGallery component", () => {
 
   it("renders a neutral fallback state when the animal has no photos", () => {
     render(<AnimalGallery animal={ANIMAL_THOR} />);
-    expect(screen.getByText("Sem foto cadastrada pela ONG")).toBeInTheDocument();
+    expect(screen.getByText("Thor ainda não tem foto")).toBeInTheDocument();
   });
 });
 
@@ -89,6 +103,8 @@ describe("AnimalDetailPage", () => {
         `/patas-do-vale/animais/${animal.id}/interesse`,
       );
       expect(container.querySelector("form")).toBeNull();
+      expect(screen.getByRole("heading", { level: 2, name: "História" })).toBeInTheDocument();
+      expect(screen.getByText(/ · Porte /)).toBeInTheDocument();
     },
   );
 });

@@ -48,6 +48,35 @@ describe("AnimalList component", () => {
     expect(screen.queryByRole("button", { name: "Carregar mais animais" })).not.toBeInTheDocument();
   });
 
+  it("uses the thumbnail and the saved alt on the card, or the name without one", () => {
+    const photo = (alt: string | null) => ({
+      id: "p1",
+      url: "https://img.example/full.webp",
+      thumbnail_url: "https://img.example/thumb.webp",
+      alt,
+      is_cover: true,
+    });
+    render(
+      <AnimalList
+        slug={ONG_PATAS_DO_VALE.slug}
+        ongName={ONG_PATAS_DO_VALE.name}
+        initialAnimals={[
+          { ...ANIMAL_MEL, photos: [photo("Mel no sofá")] },
+          { ...ANIMAL_THOR, photos: [photo(null)] },
+        ]}
+        initialNextCursor={null}
+        apiBaseUrl={API_BASE}
+      />,
+    );
+
+    for (const name of ["Mel no sofá", "Thor"]) {
+      expect(screen.getByRole("img", { name })).toHaveAttribute(
+        "src",
+        "https://img.example/thumb.webp",
+      );
+    }
+  });
+
   it("renders an actionable empty state linking to /{slug}/doar when there are no animals", () => {
     render(
       <AnimalList

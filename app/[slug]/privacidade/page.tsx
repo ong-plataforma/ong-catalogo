@@ -41,7 +41,7 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
     <div className="mx-auto w-full max-w-[760px] px-4 sm:px-6 lg:px-8">
       <Link
         href={`/${ong.slug}`}
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium text-[var(--muted)] no-underline hover:text-[var(--foreground)]"
+        className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-[8px] px-4 text-sm font-medium text-[var(--ong-accent-text)] no-underline hover:underline"
       >
         <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>Voltar para o catálogo</span>
