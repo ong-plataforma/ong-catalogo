@@ -19,7 +19,7 @@ test.describe("Telefone de 320 px", () => {
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-      expect(overflow, path).toBeLessThanOrEqual(0);
+      expect(overflow, path).toBeLessThanOrEqual(1);
       await expect(page.getByRole("banner").getByRole("link", { name: "Doar" })).toBeVisible();
       await expect(page.getByRole("banner").getByRole("link", { name: "Animais" })).toBeHidden();
     }

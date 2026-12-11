@@ -119,7 +119,7 @@ export function AnimalGallery({ animal }: AnimalGalleryProps) {
                 onClick={() => select(index)}
                 onKeyDown={(event) => handleThumbKeyDown(event, index)}
                 className={cn(
-                  "h-[54px] w-[72px] shrink-0 cursor-pointer overflow-hidden lg:h-[101px] lg:w-[134px] rounded-[8px] border-2 bg-[var(--surface-subtle)] p-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--focus-ring)]",
+                  "h-[54px] w-[72px] shrink-0 cursor-pointer overflow-hidden md:h-[114px] md:w-[152px] lg:h-[101px] lg:w-[134px] rounded-[8px] border-2 bg-[var(--surface-subtle)] p-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--focus-ring)]",
                   isSelected
                     ? "border-[var(--ong-accent-border)]"
                     : "border-[var(--border)] hover:border-[var(--border-input)]",
