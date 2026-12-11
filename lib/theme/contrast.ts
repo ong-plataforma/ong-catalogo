@@ -12,7 +12,6 @@ export const DARK_FOREGROUND = "#FAFAFA";
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
-const PT_STOPWORDS = new Set(["de", "da", "do", "dos", "das", "e"]);
 
 export type ThemeMode = "light" | "dark";
 
@@ -236,24 +235,4 @@ export function buildOngThemeStyle(color: string | null | undefined): CSSPropert
     "--ong-accent-text-light": tokens.light.accentText,
     "--ong-accent-text-dark": tokens.dark.accentText,
   } as CSSProperties;
-}
-
-export function getOngInitials(name: string): string {
-  const words = name
-    .trim()
-    .split(/\s+/)
-    .filter((word) => word.length > 0);
-
-  if (words.length === 0) return "ON";
-
-  const meaningful = words.filter((word) => !PT_STOPWORDS.has(word.toLowerCase()));
-  const source = meaningful.length >= 2 ? meaningful : words;
-
-  if (source.length >= 2) {
-    const first = source[0]?.[0] ?? "";
-    const second = source[1]?.[0] ?? "";
-    return `${first}${second}`.toUpperCase();
-  }
-
-  return (source[0] ?? "ON").slice(0, 2).toUpperCase();
 }

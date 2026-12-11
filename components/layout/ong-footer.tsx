@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, PawPrint, Send, Shield } from "lucide-react";
-import { getOngInitials } from "@/lib/theme/contrast";
 import { extractDigits, isSafeHttpUrl } from "@/lib/format/animal";
 
 export interface OngFooterProps {
@@ -56,10 +55,8 @@ export function OngFooter({ slug, name, logoUrl, email, whatsapp }: OngFooterPro
             ) : (
               <span
                 aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--ong-accent)] text-[0.8125rem] font-semibold text-[var(--ong-accent-foreground)]"
-              >
-                {getOngInitials(name)}
-              </span>
+                className="inline-flex h-8 w-8 shrink-0 rounded-[8px] bg-[var(--ong-accent)]"
+              />
             )}
             <div className="flex min-w-0 flex-col gap-1 [overflow-wrap:anywhere]">
               <p className="text-lg font-semibold leading-[1.5] text-[var(--foreground)]">{name}</p>
