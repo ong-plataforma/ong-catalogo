@@ -3,15 +3,15 @@ import { cn } from "@/lib/utils";
 import { formatStatus } from "@/lib/format/animal";
 
 const statusBadgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.8125rem] font-medium leading-[1.25]",
+  "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs leading-4 text-[var(--foreground)]",
   {
     variants: {
       variant: {
         available:
-          "bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]",
+          "bg-[var(--success-surface)] border-[var(--success)] [&>[aria-hidden]]:bg-[var(--success)]",
         treatment:
-          "bg-[var(--warning-surface)] text-[var(--warning)] border-[var(--warning-border)]",
-        neutral: "bg-[var(--surface-subtle)] text-[var(--foreground)] border-[var(--border)]",
+          "bg-[var(--warning-surface)] border-[var(--warning)] [&>[aria-hidden]]:bg-[var(--warning)]",
+        neutral: "bg-[var(--surface-subtle)] border-[var(--border)]",
       },
     },
     defaultVariants: {
@@ -42,7 +42,7 @@ export function StatusBadge({
   return (
     <span className={cn(statusBadgeVariants({ variant: resolvedVariant }), className)}>
       {showDot ? (
-        <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-current" aria-hidden="true" />
+        <span className="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
       ) : null}
       <span>{text}</span>
     </span>

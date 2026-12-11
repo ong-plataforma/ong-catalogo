@@ -176,7 +176,7 @@ html {
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* o cabeçalho é fixo (73px): rolagem e foco param abaixo dele (WCAG 2.4.11) */
+  /* o cabeçalho é fixo (69px): rolagem e foco param abaixo dele (WCAG 2.4.11) */
   scroll-padding-top: 5rem;
 }
 

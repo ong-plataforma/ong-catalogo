@@ -50,8 +50,8 @@ test.describe("Catálogo por ONG e ficha do animal (US-06)", () => {
       /mel-1\.svg$/,
     );
     const thumbs = page.getByRole("button", { name: /^Ver foto/ });
-    await expect(thumbs).toHaveCount(10);
-    await expect(thumbs.first().locator("img")).toHaveAttribute("src", /mel-1-thumb\.svg$/);
+    await expect(thumbs).toHaveCount(9);
+    await expect(thumbs.first().locator("img")).toHaveAttribute("src", /mel-2-thumb\.svg$/);
 
     // Seta anterior dá a volta para a última e rola a faixa até a miniatura
     await page.getByRole("button", { name: "Foto anterior" }).click();
@@ -64,7 +64,9 @@ test.describe("Catálogo por ONG e ficha do animal (US-06)", () => {
       /mel-10\.svg$/,
     );
     await page.getByRole("button", { name: "Próxima foto" }).click();
-    await expect(thumbs.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("img", { name: "Mel deitada no sofá" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Ver foto/, pressed: true })).toHaveCount(0);
+    await expect(thumbs.first()).toBeInViewport({ ratio: 0.9 });
 
     const axeDetail = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeDetail.violations).toEqual([]);

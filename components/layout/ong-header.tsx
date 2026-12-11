@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Heart, PawPrint } from "lucide-react";
 import { getOngInitials } from "@/lib/theme/contrast";
 import { isSafeHttpUrl } from "@/lib/format/animal";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export interface OngHeaderProps {
   slug: string;
@@ -16,20 +17,14 @@ export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
   const pathname = usePathname() ?? "";
   const basePath = `/${slug}`;
   const isDonate = pathname === `${basePath}/doar` || pathname.startsWith(`${basePath}/doar/`);
-  const isPrivacy =
-    pathname === `${basePath}/privacidade` || pathname.startsWith(`${basePath}/privacidade/`);
-  const isAnimals =
-    !isDonate &&
-    !isPrivacy &&
-    (pathname === basePath || pathname.startsWith(`${basePath}/animais`));
+  const isAnimals = pathname === basePath || pathname.startsWith(`${basePath}/animais`);
 
   const initials = getOngInitials(name);
   const validLogo = isSafeHttpUrl(logoUrl) ? logoUrl : null;
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--border)] bg-[var(--surface)]">
-      <div className="h-1 bg-[var(--ong-accent)]" aria-hidden="true" />
-      <div className="mx-auto flex min-h-[68px] w-full max-w-[1120px] items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href={basePath}
           className="inline-flex min-h-11 min-w-0 items-center gap-3 text-[var(--foreground)] no-underline hover:opacity-90"
@@ -38,48 +33,38 @@ export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
             <img
               src={validLogo}
               alt=""
-              width={40}
-              height={40}
-              className="h-10 w-10 shrink-0 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] object-cover"
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] object-cover"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--ong-accent)] text-[0.9375rem] font-semibold tracking-[-0.02em] text-[var(--ong-accent-foreground)]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--ong-accent)] text-[0.8125rem] font-semibold tracking-[-0.02em] text-[var(--ong-accent-foreground)]"
             >
               {initials}
             </span>
           )}
-          <span className="truncate text-base font-semibold leading-[1.25] tracking-[-0.015em]">
+          <span className="truncate text-lg font-semibold leading-7 tracking-[-0.015em]">
             {name}
           </span>
         </Link>
 
-        <nav aria-label="Navegação principal" className="flex shrink-0 items-center gap-1">
+        <nav aria-label="Navegação principal" className="flex shrink-0 items-center gap-3">
           <Link
             href={basePath}
             aria-current={isAnimals ? "page" : undefined}
-            className={cn(
-              "hidden min-h-11 items-center justify-center rounded-[8px] px-3 text-[0.9375rem] font-medium no-underline transition-colors duration-150 ease-out lg:inline-flex",
-              isAnimals
-                ? "bg-[var(--surface-subtle)] text-[var(--foreground)] shadow-[inset_0_-2px_0_var(--ong-accent)]"
-                : "text-[var(--muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]",
-            )}
+            className="hidden min-h-11 items-center gap-2 rounded-[8px] px-4 text-sm font-medium text-[var(--ong-accent-text)] no-underline hover:underline lg:inline-flex"
           >
-            Animais
+            <PawPrint className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Animais</span>
           </Link>
-          <Link
-            href={`${basePath}/doar`}
-            aria-current={isDonate ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 items-center justify-center rounded-[8px] px-3 text-[0.9375rem] font-medium no-underline transition-colors duration-150 ease-out",
-              isDonate
-                ? "bg-[var(--surface-subtle)] text-[var(--foreground)] shadow-[inset_0_-2px_0_var(--ong-accent)]"
-                : "text-[var(--muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]",
-            )}
-          >
-            Doar
-          </Link>
+          <Button asChild variant="accent" size="sm">
+            <Link href={`${basePath}/doar`} aria-current={isDonate ? "page" : undefined}>
+              <Heart className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Doar</span>
+            </Link>
+          </Button>
         </nav>
       </div>
     </header>

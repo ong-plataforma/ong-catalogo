@@ -60,17 +60,6 @@ export function formatAnimalMetaLine(
   return parts.join(" · ");
 }
 
-export function buildAnimalPhotoAlt(
-  animal: Pick<PublicAnimal, "name" | "species" | "sex" | "size">,
-  index: number,
-  total: number,
-): string {
-  const species = formatSpecies(animal.species).toLowerCase();
-  const sex = formatSex(animal.sex).toLowerCase();
-  const size = formatSize(animal.size).toLowerCase();
-  return `Foto ${index + 1} de ${total} de ${animal.name}, ${species} ${sex} de porte ${size}`;
-}
-
 export function isSafeHttpUrl(url: string | null | undefined): url is string {
   if (!url) return false;
   try {

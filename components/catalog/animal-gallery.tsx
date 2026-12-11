@@ -29,19 +29,22 @@ export function AnimalGallery({ animal }: AnimalGalleryProps) {
     const next = (index + validPhotos.length) % validPhotos.length;
     setSelectedIndex(next);
     // block "nearest": rola só a faixa de miniaturas, sem pular a página
-    thumbRefs.current[next]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    // a capa (0) não tem miniatura: volta a faixa ao começo
+    thumbRefs.current[next || 1]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
 
   function handleThumbKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    // a faixa vai da foto 2 à última
+    const last = validPhotos.length - 1;
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight") {
-      nextIndex = (index + 1) % validPhotos.length;
+      nextIndex = index === last ? 1 : index + 1;
     } else if (event.key === "ArrowLeft") {
-      nextIndex = (index - 1 + validPhotos.length) % validPhotos.length;
+      nextIndex = index === 1 ? last : index - 1;
     } else if (event.key === "Home") {
-      nextIndex = 0;
+      nextIndex = 1;
     } else if (event.key === "End") {
-      nextIndex = validPhotos.length - 1;
+      nextIndex = last;
     }
 
     if (nextIndex !== null) {
@@ -62,15 +65,8 @@ export function AnimalGallery({ animal }: AnimalGalleryProps) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 px-4 text-center text-[0.9375rem] text-[var(--muted)]">
-            <img
-              src="/brand/illustrations/empty-animals.svg"
-              alt=""
-              width={160}
-              height={106}
-              className="h-[106px] w-[160px]"
-            />
-            <span>Sem foto cadastrada pela ONG</span>
+          <div className="flex h-full w-full items-center justify-center px-4 text-center text-xs text-[var(--muted)]">
+            {animal.name} ainda não tem foto
           </div>
         )}
 
@@ -105,7 +101,8 @@ export function AnimalGallery({ animal }: AnimalGalleryProps) {
           aria-label={`Fotos de ${animal.name}`}
           className="mt-1 flex gap-2 overflow-x-auto py-1"
         >
-          {validPhotos.map((photo, index) => {
+          {validPhotos.slice(1).map((photo, offset) => {
+            const index = offset + 1;
             const isSelected = index === safeIndex;
             return (
               <button

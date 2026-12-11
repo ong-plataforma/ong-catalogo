@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildAnimalPhotoAlt,
   extractDigits,
   formatAnimalMetaLine,
   formatSex,
@@ -54,12 +53,6 @@ describe("animal formatting and URL safety helpers", () => {
         approximate_age: " 4 anos ",
       }),
     ).toBe("Cão · Macho · Porte grande · 4 anos");
-  });
-
-  it("builds descriptive alt text for animal photos", () => {
-    expect(
-      buildAnimalPhotoAlt({ name: "Pipoca", species: "dog", sex: "female", size: "medium" }, 1, 3),
-    ).toBe("Foto 2 de 3 de Pipoca, cão fêmea de porte médio");
   });
 
   it("allows only http and https URLs and rejects unsafe protocols", () => {
