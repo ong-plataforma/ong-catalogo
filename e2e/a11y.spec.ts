@@ -65,8 +65,8 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
 
     // Alvos mínimos de toque/clique >= 44px nos controles principais
     const targets = [
-      page.getByRole("link", { name: "Animais", exact: true }),
-      page.getByRole("link", { name: "Doar", exact: true }),
+      page.getByRole("banner").getByRole("link", { name: "Doar", exact: true }),
+      page.getByRole("contentinfo").getByRole("link", { name: "Animais", exact: true }),
       page.getByRole("link", { name: "Quero adotar" }),
     ];
     for (const target of targets) {
@@ -76,8 +76,8 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
     }
 
     // Galeria operável por teclado (setas)
-    const firstThumb = page.getByRole("button", { name: "Ver foto 1 de 2 de Mel" });
-    const secondThumb = page.getByRole("button", { name: "Ver foto 2 de 2 de Mel" });
+    const firstThumb = page.getByRole("button", { name: "Ver foto 1 de 10 de Mel" });
+    const secondThumb = page.getByRole("button", { name: "Ver foto 2 de 10 de Mel" });
     await firstThumb.focus();
     await page.keyboard.press("ArrowRight");
     await expect(secondThumb).toBeFocused();

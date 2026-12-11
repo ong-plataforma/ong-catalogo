@@ -57,8 +57,15 @@ const ONGS = {
 };
 
 function photo(id, url) {
-  return { id, url, thumbnail_url: url, alt: null, is_cover: id.endsWith("-1") };
+  const thumbnail_url = url.replace(".svg", "-thumb.svg");
+  return { id, url, thumbnail_url, alt: null, is_cover: id.endsWith("-1") };
 }
+
+// 11 fotos: a ficha mostra no máximo 10; a capa vem primeiro e as demais sem texto salvo
+const MEL_PHOTOS = Array.from({ length: 11 }, (_, i) =>
+  photo(`foto-mel-${i + 1}`, `${BASE_URL}/media/mel-${i + 1}.svg`),
+);
+MEL_PHOTOS[0].alt = "Mel deitada no sofá";
 
 const ANIMALS = {
   "patas-do-vale": [
@@ -71,10 +78,7 @@ const ANIMALS = {
       approximate_age: "1 ano(s)",
       story: "Mel é um animal fictício desta demonstração. Gosta de colo e de brincar.",
       status: "available",
-      photos: [
-        photo("foto-mel-1", `${BASE_URL}/media/mel-1.svg`),
-        photo("foto-mel-2", `${BASE_URL}/media/mel-2.svg`),
-      ],
+      photos: MEL_PHOTOS,
     },
     {
       id: "01m9c8vcg4b8s470e4fb25955j",

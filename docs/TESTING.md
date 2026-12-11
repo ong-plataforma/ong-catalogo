@@ -34,7 +34,7 @@ Uma linha para cada parte existente em [ARCHITECTURE.md](ARCHITECTURE.md).
   - Acessibilidade: `@axe-core/playwright` com padrão `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` (zero violações críticas ou sérias) em todas as rotas e estados + checklist WCAG 2.2 AA e LBI em [ACCESSIBILITY.md](ACCESSIBILITY.md) (issue #6).
   - Desempenho: meta LCP < 2,5 s, CLS < 0,1, Lighthouse Performance >= 90 e Accessibility >= 95 (rodando em preview/nightly).
   - Segurança: `yarn audit` + `gitleaks` + teste garantindo que nome e telefone do formulário de interesse não aparecem na URL nem em `console.log`/`console.error`.
-  - Compatibilidade: Chromium (desktop 1280x800 e mobile 390x844) obrigatório no CI; Safari/WebKit verificado antes da demonstração.
+  - Compatibilidade: Chromium (desktop 1280x800, mobile 390x844 e, em `e2e/narrow.spec.ts`, 320x640) obrigatório no CI; Safari/WebKit verificado antes da demonstração.
 
 ## 4. Regras
 - Cada teste roda no nível mais baixo que detecta o defeito; evitar duplicar casos de borda no E2E quando o teste de componente/unitário já cobre.
@@ -51,6 +51,8 @@ Uma linha para cada parte existente em [ARCHITECTURE.md](ARCHITECTURE.md).
 |---|---|---|---|
 | US-06 | Marca da ONG (`name`, `logo_url`, `color` com contraste legível em claro e escuro) e lista apenas de animais publicados não adotados com paginação por cursor | `tests/theme/contrast.test.ts`, `tests/catalog/animal-list.test.tsx`, `e2e/catalog.spec.ts`, `e2e/a11y.spec.ts` | unitário, integração, E2E + a11y |
 | US-06 | Ficha do animal em `/{slug}/animais/{id}` com fotos, metadados e história; 404 para slug/id inexistente ou de outra ONG | `tests/catalog/animal-detail.test.tsx`, `e2e/catalog.spec.ts` | integração, E2E + a11y |
+| US-06 | Slide de até 10 fotos (capa primeiro, miniaturas, texto alternativo ou nome) e rodapé da ONG | `tests/catalog/animal-detail.test.tsx`, `tests/catalog/ong-footer.test.tsx`, `e2e/catalog.spec.ts` | componente, E2E |
+| US-06, US-07 | Telas em 320 px sem rolagem horizontal, cabeçalho só com Doar e aviso do 429 não coberto pelo cabeçalho fixo (regressão) | `e2e/narrow.spec.ts` | E2E |
 | US-07 | Formulário exige `name`, `phone`, `is_adult` e ciência de `privacy_notice_version`; envia POST com campo isca `website` vazio e encaminha para `whatsapp_url` (ou confirmação sem link quando `null`); trata 422 e 429; zero PII em URL/log | `tests/interest/interest-form.test.tsx`, `e2e/interest.spec.ts` | componente/integração, E2E + a11y |
 | US-07 | Aviso de privacidade em `/{slug}/privacidade` exibe ONG controladora, plataforma operadora, prazo de 12 meses, direitos LGPD e `privacy_email` | `tests/privacy/privacy-page.test.tsx`, `e2e/privacy.spec.ts` | integração, E2E + a11y |
 | US-10 | Página `/{slug}/doar` gera QR Code local a partir de `pix.payload`, exibe chave/copia e cola com cópia acessível e estado vazio quando `pix` é nulo | `tests/pix/qrcode.test.ts`, `tests/donations/pix-card.test.tsx`, `e2e/donations.spec.ts` | unitário, componente, E2E + a11y |

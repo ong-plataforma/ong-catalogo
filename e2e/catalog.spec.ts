@@ -44,16 +44,27 @@ test.describe("Catálogo por ONG e ficha do animal (US-06)", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Mel" })).toBeVisible();
     await expect(page.getByText("Disponível")).toBeVisible();
-    await expect(
-      page.getByRole("img", { name: "Foto 1 de 2 de Mel, cão macho de porte pequeno" }),
-    ).toBeVisible();
+    // Capa primeiro, com o texto salvo; no máximo 10 fotos
+    await expect(page.getByRole("img", { name: "Mel deitada no sofá" })).toHaveAttribute(
+      "src",
+      /mel-1\.svg$/,
+    );
+    const thumbs = page.getByRole("button", { name: /^Ver foto/ });
+    await expect(thumbs).toHaveCount(10);
+    await expect(thumbs.first().locator("img")).toHaveAttribute("src", /mel-1-thumb\.svg$/);
 
-    const secondThumb = page.getByRole("button", { name: "Ver foto 2 de 2 de Mel" });
-    await secondThumb.click();
-    await expect(secondThumb).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      page.getByRole("img", { name: "Foto 2 de 2 de Mel, cão macho de porte pequeno" }),
-    ).toBeVisible();
+    // Seta anterior dá a volta para a última e rola a faixa até a miniatura
+    await page.getByRole("button", { name: "Foto anterior" }).click();
+    const lastThumb = page.getByRole("button", { name: "Ver foto 10 de 10 de Mel" });
+    await expect(lastThumb).toHaveAttribute("aria-pressed", "true");
+    await expect(lastThumb).toBeInViewport({ ratio: 0.9 });
+    // Sem texto salvo, o texto alternativo é o nome
+    await expect(page.getByRole("img", { name: "Mel", exact: true })).toHaveAttribute(
+      "src",
+      /mel-10\.svg$/,
+    );
+    await page.getByRole("button", { name: "Próxima foto" }).click();
+    await expect(thumbs.first()).toHaveAttribute("aria-pressed", "true");
 
     const axeDetail = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeDetail.violations).toEqual([]);

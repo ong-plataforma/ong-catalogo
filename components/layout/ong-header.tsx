@@ -60,7 +60,7 @@ export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
             href={basePath}
             aria-current={isAnimals ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 items-center justify-center rounded-[8px] px-3 text-[0.9375rem] font-medium no-underline transition-colors duration-150 ease-out",
+              "hidden min-h-11 items-center justify-center rounded-[8px] px-3 text-[0.9375rem] font-medium no-underline transition-colors duration-150 ease-out lg:inline-flex",
               isAnimals
                 ? "bg-[var(--surface-subtle)] text-[var(--foreground)] shadow-[inset_0_-2px_0_var(--ong-accent)]"
                 : "text-[var(--muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]",

@@ -77,6 +77,7 @@ export function InterestForm({
   const isAdultRef = useRef<HTMLInputElement>(null);
   const privacyNoticeRef = useRef<HTMLInputElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
+  const rateLimitRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!focusRequest || status.kind === "submitting") return;
@@ -91,6 +92,10 @@ export function InterestForm({
 
   useEffect(() => {
     if (status.kind === "success") successRef.current?.focus();
+    // o aviso fica no topo do formulário e o envio no fim: traz o título para a tela
+    if (status.kind === "rate_limited") {
+      rateLimitRef.current?.scrollIntoView?.({ block: "nearest" });
+    }
   }, [status.kind]);
 
   function focusFirstInvalid(errors: FieldErrors) {
@@ -259,9 +264,11 @@ export function InterestForm({
       ) : null}
 
       {status.kind === "rate_limited" ? (
-        <Alert variant="warning" role="alert" title="Muitos envios agora">
-          Aguarde 10 minutos. Seus dados continuam preenchidos.
-        </Alert>
+        <div ref={rateLimitRef}>
+          <Alert variant="warning" role="alert" title="Muitos envios agora">
+            Aguarde 10 minutos. Seus dados continuam preenchidos.
+          </Alert>
+        </div>
       ) : null}
 
       {status.kind === "error" ? (

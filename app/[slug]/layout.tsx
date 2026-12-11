@@ -34,7 +34,13 @@ export default async function OngLayout({ children, params }: OngLayoutProps) {
         {children}
       </main>
 
-      <OngFooter slug={ong.slug} />
+      <OngFooter
+        slug={ong.slug}
+        name={ong.name}
+        logoUrl={ong.logo_url}
+        email={ong.privacy_email}
+        whatsapp={ong.whatsapp}
+      />
     </div>
   );
 }
