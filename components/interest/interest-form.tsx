@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Loader2 } from "lucide-react";
+import { Loader2, PawPrint, Send } from "lucide-react";
 import { InterestFormSchema } from "@/lib/contracts/schemas";
 import { ApiError, submitAdoptionInterest } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ import { Alert } from "@/components/ui/alert";
 
 export interface InterestFormProps {
   slug: string;
-  ongName: string;
   privacyNoticeVersion: string;
   animalId: string;
   animalName: string;
@@ -26,14 +25,39 @@ type FormStatus =
   | { kind: "idle" }
   | { kind: "submitting" }
   | { kind: "success"; whatsappUrl: string | null }
-  | { kind: "validation"; summary: string }
+  | { kind: "validation"; title: string; summary: string }
   | { kind: "rate_limited" }
   | { kind: "unavailable" }
-  | { kind: "error"; message: string };
+  | { kind: "error" };
+
+const FIELD_NAMES: Record<FieldKey, string> = {
+  name: "nome",
+  phone: "telefone",
+  is_adult: "confirmação de idade",
+  privacy_notice_accepted: "aviso de privacidade",
+};
+
+function validationStatus(errors: FieldErrors, fallback?: string): FormStatus {
+  const names = (Object.keys(FIELD_NAMES) as FieldKey[])
+    .filter((key) => errors[key])
+    .map((key) => FIELD_NAMES[key]);
+  if (names.length === 0) {
+    return {
+      kind: "validation",
+      title: "Confira os dados",
+      summary: fallback ?? "Revise o formulário e envie de novo.",
+    };
+  }
+  const list = new Intl.ListFormat("pt-BR").format(names);
+  return {
+    kind: "validation",
+    title: `Confira ${names.length} ${names.length === 1 ? "campo" : "campos"}`,
+    summary: `${list.charAt(0).toUpperCase()}${list.slice(1)}.`,
+  };
+}
 
 export function InterestForm({
   slug,
-  ongName,
   privacyNoticeVersion,
   animalId,
   animalName,
@@ -52,7 +76,7 @@ export function InterestForm({
   const phoneRef = useRef<HTMLInputElement>(null);
   const isAdultRef = useRef<HTMLInputElement>(null);
   const privacyNoticeRef = useRef<HTMLInputElement>(null);
-  const successActionRef = useRef<HTMLAnchorElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!focusRequest || status.kind === "submitting") return;
@@ -64,6 +88,10 @@ export function InterestForm({
     };
     refMap[focusRequest.field].current?.focus();
   }, [focusRequest, status.kind]);
+
+  useEffect(() => {
+    if (status.kind === "success") successRef.current?.focus();
+  }, [status.kind]);
 
   function focusFirstInvalid(errors: FieldErrors) {
     const firstField: FieldKey | undefined = errors.name
@@ -111,10 +139,7 @@ export function InterestForm({
         }
       }
       setFieldErrors(nextErrors);
-      setStatus({
-        kind: "validation",
-        summary: "Corrija os dados pendentes para enviar seu interesse.",
-      });
+      setStatus(validationStatus(nextErrors));
       focusFirstInvalid(nextErrors);
       return;
     }
@@ -143,9 +168,6 @@ export function InterestForm({
       setPrivacyNoticeAccepted(false);
       setWebsite("");
       setStatus({ kind: "success", whatsappUrl: result.whatsapp_url });
-      requestAnimationFrame(() => {
-        successActionRef.current?.focus();
-      });
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.isRateLimited) {
@@ -168,293 +190,223 @@ export function InterestForm({
             mapped.privacy_notice_accepted = serverErrors.privacy_notice_version[0];
           }
           setFieldErrors(mapped);
-          setStatus({
-            kind: "validation",
-            summary:
-              error.problem?.detail || "Corrija os campos destacados para enviar seu interesse.",
-          });
+          setStatus(validationStatus(mapped, error.problem?.detail));
           focusFirstInvalid(mapped);
           return;
         }
       }
 
-      setStatus({
-        kind: "error",
-        message:
-          "Não foi possível registrar seu interesse agora. Seus dados continuam preenchidos — tente novamente em instantes.",
-      });
+      setStatus({ kind: "error" });
     }
   }
 
   const isSubmitting = status.kind === "submitting";
 
-  return (
-    <section
-      id="interesse"
-      aria-labelledby="interest-section-title"
-      className="mt-10 scroll-mt-24 border-t border-[var(--border)] pt-8"
-    >
-      <div className="max-w-[560px]">
-        <h2
-          id="interest-section-title"
-          className="text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-[var(--foreground)]"
-        >
-          Demonstrar interesse em adotar {animalName}
-        </h2>
-        <p className="mt-2 text-base text-[var(--muted)]">
-          Preencha seus dados para entrar na fila de adoção de {ongName} e abrir a conversa no
-          WhatsApp.
-        </p>
-
-        <div className="mt-5 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-1)] sm:p-6">
-          {status.kind === "success" ? (
-            <div role="status" aria-live="polite" className="flex flex-col gap-4">
-              {status.whatsappUrl ? (
-                <>
-                  <Alert variant="success" title="Interesse registrado na fila de adoção">
-                    Seu pedido por {animalName} já foi encaminhado para {ongName}. Continue pelo
-                    botão abaixo para iniciar a conversa no WhatsApp.
-                  </Alert>
-
-                  <Button asChild variant="accent" size="lg" fullWidth>
-                    <a
-                      ref={successActionRef}
-                      href={status.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span>Abrir conversa no WhatsApp da ONG</span>
-                      <ExternalLink
-                        className="h-4 w-4 shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </Button>
-                </>
-              ) : (
-                <Alert variant="success" title="Interesse registrado na fila de adoção">
-                  Seu pedido por {animalName} já foi encaminhado para {ongName}. A equipe da ONG
-                  entrará em contato pelo telefone informado.
-                </Alert>
-              )}
-
-              <Button asChild variant="secondary" fullWidth>
-                <Link ref={status.whatsappUrl ? undefined : successActionRef} href={`/${slug}`}>
-                  Voltar para o catálogo
-                </Link>
-              </Button>
-            </div>
-          ) : (
-            <form
-              noValidate
-              onSubmit={handleSubmit}
-              aria-busy={isSubmitting || undefined}
-              className="flex flex-col gap-4"
-            >
-              {status.kind === "validation" ? (
-                <Alert variant="danger" role="alert" title="Confira os campos destacados abaixo">
-                  {status.summary}
-                </Alert>
-              ) : null}
-
-              {status.kind === "rate_limited" ? (
-                <Alert
-                  variant="warning"
-                  role="alert"
-                  icon="clock"
-                  title="Muitos envios em pouco tempo"
-                >
-                  Para proteger a fila da ONG, permitimos até 5 pedidos a cada 10 minutos. Seus
-                  dados continuam preenchidos — aguarde alguns minutos e tente novamente.
-                </Alert>
-              ) : null}
-
-              {status.kind === "unavailable" ? (
-                <Alert variant="danger" role="alert" title="Animal indisponível para novos pedidos">
-                  Este animal pode já ter sido adotado ou retirado do catálogo.{" "}
-                  <Link
-                    href={`/${slug}`}
-                    className="font-medium text-[var(--ong-accent-text)] underline underline-offset-[3px]"
-                  >
-                    Ver outros animais disponíveis
-                  </Link>
-                  .
-                </Alert>
-              ) : null}
-
-              {status.kind === "error" ? (
-                <Alert variant="danger" role="alert" title="Falha ao enviar interesse">
-                  {status.message}
-                </Alert>
-              ) : null}
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="interest-name"
-                  className="text-[0.9375rem] font-medium text-[var(--foreground)]"
-                >
-                  Nome completo
-                </label>
-                <Input
-                  ref={nameRef}
-                  id="interest-name"
-                  name="name"
-                  type="text"
-                  maxLength={120}
-                  autoComplete="name"
-                  placeholder="Ex.: Mariana Souza"
-                  required
-                  disabled={isSubmitting}
-                  value={name}
-                  onChange={(event) => {
-                    setName(event.target.value);
-                    clearFieldError("name");
-                  }}
-                  aria-invalid={fieldErrors.name ? true : undefined}
-                  aria-describedby={fieldErrors.name ? "interest-name-error" : undefined}
-                />
-                {fieldErrors.name ? (
-                  <span
-                    id="interest-name-error"
-                    className="text-sm font-medium text-[var(--danger)]"
-                  >
-                    {fieldErrors.name}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="interest-phone"
-                  className="text-[0.9375rem] font-medium text-[var(--foreground)]"
-                >
-                  Telefone com DDD (WhatsApp)
-                </label>
-                <Input
-                  ref={phoneRef}
-                  id="interest-phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="(41) 99999-9999"
-                  required
-                  disabled={isSubmitting}
-                  value={phone}
-                  onChange={(event) => {
-                    setPhone(event.target.value);
-                    clearFieldError("phone");
-                  }}
-                  aria-invalid={fieldErrors.phone ? true : undefined}
-                  aria-describedby={
-                    fieldErrors.phone
-                      ? "interest-phone-error interest-phone-hint"
-                      : "interest-phone-hint"
-                  }
-                />
-                {fieldErrors.phone ? (
-                  <span
-                    id="interest-phone-error"
-                    className="text-sm font-medium text-[var(--danger)]"
-                  >
-                    {fieldErrors.phone}
-                  </span>
-                ) : null}
-                <span id="interest-phone-hint" className="text-sm text-[var(--muted)]">
-                  Guardamos apenas os dígitos para a equipe da ONG entrar em contato.
-                </span>
-              </div>
-
-              {/* Campo isca contra envios automatizados (openapi: website deve ficar vazio) */}
-              <div className="sr-honeypot" aria-hidden="true">
-                <label htmlFor="interest-website">Site</label>
-                <input
-                  id="interest-website"
-                  name="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={website}
-                  onChange={(event) => setWebsite(event.target.value)}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5 pt-1">
-                <CheckboxField
-                  ref={isAdultRef}
-                  id="interest-is-adult"
-                  name="is_adult"
-                  required
-                  disabled={isSubmitting}
-                  checked={isAdult}
-                  onChange={(event) => {
-                    setIsAdult(event.target.checked);
-                    clearFieldError("is_adult");
-                  }}
-                  error={fieldErrors.is_adult}
-                  errorId="interest-is-adult-error"
-                  label="Confirmo que tenho 18 anos ou mais."
-                />
-
-                <CheckboxField
-                  ref={privacyNoticeRef}
-                  id="interest-privacy-notice"
-                  name="privacy_notice_accepted"
-                  required
-                  disabled={isSubmitting}
-                  checked={privacyNoticeAccepted}
-                  onChange={(event) => {
-                    setPrivacyNoticeAccepted(event.target.checked);
-                    clearFieldError("privacy_notice_accepted");
-                  }}
-                  error={fieldErrors.privacy_notice_accepted}
-                  errorId="interest-privacy-notice-error"
-                  label={
-                    <>
-                      Li e estou ciente do{" "}
-                      <Link
-                        href={`/${slug}/privacidade`}
-                        className="font-medium text-[var(--ong-accent-text)] underline decoration-[1.5px] underline-offset-[3px]"
-                      >
-                        Aviso de privacidade
-                      </Link>{" "}
-                      de {ongName} (versão {privacyNoticeVersion}).
-                    </>
-                  }
-                />
-              </div>
-
-              <Button
-                type="submit"
-                variant={status.kind === "rate_limited" ? "primary" : "accent"}
-                size="lg"
-                fullWidth
-                loading={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2
-                      className="h-4 w-4 animate-spin motion-reduce:animate-none"
-                      aria-hidden="true"
-                    />
-                    <span>Registrando interesse...</span>
-                  </>
-                ) : status.kind === "rate_limited" ? (
-                  "Tentar enviar novamente"
-                ) : (
-                  "Enviar interesse e ir para o WhatsApp"
-                )}
-              </Button>
-
-              <p className="border-t border-[var(--border)] pt-3 text-sm text-[var(--muted)]">
-                Seus dados são enviados apenas para a fila interna da ONG controladora e não
-                aparecem em nenhuma página pública.
-              </p>
-            </form>
-          )}
-        </div>
+  if (status.kind === "success") {
+    return (
+      <div ref={successRef} tabIndex={-1} role="status" className="flex flex-col gap-4">
+        <Alert variant="success" title="Pedido enviado">
+          {status.whatsappUrl
+            ? "A ONG recebeu seu contato. Continue a conversa no WhatsApp."
+            : "A ONG recebeu seu contato e vai falar com você pelo telefone informado."}
+        </Alert>
+        {status.whatsappUrl ? (
+          <Button asChild variant="accent" size="lg" fullWidth>
+            <a href={status.whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <Send className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Abrir conversa no WhatsApp</span>
+            </a>
+          </Button>
+        ) : null}
       </div>
-    </section>
+    );
+  }
+
+  if (status.kind === "unavailable") {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <Alert
+          variant="danger"
+          role="alert"
+          title={`${animalName} não está mais disponível`}
+          className="self-stretch"
+        >
+          Veja outros animais da ONG.
+        </Alert>
+        <Button asChild variant="secondary">
+          <Link href={`/${slug}`}>
+            <PawPrint className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Todos os animais</span>
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    // method="post": um envio antes da hidratação nunca põe nome e telefone na URL.
+    <form
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+      aria-busy={isSubmitting || undefined}
+      className="flex flex-col gap-4"
+    >
+      {status.kind === "validation" ? (
+        <Alert variant="danger" role="alert" title={status.title}>
+          {status.summary}
+        </Alert>
+      ) : null}
+
+      {status.kind === "rate_limited" ? (
+        <Alert variant="warning" role="alert" title="Muitos envios agora">
+          Aguarde 10 minutos. Seus dados continuam preenchidos.
+        </Alert>
+      ) : null}
+
+      {status.kind === "error" ? (
+        <Alert variant="danger" role="alert" title="Não deu para enviar">
+          Confira sua conexão. Seus dados continuam preenchidos.
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-col gap-1.5">
+        <label
+          htmlFor="interest-name"
+          className="text-[0.9375rem] font-medium text-[var(--foreground)]"
+        >
+          Nome
+        </label>
+        <Input
+          ref={nameRef}
+          id="interest-name"
+          name="name"
+          type="text"
+          maxLength={120}
+          autoComplete="name"
+          placeholder="Seu nome"
+          required
+          disabled={isSubmitting}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+            clearFieldError("name");
+          }}
+          aria-invalid={fieldErrors.name ? true : undefined}
+          aria-describedby={fieldErrors.name ? "interest-name-error" : "interest-name-hint"}
+        />
+        {fieldErrors.name ? (
+          <span id="interest-name-error" className="text-sm font-medium text-[var(--danger)]">
+            Erro: {fieldErrors.name}
+          </span>
+        ) : (
+          <span id="interest-name-hint" className="text-sm text-[var(--muted)]">
+            Como a ONG vai chamar você.
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label
+          htmlFor="interest-phone"
+          className="text-[0.9375rem] font-medium text-[var(--foreground)]"
+        >
+          Telefone com WhatsApp
+        </label>
+        <Input
+          ref={phoneRef}
+          id="interest-phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="(00) 00000-0000"
+          required
+          disabled={isSubmitting}
+          value={phone}
+          onChange={(event) => {
+            setPhone(event.target.value);
+            clearFieldError("phone");
+          }}
+          aria-invalid={fieldErrors.phone ? true : undefined}
+          aria-describedby={fieldErrors.phone ? "interest-phone-error" : "interest-phone-hint"}
+        />
+        {fieldErrors.phone ? (
+          <span id="interest-phone-error" className="text-sm font-medium text-[var(--danger)]">
+            Erro: {fieldErrors.phone}
+          </span>
+        ) : (
+          <span id="interest-phone-hint" className="text-sm text-[var(--muted)]">
+            Com DDD.
+          </span>
+        )}
+      </div>
+
+      {/* Campo isca contra envios automatizados (openapi: website deve ficar vazio) */}
+      <div className="sr-honeypot" aria-hidden="true">
+        <label htmlFor="interest-website">Site</label>
+        <input
+          id="interest-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5 pt-1">
+        <CheckboxField
+          ref={isAdultRef}
+          id="interest-is-adult"
+          name="is_adult"
+          required
+          disabled={isSubmitting}
+          checked={isAdult}
+          onChange={(event) => {
+            setIsAdult(event.target.checked);
+            clearFieldError("is_adult");
+          }}
+          error={fieldErrors.is_adult && `Erro: ${fieldErrors.is_adult}`}
+          errorId="interest-is-adult-error"
+          label="Tenho 18 anos ou mais"
+        />
+
+        <CheckboxField
+          ref={privacyNoticeRef}
+          id="interest-privacy-notice"
+          name="privacy_notice_accepted"
+          required
+          disabled={isSubmitting}
+          checked={privacyNoticeAccepted}
+          onChange={(event) => {
+            setPrivacyNoticeAccepted(event.target.checked);
+            clearFieldError("privacy_notice_accepted");
+          }}
+          error={
+            fieldErrors.privacy_notice_accepted && `Erro: ${fieldErrors.privacy_notice_accepted}`
+          }
+          errorId="interest-privacy-notice-error"
+          label="Li o aviso de privacidade"
+        />
+      </div>
+
+      <Link
+        href={`/${slug}/privacidade`}
+        className="inline-flex min-h-11 items-center self-start px-4 text-[0.9375rem] font-medium text-[var(--ong-accent-text)] underline-offset-[3px] hover:underline"
+      >
+        Ler o aviso de privacidade
+      </Link>
+
+      <Button type="submit" variant="accent" size="lg" fullWidth loading={isSubmitting}>
+        {isSubmitting ? (
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+        ) : (
+          <Send className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        )}
+        <span>{isSubmitting ? "Enviando..." : "Enviar interesse"}</span>
+      </Button>
+    </form>
   );
 }

@@ -18,42 +18,37 @@ test.describe("Formulário de interesse (US-07 e LGPD)", () => {
     });
 
     await page.goto("/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp");
+    await page.getByRole("link", { name: "Quero adotar" }).click();
+    await expect(page).toHaveURL(/\/animais\/01m9c8vcew0eq46m232nz5pzcp\/interesse$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Quero adotar o Mel" })).toBeVisible();
 
-    const formSection = page.locator("#interesse");
+    const formSection = page.getByRole("main");
 
     // 1. Validação client-side + foco no primeiro erro
-    await formSection
-      .getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" })
-      .click();
-    await expect(formSection.getByRole("alert")).toContainText(
-      "Confira os campos destacados abaixo",
-    );
-    await expect(page.getByLabel("Nome completo")).toBeFocused();
+    await formSection.getByRole("button", { name: "Enviar interesse" }).click();
+    await expect(formSection.getByRole("alert")).toContainText("Confira 4 campos");
+    await expect(page.getByLabel("Nome")).toBeFocused();
 
     // 2. Erro 422 do servidor
-    await page.getByLabel("Nome completo").fill("INVALID_PHONE");
-    await page.getByLabel("Telefone com DDD (WhatsApp)").fill("(41) 99876-5432");
-    await page.getByLabel("Confirmo que tenho 18 anos ou mais.").check();
-    await page.getByRole("checkbox", { name: /Li e estou ciente do/i }).check();
-    await formSection
-      .getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" })
-      .click();
-    await expect(page.getByText("Informe um telefone válido com DDD.")).toBeVisible();
-    await expect(page.getByLabel("Telefone com DDD (WhatsApp)")).toBeFocused();
+    await page.getByLabel("Nome").fill("INVALID_PHONE");
+    await page.getByLabel("Telefone com WhatsApp").fill("(41) 99876-5432");
+    await page.getByLabel("Tenho 18 anos ou mais").check();
+    await page.getByRole("checkbox", { name: "Li o aviso de privacidade" }).check();
+    await formSection.getByRole("button", { name: "Enviar interesse" }).click();
+    await expect(page.getByText("Erro: Informe um telefone válido com DDD.")).toBeVisible();
+    await expect(page.getByLabel("Telefone com WhatsApp")).toBeFocused();
 
     // 3. Erro 429 preserva dados preenchidos
-    await page.getByLabel("Nome completo").fill("RATE_LIMIT");
-    await formSection
-      .getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" })
-      .click();
-    await expect(formSection.getByRole("alert")).toContainText("Muitos envios em pouco tempo");
-    await expect(page.getByLabel("Telefone com DDD (WhatsApp)")).toHaveValue("(41) 99876-5432");
+    await page.getByLabel("Nome").fill("RATE_LIMIT");
+    await formSection.getByRole("button", { name: "Enviar interesse" }).click();
+    await expect(formSection.getByRole("alert")).toContainText("Muitos envios agora");
+    await expect(page.getByLabel("Telefone com WhatsApp")).toHaveValue("(41) 99876-5432");
 
     // 4. Sucesso 201 direto para a API (não para localhost:3001)
-    await page.getByLabel("Nome completo").fill("Mariana Souza");
-    await formSection.getByRole("button", { name: "Tentar enviar novamente" }).click();
+    await page.getByLabel("Nome").fill("Mariana Souza");
+    await formSection.getByRole("button", { name: "Enviar interesse" }).click();
 
-    const whatsappLink = page.getByRole("link", { name: "Abrir conversa no WhatsApp da ONG" });
+    const whatsappLink = page.getByRole("link", { name: "Abrir conversa no WhatsApp" });
     await expect(whatsappLink).toBeVisible();
     await expect(whatsappLink).toHaveAttribute("href", /^https:\/\/wa\.me\/5541999990001/);
 
@@ -73,5 +68,25 @@ test.describe("Formulário de interesse (US-07 e LGPD)", () => {
 
     const axeSuccess = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeSuccess.violations).toEqual([]);
+  });
+
+  test("ONG sem WhatsApp: confirmação sem botão", async ({ page }) => {
+    await page.goto("/ong-clara/animais/01m9c8ve000000000000000001/interesse");
+    await page.getByLabel("Nome").fill("Maria Exemplo");
+    await page.getByLabel("Telefone com WhatsApp").fill("(41) 90000-0000");
+    await page.getByLabel("Tenho 18 anos ou mais").check();
+    await page.getByRole("checkbox", { name: "Li o aviso de privacidade" }).check();
+    await page.getByRole("button", { name: "Enviar interesse" }).click();
+
+    const status = page.getByRole("main").getByRole("status");
+    await expect(status).toContainText(
+      "A ONG recebeu seu contato e vai falar com você pelo telefone informado.",
+    );
+    await expect(status.getByRole("link")).toHaveCount(0);
+    await expect(status.getByRole("button")).toHaveCount(0);
+    expect(page.url()).not.toContain("Maria");
+
+    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axe.violations).toEqual([]);
   });
 });

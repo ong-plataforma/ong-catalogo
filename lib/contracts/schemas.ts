@@ -26,7 +26,7 @@ export const PublicOngSchema = z.object({
   name: z.string().min(1),
   color: z.string().min(1),
   logo_url: z.string().nullable(),
-  whatsapp: z.string().nullable().optional(),
+  whatsapp: z.string().nullable(),
   privacy_email: z.string().nullable(),
   privacy_notice_version: z.string().min(1),
   pix: PixDataSchema.nullable(),
@@ -41,9 +41,9 @@ export const PublicOngResponseSchema = z.object({
 export const PhotoSchema = z.object({
   id: z.string().min(1),
   url: z.string().min(1),
-  thumbnail_url: z.string().min(1).optional(),
-  alt: z.string().nullable().optional(),
-  is_cover: z.boolean().optional(),
+  thumbnail_url: z.string().min(1),
+  alt: z.string().nullable(),
+  is_cover: z.boolean(),
 });
 
 export type Photo = z.infer<typeof PhotoSchema>;
@@ -96,11 +96,7 @@ export const AnimalDetailResponseSchema = z.object({
 });
 
 export const InterestFormSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Informe seu nome completo.")
-    .max(120, "O nome pode ter no máximo 120 caracteres."),
+  name: z.string().trim().min(2, "informe seu nome.").max(120, "use no máximo 120 caracteres."),
   phone: z
     .string()
     .trim()
@@ -109,13 +105,13 @@ export const InterestFormSchema = z.object({
         const digits = extractDigits(value);
         return digits.length >= 10 && digits.length <= 13;
       },
-      { message: "Informe um telefone válido com DDD (ex.: 41 99999-9999)." },
+      { message: "informe um telefone." },
     ),
   is_adult: z.literal(true, {
-    error: "É necessário confirmar que você tem 18 anos ou mais para adotar.",
+    error: "confirme que você tem 18 anos ou mais.",
   }),
   privacy_notice_accepted: z.literal(true, {
-    error: "É necessário confirmar que leu e está ciente do aviso de privacidade.",
+    error: "confirme que leu o aviso de privacidade.",
   }),
   privacy_notice_version: z.string().min(1),
   website: z.string().default(""),

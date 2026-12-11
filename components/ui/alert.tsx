@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Clock, Info } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -31,27 +31,13 @@ export interface AlertProps extends VariantProps<typeof alertVariants> {
   title?: string;
   children: ReactNode;
   role?: "alert" | "status" | "note";
-  icon?: "default" | "clock";
   className?: string;
 }
 
-export function Alert({
-  variant = "info",
-  title,
-  children,
-  role,
-  icon = "default",
-  className,
-}: AlertProps) {
+export function Alert({ variant = "info", title, children, role, className }: AlertProps) {
   const safeVariant = variant ?? "info";
   const IconComp =
-    icon === "clock"
-      ? Clock
-      : safeVariant === "success"
-        ? CheckCircle2
-        : safeVariant === "info"
-          ? Info
-          : AlertCircle;
+    safeVariant === "success" ? CheckCircle2 : safeVariant === "info" ? Info : AlertCircle;
 
   return (
     <div role={role} className={cn(alertVariants({ variant: safeVariant }), className)}>

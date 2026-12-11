@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Heart } from "lucide-react";
 import { getCachedPublicAnimal, getCachedPublicOng } from "@/lib/api/cached";
-import { getPublicApiBaseUrl } from "@/lib/api/client";
 import { formatSex, formatSize, formatSpecies, splitParagraphs } from "@/lib/format/animal";
 import { AnimalGallery } from "@/components/catalog/animal-gallery";
-import { InterestForm } from "@/components/interest/interest-form";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,9 +46,6 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
 
   const storyParagraphs = splitParagraphs(animal.story);
   const isInTreatment = animal.status === "treatment";
-  const ctaText = isInTreatment
-    ? `Demonstrar interesse em ${animal.name}`
-    : `Tenho interesse em adotar ${animal.name}`;
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
@@ -59,7 +54,7 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
         className="mb-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium text-[var(--muted)] no-underline hover:text-[var(--foreground)]"
       >
         <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        <span>Voltar para a lista de animais</span>
+        <span>Todos os animais</span>
       </Link>
 
       <article>
@@ -111,13 +106,11 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
             </dl>
 
             <Button asChild variant="accent" size="lg" fullWidth>
-              <a href="#interesse">{ctaText}</a>
+              <Link href={`/${ong.slug}/animais/${animal.id}/interesse`}>
+                <Heart className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>Quero adotar</span>
+              </Link>
             </Button>
-
-            <p className="text-sm leading-normal text-[var(--muted)]">
-              Ao clicar, você informa nome e telefone, confirma maioridade e segue para a conversa
-              no WhatsApp de {ong.name}.
-            </p>
           </div>
         </div>
 
@@ -139,15 +132,6 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
             ))}
           </section>
         ) : null}
-
-        <InterestForm
-          slug={ong.slug}
-          ongName={ong.name}
-          privacyNoticeVersion={ong.privacy_notice_version}
-          animalId={animal.id}
-          animalName={animal.name}
-          apiBaseUrl={getPublicApiBaseUrl()}
-        />
       </article>
     </div>
   );

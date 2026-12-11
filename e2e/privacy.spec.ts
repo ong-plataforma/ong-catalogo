@@ -15,7 +15,7 @@ test.describe("Aviso de privacidade (LGPD)", () => {
     await expect(page.getByText("Versão do aviso: 2026-12-08")).toBeVisible();
     await expect(page.getByText(/Patas do Vale atua como controladora/i)).toBeVisible();
     await expect(page.getByText(/Plataforma de Adoção atua como operadora/i)).toBeVisible();
-    await expect(page.getByText(/12 meses após o encerramento do pedido/i)).toBeVisible();
+    await expect(page.getByText(/12\s+meses sem nenhuma atualização do pedido/i)).toBeVisible();
     await expect(
       page.getByRole("link", { name: "privacidade@patas-do-vale.example" }),
     ).toBeVisible();

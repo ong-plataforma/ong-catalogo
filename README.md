@@ -32,7 +32,8 @@ yarn dev               # sobe o catálogo em http://localhost:3001
 
 Rotas disponíveis por ONG (`{slug}`):
 - `http://localhost:3001/{slug}` — lista de animais publicados
-- `http://localhost:3001/{slug}/animais/{id}` — ficha do animal e formulário de interesse
+- `http://localhost:3001/{slug}/animais/{id}` — ficha do animal
+- `http://localhost:3001/{slug}/animais/{id}/interesse` — formulário de interesse
 - `http://localhost:3001/{slug}/doar` — doação por Pix (QR Code local + copia e cola) e campanhas ativas
 - `http://localhost:3001/{slug}/privacidade` — aviso de privacidade da ONG
 

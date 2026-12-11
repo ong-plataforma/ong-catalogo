@@ -53,7 +53,7 @@ Camada semântica nos temas claro e escuro (segue a preferência do sistema via 
 | `--ong-accent` | `ong.color` (padrão `#0F766E`) | `ong.color` (padrão `#0F766E`) | Cor-base da ONG (nunca alterada — ADR-0008) |
 | `--ong-accent-hover` | Derivado em runtime (12%) | Derivado em runtime (12%) | Hover de botões `--ong-accent` (>= 4,5:1 com `--ong-accent-foreground`) |
 | `--ong-accent-pressed` | Derivado em runtime (22%) | Derivado em runtime (22%) | Estado pressionado de botões `--ong-accent` (>= 4,5:1) |
-| `--ong-accent-foreground` | `#FFFFFF` ou `#0A0A0A` | `#FFFFFF` ou `#0A0A0A` | Texto e ícones sobre `--ong-accent` (maior contraste WCAG) |
+| `--ong-accent-foreground` | `#FFFFFF`, `#0A0A0A` ou `#000000` | `#FFFFFF`, `#0A0A0A` ou `#000000` | Texto e ícones sobre `--ong-accent` (maior contraste WCAG) |
 | `--ong-accent-soft` | 12% base + 88% surface | 18% base + 82% surface | Fundo suave derivado da cor da ONG |
 | `--ong-accent-border` | Derivado (>= 3:1 sobre surface) | Derivado (>= 3:1 sobre surface) | Borda de destaque da ONG |
 | `--ong-accent-text` | Derivado (>= 4,5:1 sobre page, surface e soft) | Derivado (>= 4,5:1 sobre page, surface e soft) | Links e destaques tipográficos na cor da ONG |
@@ -67,7 +67,7 @@ Camada semântica nos temas claro e escuro (segue a preferência do sistema via 
 - **Dark mode**: suportado automaticamente via `@media (prefers-color-scheme: dark)` e `color-scheme: light dark`, sem alternador manual (conforme desenho aprovado).
 - **Contraste (WCAG 2.2 AA e LBI)**:
   - Texto normal >= 4,5:1; texto grande (>= 24 px ou >= 18,66 px negrito) e elementos de UI/bordas de campos >= 3:1 nos dois temas.
-  - Regra da cor da ONG (ADR-0008): a cor-base `ong.color` nunca é alterada; `on-accent` escolhe `#FFFFFF` ou `#0A0A0A` pelo maior contraste; `accent-hover`, `accent-pressed`, `accent-soft`, `accent-border`, `focus-ring` e `accent-text` são derivados em runtime para cada tema (`lib/theme/contrast.ts`).
+  - Regra da cor da ONG (ADR-0008): a cor-base `ong.color` nunca é alterada; `on-accent` escolhe `#FFFFFF` ou `#0A0A0A` pelo maior contraste e cai em `#000000` quando nenhum chega a 4,5:1; `accent-hover`, `accent-pressed`, `accent-soft`, `accent-border`, `focus-ring` e `accent-text` são derivados em runtime para cada tema (`lib/theme/contrast.ts`).
   - Cor nunca é o único sinal de estado: sempre acompanhar de texto explícito e ícone (ex.: "Disponível", "Em tratamento", ícone de alerta em erros).
 - **Dados/gráficos**: N/A no MVP (apenas barra de progresso linear em campanhas usando `--ong-accent` sobre trilha `--border`).
 
@@ -137,7 +137,7 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 | Cartão de animal (`AnimalCard`) | grade de catálogo | largura fluida (foto `4:3`) | padrão, hover, foco no card/link, sem foto, `disponível`, `em tratamento`, skeleton | `components/catalog/animal-card.tsx` | componente + visual + a11y |
 | Galeria de fotos (`AnimalGallery`) | foto principal + até 6 miniaturas | mobile 100%, desktop 7/12 | 1 foto, 2–6 fotos, sem foto (ilustração fallback), troca por clique e teclado | `components/catalog/animal-gallery.tsx` | componente + a11y |
 | Selo de status (`StatusBadge`) | `disponivel` (`--success`), `tratamento` (`--warning`), neutro | `sm` | padrão (sempre com ícone/ponto e texto) | `components/ui/status-badge.tsx` | componente + a11y |
-| Formulário de interesse (`InterestForm`) | seção integrada à página do animal | largura até `560 px` | padrão, enviando, sucesso (com link WhatsApp), erro 422 por campo, erro 429/rede | `components/interest/interest-form.tsx` | integração + E2E + a11y |
+| Formulário de interesse (`InterestForm`) | página própria `/{slug}/animais/{id}/interesse` | coluna até `480 px` | padrão, enviando, enviado com WhatsApp, enviado sem WhatsApp (sem botão), erro por campo, aguardar (429), animal indisponível, falha de envio | `components/interest/interest-form.tsx` | integração + E2E + a11y |
 | Bloco Pix (`PixCard`) | QR Code SVG + chave + copia e cola | mobile empilhado, desktop 2 colunas | padrão, copiado (`aria-live`), carregando, sem Pix cadastrado (vazio), erro | `components/donations/pix-card.tsx` | componente + unitário + a11y |
 | Cartão de campanha (`CampaignCard`) | título, descrição, arrecadado/meta e barra de progresso | largura fluida | em andamento (0–99%), meta atingida (>= 100%), sem descrição, skeleton | `components/donations/campaign-card.tsx` | componente + a11y |
 | Alerta / Banner (`Alert`) | `info`, `success`, `warning`, `danger` | largura total | padrão (`role="status"` ou `role="alert"`), com ação de tentar novamente | `components/ui/alert.tsx` | componente + a11y |
@@ -183,11 +183,12 @@ Todo componente tem anatomia, variantes e estados cobertos antes da implementaç
 - Tratamento: **você**, informal-respeitoso, claro e acolhedor.
 - Tom: humano, objetivo e transparente — sem exagerar no sentimentalismo nem soar burocrático.
 - Exemplos de rótulos e mensagens:
-  - CTA principal da ficha: `"Tenho interesse em adotar"` (e botão de envio `"Enviar interesse e ir para o WhatsApp"`).
+  - CTA principal da ficha: `"Quero adotar"`; botão de envio `"Enviar interesse"`; depois do envio, `"Abrir conversa no WhatsApp"`.
   - Status do animal: `"Disponível"` e `"Em tratamento"` (nunca códigos crus como `disponivel` ou `femea`; mapear para `"Cão"`, `"Gato"`, `"Outro"`, `"Macho"`, `"Fêmea"`, `"Porte pequeno"`, `"Porte médio"`, `"Porte grande"`).
-  - Erro 422 de telefone: `"Informe um telefone com DDD (ex.: 41 99999-9999)."`
-  - Erro 429: `"Você enviou muitos pedidos em pouco tempo. Aguarde alguns minutos e tente novamente."`
-  - Nota de privacidade inline: `"Seu nome e telefone serão usados apenas pela ONG [Nome] para responder ao seu pedido de adoção."`
+  - Erro de campo com prefixo: `"Erro: informe um telefone."`
+  - Erro 429: `"Muitos envios agora"` / `"Aguarde 10 minutos. Seus dados continuam preenchidos."`
+  - Confirmação sem WhatsApp: `"A ONG recebeu seu contato e vai falar com você pelo telefone informado."`
+  - Link no formulário: `"Ler o aviso de privacidade"`.
   - Nota de doação: `"A doação vai direto para a conta da ONG. A Plataforma de Adoção não recebe nem intermedia valores."`
 - Formatos:
   - Datas: `dd/mm/aaaa` (quando exibidas).

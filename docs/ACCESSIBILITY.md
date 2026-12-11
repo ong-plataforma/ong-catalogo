@@ -8,7 +8,7 @@ Referências complementares: [../DESIGN.md](../DESIGN.md) (§3 e §6), [TESTING.
 
 ## 1. Escopo da revisão
 
-- Rotas cobertas: `/`, `/{slug}`, `/{slug}/animais/{id}` (incluindo `#interesse`), `/{slug}/doar`, `/{slug}/privacidade` e estados `404` / vazio / carregando / erro.
+- Rotas cobertas: `/`, `/{slug}`, `/{slug}/animais/{id}` `/{slug}/animais/{id}/interesse`, `/{slug}/doar`, `/{slug}/privacidade` e estados `404` / vazio / carregando / erro.
 - Perfis visuais testados:
   - ONG com cor escura (`patas-do-vale`, `#0F766E` -> texto `#FFFFFF` sobre destaque, link `#0F766E`).
   - ONG com cor quente média (`lar-dos-bigodes`, `#B45309` -> texto `#FFFFFF` sobre destaque, link `#B45309`).
@@ -29,7 +29,7 @@ Referências complementares: [../DESIGN.md](../DESIGN.md) (§3 e §6), [TESTING.
 | **2.1.1 / 2.1.2 Teclado e sem armadilha (A)** | 100% operável via teclado | Navegação por `Tab`/`Shift+Tab`, ativação por `Enter`/`Space`, troca de miniaturas na galeria com `ArrowLeft`, `ArrowRight`, `Home` e `End`; zero armadilhas de foco. | `tests/catalog/animal-detail.test.tsx`, `e2e/a11y.spec.ts` |
 | **2.3.3 / Movimento reduzido** | Respeitar `prefers-reduced-motion: reduce` | Regra global em `app/globals.css` e `motion-reduce:animate-none` em skeletons e spinners. | `app/globals.css`, `e2e/a11y.spec.ts` |
 | **2.4.1 Ignorar blocos (A)** | Skip link funcional como primeiro elemento focável | `<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>` visível no foco e movendo foco para `<main id="conteudo" tabIndex={-1}>`. | `e2e/a11y.spec.ts` |
-| **2.4.7 / 2.4.11 Foco visível (AA)** | Anel de foco nítido e não encoberto por cabeçalho fixo | `:focus-visible` com `outline: 2px solid var(--focus-ring)` e `outline-offset: 2px`; âncora `#interesse` com `scroll-mt-24`. | `app/globals.css`, `e2e/a11y.spec.ts` |
+| **2.4.7 / 2.4.11 Foco visível (AA)** | Anel de foco nítido e não encoberto por cabeçalho fixo | `:focus-visible` com `outline: 2px solid var(--focus-ring)` e `outline-offset: 2px`. | `app/globals.css`, `e2e/a11y.spec.ts` |
 | **2.5.8 Tamanho do alvo (AA)** | Alvos de clique/toque confortáveis (>= 24px WCAG 2.2 AA; meta de 44x44px do `DESIGN.md`) | `min-h-11` (`44px`) em botões, links de navegação, links de rodapé, link de voltar e área clicável de checkboxes. | `e2e/a11y.spec.ts` |
 | **3.1.1 Idioma da página (A)** | Idioma principal declarado | `<html lang="pt-BR">` em `app/layout.tsx` e em todos os protótipos HTML. | `@axe-core/playwright` |
 | **3.3.1 / 3.3.2 / 3.3.3 Erros de entrada (A/AA)** | Rótulos claros, identificação e sugestão de correção de erros | Validação inline com resumo (`role="alert"`), `aria-invalid="true"`, `aria-describedby` apontando para a mensagem do campo e foco automático no primeiro campo inválido; dados mantidos em 422 e 429. | `tests/interest/interest-form.test.tsx`, `e2e/interest.spec.ts` |
