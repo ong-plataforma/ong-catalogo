@@ -67,6 +67,7 @@ flowchart LR
    - A página usa os dados de `pix` de `GET /api/v1/public/{slug}` e busca `GET /api/v1/public/{slug}/campaigns`.
    - Quando `pix` não é nulo, gera o QR Code em SVG localmente a partir de `pix.copia_e_cola` e exibe chave + copia e cola com cópia acessível.
    - Renderiza as campanhas ativas com valores em centavos convertidos para BRL (`R$`) e progresso percentual (limitado visualmente a `0%–100%` na barra, mantendo o valor real arrecadado no texto quando superar a meta).
+   - Se só a chamada de campanhas falhar (rede, 5xx ou resposta fora do contrato), o bloco de campanhas mostra o erro e o Pix continua na página.
 
 ## 5. Dados
 - O catálogo não possui banco de dados próprio nem armazena dados pessoais em `localStorage`, `sessionStorage`, cookies ou parâmetros de URL.

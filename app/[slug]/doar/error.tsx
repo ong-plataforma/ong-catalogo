@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
-import { EmptyState } from "@/components/ui/empty-state";
+import { RefreshCw } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 export interface DonateErrorProps {
@@ -11,26 +11,19 @@ export interface DonateErrorProps {
 
 export default function DonateError({ reset }: DonateErrorProps) {
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
-      <EmptyState
-        id="donate-error-title"
-        headingLevel="h1"
-        role="alert"
-        title="Não foi possível carregar os dados de doação"
-        description="Ocorreu uma falha ao buscar a chave Pix e as campanhas desta ONG. Tente novamente em instantes."
-        illustration={
-          <AlertCircle
-            className="h-9 w-9 text-[var(--danger)]"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-        }
-        actions={
-          <Button type="button" variant="primary" onClick={() => reset()}>
-            Tentar novamente
-          </Button>
-        }
-      />
+    <div className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1120px] lg:px-8">
+      <div className="flex max-w-[480px] flex-col items-start gap-4">
+        <h1 className="text-2xl font-semibold leading-normal tracking-[-0.2px] text-[var(--foreground)] sm:text-[2rem]">
+          Doar por Pix
+        </h1>
+        <Alert variant="danger" role="alert" title="Não deu para carregar o Pix" className="w-full">
+          Confira sua conexão.
+        </Alert>
+        <Button type="button" variant="secondary" size="sm" onClick={() => reset()}>
+          <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>Tentar de novo</span>
+        </Button>
+      </div>
     </div>
   );
 }

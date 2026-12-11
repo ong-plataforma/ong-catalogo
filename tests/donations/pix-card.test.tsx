@@ -13,13 +13,7 @@ describe("PixCard component (US-10)", () => {
       value: { writeText },
     });
 
-    render(
-      <PixCard
-        slug={ONG_PATAS_DO_VALE.slug}
-        ongName={ONG_PATAS_DO_VALE.name}
-        pix={ONG_PATAS_DO_VALE.pix}
-      />,
-    );
+    render(<PixCard ongName={ONG_PATAS_DO_VALE.name} pix={ONG_PATAS_DO_VALE.pix} hasWhatsapp />);
 
     const qr = screen.getByRole("img", {
       name: "QR Code Pix para doação direta à ONG Patas do Vale",
@@ -30,28 +24,50 @@ describe("PixCard component (US-10)", () => {
     expect(screen.getByTestId("pix-chave")).toHaveTextContent("11.222.333/0001-81");
     expect(screen.getByTestId("pix-copia")).toHaveTextContent(ONG_PATAS_DO_VALE.pix!.payload);
 
-    await user.click(screen.getByRole("button", { name: "Copiar chave" }));
+    const keyButton = screen.getByRole("button", { name: "Copiar chave" });
+    await user.click(keyButton);
     await waitFor(() => {
-      expect(screen.getByRole("status")).toHaveTextContent("Chave Pix copiada.");
+      expect(screen.getByRole("status")).toHaveTextContent("Copiado");
     });
+    expect(keyButton).toHaveFocus();
     expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.key);
 
-    await user.click(screen.getByRole("button", { name: "Copiar código Pix" }));
+    await user.click(screen.getByRole("button", { name: "Copiar código" }));
     await waitFor(() => {
-      expect(screen.getByRole("status")).toHaveTextContent("Código Pix copia e cola copiado.");
+      expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.payload);
     });
-    expect(writeText).toHaveBeenCalledWith(ONG_PATAS_DO_VALE.pix!.payload);
+    expect(screen.getByRole("status")).toHaveTextContent("Copiado");
+  });
+
+  it("warns and keeps focus on the button when the clipboard is denied", async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    document.execCommand = vi.fn().mockReturnValue(false);
+
+    render(<PixCard ongName={ONG_PATAS_DO_VALE.name} pix={ONG_PATAS_DO_VALE.pix} hasWhatsapp />);
+
+    const button = screen.getByRole("button", { name: "Copiar código" });
+    await user.click(button);
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("Não deu para copiar");
+    });
+    expect(button).toHaveFocus();
   });
 
   it("renders a clear empty state when the ONG has no Pix key configured", () => {
-    render(<PixCard slug="patas-do-vale" ongName="Patas do Vale" pix={null} />);
+    render(<PixCard ongName="Patas do Vale" pix={null} hasWhatsapp />);
 
-    expect(
-      screen.getByRole("heading", { name: "Chave Pix ainda não cadastrada" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver animais para adoção" })).toHaveAttribute(
-      "href",
-      "/patas-do-vale",
-    );
+    expect(screen.getByText("Pix ainda não disponível")).toBeInTheDocument();
+    expect(screen.getByText(/Fale com ela pelo WhatsApp/)).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("does not point to WhatsApp when the ONG has none", () => {
+    render(<PixCard ongName="Patas do Vale" pix={null} hasWhatsapp={false} />);
+
+    expect(screen.queryByText(/WhatsApp/)).not.toBeInTheDocument();
   });
 });

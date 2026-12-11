@@ -55,8 +55,8 @@ Uma linha para cada parte existente em [ARCHITECTURE.md](ARCHITECTURE.md).
 | US-06, US-07 | Telas em 320 px sem rolagem horizontal, cabeçalho só com Doar e aviso do 429 não coberto pelo cabeçalho fixo (regressão) | `e2e/narrow.spec.ts` | E2E |
 | US-07 | Formulário exige `name`, `phone`, `is_adult` e ciência de `privacy_notice_version`; envia POST com campo isca `website` vazio e encaminha para `whatsapp_url` (ou confirmação sem link quando `null`); trata 422 e 429; zero PII em URL/log | `tests/interest/interest-form.test.tsx`, `e2e/interest.spec.ts` | componente/integração, E2E + a11y |
 | US-07 | Aviso de privacidade em `/{slug}/privacidade` exibe ONG controladora, plataforma operadora, prazo de 12 meses, direitos LGPD e `privacy_email` | `tests/privacy/privacy-page.test.tsx`, `e2e/privacy.spec.ts` | integração, E2E + a11y |
-| US-10 | Página `/{slug}/doar` gera QR Code local a partir de `pix.payload`, exibe chave/copia e cola com cópia acessível e estado vazio quando `pix` é nulo | `tests/pix/qrcode.test.ts`, `tests/donations/pix-card.test.tsx`, `e2e/donations.spec.ts` | unitário, componente, E2E + a11y |
-| US-11 | Página `/{slug}/doar` lista campanhas ativas com meta, arrecadado em BRL e barra de progresso acessível, além de estado vazio sem campanhas | `tests/donations/campaigns.test.tsx`, `e2e/donations.spec.ts` | componente/integração, E2E + a11y |
+| US-10 | Página `/{slug}/doar` gera QR Code local a partir de `pix.payload`, exibe chave/copia e cola com cópia acessível, aviso na falha de cópia e estado vazio quando `pix` é nulo | `tests/pix/qrcode.test.ts`, `tests/donations/pix-card.test.tsx`, `e2e/donations.spec.ts` | unitário, componente, E2E + a11y |
+| US-11 | Página `/{slug}/doar` lista campanhas ativas com meta, arrecadado em BRL e barra de progresso acessível, além de estado vazio sem campanhas e erro isolado no bloco de campanhas, sem ocultar o Pix | `tests/donations/campaigns.test.tsx`, `e2e/donations.spec.ts` | componente/integração, E2E + a11y |
 
 ## 6. Comandos
 

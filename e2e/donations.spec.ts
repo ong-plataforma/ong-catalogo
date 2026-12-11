@@ -23,10 +23,8 @@ test.describe("Doação por Pix e campanhas (US-10 e US-11)", () => {
 
     await page.goto("/patas-do-vale/doar");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Apoie com Pix" })).toBeVisible();
-    await expect(
-      page.getByText(/O dinheiro vai direto para a conta de Patas do Vale/i),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Doar por Pix" })).toBeVisible();
+    await expect(page.getByText(/A doação vai direto para a Patas do Vale/)).toBeVisible();
 
     const qrSvg = page.getByTestId("pix-qr-svg");
     await expect(qrSvg).toBeVisible();
@@ -39,13 +37,14 @@ test.describe("Doação por Pix e campanhas (US-10 e US-11)", () => {
     await expect(page.getByTestId("pix-copia")).toContainText("br.gov.bcb.pix");
 
     // Cópia com feedback acessível
-    await page.getByRole("button", { name: "Copiar código Pix" }).click();
-    await expect(page.getByRole("status")).toContainText("Código Pix copia e cola copiado.");
+    const copy = page.getByRole("button", { name: "Copiar código" });
+    await copy.click();
+    await expect(page.getByRole("status")).toContainText("Copiado");
+    await expect(copy).toBeFocused();
 
     // Campanhas com valores BRL e barra acessível
     await expect(page.getByRole("heading", { name: "Ração do mês" })).toBeVisible();
-    await expect(page.getByText(/750,00 arrecadados/)).toBeVisible();
-    await expect(page.getByText(/Meta: R\$\s?2\.000,00/)).toBeVisible();
+    await expect(page.getByText(/750,00 de R\$\s?2\.000,00 \(38%\)/)).toBeVisible();
     const progress = page.getByRole("progressbar", {
       name: "Progresso da campanha Ração do mês",
     });
@@ -63,12 +62,9 @@ test.describe("Doação por Pix e campanhas (US-10 e US-11)", () => {
   }) => {
     await page.goto("/ong-vazia/doar");
 
-    await expect(
-      page.getByRole("heading", { name: "Chave Pix ainda não cadastrada" }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Não há campanhas específicas em andamento no momento/i),
-    ).toBeVisible();
+    await expect(page.getByText("Pix ainda não disponível")).toBeVisible();
+    await expect(page.getByText("Nenhuma campanha agora")).toBeVisible();
+    await expect(page.getByTestId("pix-qr-svg")).toHaveCount(0);
 
     const axeEmpty = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeEmpty.violations).toEqual([]);
@@ -86,7 +82,7 @@ test.describe("Doação por Pix e campanhas (US-10 e US-11)", () => {
     expect(axeBigodes.violations).toEqual([]);
 
     await page.goto("/ong-clara/doar");
-    await expect(page.getByRole("heading", { level: 1, name: "Apoie com Pix" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Doar por Pix" })).toBeVisible();
     const axeClara = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeClara.violations).toEqual([]);
   });
