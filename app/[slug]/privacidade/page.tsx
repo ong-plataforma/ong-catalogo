@@ -131,8 +131,8 @@ export default async function PrivacyPage({ params }: PrivacyPageProps) {
             </h2>
             <ul className="mt-1 flex list-disc flex-col gap-2 pl-5 leading-[1.68] text-[var(--foreground)]">
               <li>
-                <strong>Pedidos de interesse em adoção:</strong> eliminados automaticamente 12 meses
-                após o encerramento do pedido, ou antes caso você solicite a exclusão.
+                <strong>Pedidos de interesse em adoção:</strong> eliminados automaticamente após 12
+                meses sem nenhuma atualização do pedido, ou antes caso você solicite a exclusão.
               </li>
               <li>
                 <strong>Registros de acesso:</strong> mantidos por 6 meses para fins de segurança.

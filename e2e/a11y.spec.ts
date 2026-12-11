@@ -15,6 +15,10 @@ const ROUTES_TO_AUDIT = [
     label: "Ficha animal em tratamento sem foto",
   },
   { path: "/ong-clara/animais/01m9c8ve000000000000000001", label: "Ficha animal ONG clara" },
+  {
+    path: "/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp/interesse",
+    label: "Formulário de interesse",
+  },
   { path: "/patas-do-vale/doar", label: "Doar Patas do Vale" },
   { path: "/lar-dos-bigodes/doar", label: "Doar Lar dos Bigodes" },
   { path: "/ong-clara/doar", label: "Doar ONG clara sem Pix" },
@@ -63,7 +67,7 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
     const targets = [
       page.getByRole("link", { name: "Animais", exact: true }),
       page.getByRole("link", { name: "Doar", exact: true }),
-      page.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }),
+      page.getByRole("link", { name: "Quero adotar" }),
     ];
     for (const target of targets) {
       const box = await target.boundingBox();
@@ -80,6 +84,9 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
     await expect(secondThumb).toHaveAttribute("aria-pressed", "true");
 
     // Campo isca (honeypot) inacessível a teclado e leitores de tela
+    await page.goto("/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp/interesse");
+    const submit = await page.getByRole("button", { name: "Enviar interesse" }).boundingBox();
+    expect(submit!.height).toBeGreaterThanOrEqual(44);
     const honeypot = page.locator('input[name="website"]');
     await expect(honeypot).toHaveAttribute("tabindex", "-1");
     await expect(honeypot.locator("xpath=..")).toHaveAttribute("aria-hidden", "true");
@@ -98,6 +105,7 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
       "/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp",
       "/patas-do-vale/animais/01m9c8vcg4b8s470e4fb25955j",
       "/ong-clara/animais/01m9c8ve000000000000000001",
+      "/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp/interesse",
       "/patas-do-vale/doar",
       "/ong-clara/doar",
       "/patas-do-vale/privacidade",
@@ -116,10 +124,10 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp");
+    await page.goto("/patas-do-vale/animais/01m9c8vcew0eq46m232nz5pzcp/interesse");
 
-    await page.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }).click();
-    await expect(page.getByLabel("Nome completo")).toHaveAttribute("aria-invalid", "true");
+    await page.getByRole("button", { name: "Enviar interesse" }).click();
+    await expect(page.getByLabel("Nome")).toHaveAttribute("aria-invalid", "true");
 
     const axeErrors = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeErrors.violations).toEqual([]);
@@ -129,13 +137,13 @@ test.describe("Auditoria de acessibilidade WCAG 2.2 AA e LBI (issue #6)", () => 
     page,
   }) => {
     await page.goto("/lar-dos-bigodes/animais/01m9c8vd6kx9366zjct77svqrq");
-    const cta = page.getByRole("link", { name: /Tenho interesse em adotar/i });
+    const cta = page.getByRole("link", { name: /Quero adotar/i });
     await cta.hover();
     const axeBigodesHover = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeBigodesHover.violations).toEqual([]);
 
     await page.goto("/ong-clara/animais/01m9c8ve000000000000000001");
-    const ctaClara = page.getByRole("link", { name: /Tenho interesse em adotar/i });
+    const ctaClara = page.getByRole("link", { name: /Quero adotar/i });
     await ctaClara.hover();
     const axeClaraHover = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axeClaraHover.violations).toEqual([]);

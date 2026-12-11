@@ -53,13 +53,13 @@ flowchart LR
 2. **Ficha do animal e envio de interesse (US-06 e US-07)**:
    - Visitante acessa `/{slug}/animais/{id}`.
    - A página busca `GET /api/v1/public/{slug}/animals/{id}`. Se retornar `404` (animal não existe, foi adotado, voltou para análise ou pertence a outra ONG), exibe tela de não encontrado com link para `/{slug}`.
-   - No formulário de interesse (`#interesse`), o visitante informa `nome`, `telefone`, confirma `maior_de_idade` e marca ciência do aviso de privacidade (com link para `/{slug}/privacidade`).
+   - O botão "Quero adotar" leva à página própria `/{slug}/animais/{id}/interesse`, onde o visitante informa `nome`, `telefone`, confirma `maior_de_idade` e marca ciência do aviso de privacidade (com link para `/{slug}/privacidade`).
    - O componente envia `POST /api/v1/public/{slug}/animals/{id}/interest` com `{ nome, telefone, maior_de_idade: true, aviso_versao, site: "" }`.
-   - Em `201`, exibe confirmação e o link/redirecionamento para `whatsapp_url`. Em `422`, mostra erros de `Problem.errors` junto a cada campo e move o foco ao primeiro erro. Em `429`, exibe alerta orientando aguardar sem limpar o formulário.
+   - Em `201` com `whatsapp_url`, exibe a confirmação com o botão "Abrir conversa no WhatsApp"; com `whatsapp_url: null`, confirma que a ONG vai falar pelo telefone informado, sem botão. Em `404`/`409`, informa que o animal não está mais disponível. Em `422`, mostra erros de `Problem.errors` junto a cada campo e move o foco ao primeiro erro. Em `429`, exibe alerta orientando aguardar sem limpar o formulário.
 
 3. **Aviso de privacidade por ONG (US-07 e LGPD)**:
    - Visitante acessa `/{slug}/privacidade`.
-   - A página usa os dados de `GET /api/v1/public/{slug}` (`nome`, `email_privacidade`, `aviso_versao`) para exibir quem é a controladora (ONG), quem é a operadora (Plataforma de Adoção), finalidade, base legal (art. 7º, V), prazo de 12 meses, direitos do titular (art. 18) e canais de contato.
+   - A página usa os dados de `GET /api/v1/public/{slug}` (`nome`, `email_privacidade`, `aviso_versao`) para exibir quem é a controladora (ONG), quem é a operadora (Plataforma de Adoção), finalidade, base legal (art. 7º, V), prazo de 12 meses sem nenhuma atualização do pedido, direitos do titular (art. 18) e canais de contato.
 
 4. **Doação por Pix e campanhas (US-10 e US-11)**:
    - Visitante acessa `/{slug}/doar`.

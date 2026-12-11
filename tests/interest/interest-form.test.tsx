@@ -7,12 +7,12 @@ import { ANIMAL_MEL, ONG_PATAS_DO_VALE } from "../fixtures/ongs";
 import { InterestForm } from "@/components/interest/interest-form";
 
 const API_BASE = "http://localhost:8000";
+const INTEREST_URL = `${API_BASE}/api/v1/public/patas-do-vale/animals/${ANIMAL_MEL.id}/interest`;
 
 function renderForm() {
   return render(
     <InterestForm
       slug={ONG_PATAS_DO_VALE.slug}
-      ongName={ONG_PATAS_DO_VALE.name}
       privacyNoticeVersion={ONG_PATAS_DO_VALE.privacy_notice_version}
       animalId={ANIMAL_MEL.id}
       animalName={ANIMAL_MEL.name}
@@ -21,24 +21,28 @@ function renderForm() {
   );
 }
 
+async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText("Nome"), "Mariana Souza");
+  await user.type(screen.getByLabelText("Telefone com WhatsApp"), "(41) 99876-5432");
+  await user.click(screen.getByLabelText("Tenho 18 anos ou mais"));
+  await user.click(screen.getByRole("checkbox", { name: "Li o aviso de privacidade" }));
+  await user.click(screen.getByRole("button", { name: "Enviar interesse" }));
+}
+
 describe("InterestForm component (US-07 & LGPD)", () => {
   it("blocks submission without required fields, 18+ confirmation, and privacy notice, focusing the first error", async () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
+    await user.click(screen.getByRole("button", { name: "Enviar interesse" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Confira os campos destacados abaixo");
-    const nameInput = screen.getByLabelText("Nome completo");
+    expect(screen.getByRole("alert")).toHaveTextContent("Confira 4 campos");
+    const nameInput = screen.getByLabelText("Nome");
     expect(nameInput).toHaveAttribute("aria-invalid", "true");
     expect(nameInput).toHaveFocus();
-    expect(screen.getByText("Informe seu nome completo.")).toBeInTheDocument();
-    expect(
-      screen.getByText("É necessário confirmar que você tem 18 anos ou mais para adotar."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("É necessário confirmar que leu e está ciente do aviso de privacidade."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Erro: informe seu nome.")).toBeInTheDocument();
+    expect(screen.getByText("Erro: confirme que você tem 18 anos ou mais.")).toBeInTheDocument();
+    expect(screen.getByText("Erro: confirme que leu o aviso de privacidade.")).toBeInTheDocument();
   });
 
   it("keeps honeypot hidden from assistive tech and keyboard navigation", () => {
@@ -70,17 +74,18 @@ describe("InterestForm component (US-07 & LGPD)", () => {
 
     renderForm();
 
-    await user.type(screen.getByLabelText("Nome completo"), "Mariana Souza");
-    await user.type(screen.getByLabelText("Telefone com DDD (WhatsApp)"), "(41) 99876-5432");
-    await user.click(screen.getByLabelText("Confirmo que tenho 18 anos ou mais."));
-    await user.click(screen.getByRole("checkbox", { name: /Li e estou ciente do/i }));
+    await user.type(screen.getByLabelText("Nome"), "Mariana Souza");
+    await user.type(screen.getByLabelText("Telefone com WhatsApp"), "(41) 99876-5432");
+    await user.click(screen.getByLabelText("Tenho 18 anos ou mais"));
+    await user.click(screen.getByRole("checkbox", { name: "Li o aviso de privacidade" }));
 
-    await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
+    await user.click(screen.getByRole("button", { name: "Enviar interesse" }));
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("link", { name: "Abrir conversa no WhatsApp da ONG" }),
-      ).toHaveAttribute("href", "https://wa.me/5541999990001?text=Interesse+em+Mel");
+      expect(screen.getByRole("link", { name: "Abrir conversa no WhatsApp" })).toHaveAttribute(
+        "href",
+        "https://wa.me/5541999990001?text=Interesse+em+Mel",
+      );
     });
 
     expect(sentPayload).toEqual({
@@ -106,32 +111,62 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     errorSpy.mockRestore();
   });
 
-  it("handles null whatsapp_url cleanly without rendering a broken WhatsApp link", async () => {
+  it("confirms without any button or link when the ONG has no WhatsApp (null whatsapp_url)", async () => {
     const user = userEvent.setup();
     server.use(
-      http.post(`${API_BASE}/api/v1/public/patas-do-vale/animals/${ANIMAL_MEL.id}/interest`, () =>
+      http.post(INTEREST_URL, () =>
         HttpResponse.json({ data: { whatsapp_url: null } }, { status: 201 }),
       ),
     );
 
     renderForm();
-
-    await user.type(screen.getByLabelText("Nome completo"), "Mariana Souza");
-    await user.type(screen.getByLabelText("Telefone com DDD (WhatsApp)"), "(41) 99876-5432");
-    await user.click(screen.getByLabelText("Confirmo que tenho 18 anos ou mais."));
-    await user.click(screen.getByRole("checkbox", { name: /Li e estou ciente do/i }));
-    await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
+    await fillAndSubmit(user);
 
     await waitFor(() => {
-      expect(screen.getByText(/entrará em contato pelo telefone informado/i)).toBeInTheDocument();
+      expect(
+        screen.getByText("A ONG recebeu seu contato e vai falar com você pelo telefone informado."),
+      ).toBeInTheDocument();
     });
-    expect(
-      screen.queryByRole("link", { name: "Abrir conversa no WhatsApp da ONG" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voltar para o catálogo" })).toHaveAttribute(
+    expect(screen.getByRole("status")).toHaveFocus();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it.each([404, 409])("replaces the form with the unavailable state on %i", async (status) => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(INTEREST_URL, () => HttpResponse.json({ title: "x", status }, { status })),
+    );
+
+    renderForm();
+    await fillAndSubmit(user);
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Mel não está mais disponível");
+    });
+    expect(screen.getByRole("link", { name: "Todos os animais" })).toHaveAttribute(
       "href",
       "/patas-do-vale",
     );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("keeps the typed data on server failure", async () => {
+    const user = userEvent.setup();
+    server.use(http.post(INTEREST_URL, () => new HttpResponse(null, { status: 500 })));
+
+    renderForm();
+    await fillAndSubmit(user);
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Não deu para enviar");
+    });
+    expect(screen.getByLabelText("Nome")).toHaveValue("Mariana Souza");
+  });
+
+  it("uses method=post so a pre-hydration submit never puts personal data in the URL", () => {
+    const { container } = renderForm();
+    expect(container.querySelector("form")).toHaveAttribute("method", "post");
   });
 
   it("maps 422 server validation errors to individual fields", async () => {
@@ -153,22 +188,19 @@ describe("InterestForm component (US-07 & LGPD)", () => {
 
     renderForm();
 
-    await user.type(screen.getByLabelText("Nome completo"), "Mariana Souza");
-    await user.type(screen.getByLabelText("Telefone com DDD (WhatsApp)"), "(41) 99876-5432");
-    await user.click(screen.getByLabelText("Confirmo que tenho 18 anos ou mais."));
-    await user.click(screen.getByRole("checkbox", { name: /Li e estou ciente do/i }));
-    await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
+    await user.type(screen.getByLabelText("Nome"), "Mariana Souza");
+    await user.type(screen.getByLabelText("Telefone com WhatsApp"), "(41) 99876-5432");
+    await user.click(screen.getByLabelText("Tenho 18 anos ou mais"));
+    await user.click(screen.getByRole("checkbox", { name: "Li o aviso de privacidade" }));
+    await user.click(screen.getByRole("button", { name: "Enviar interesse" }));
 
     await waitFor(() => {
       expect(
-        screen.getByText("Informe um número de telefone brasileiro válido."),
+        screen.getByText("Erro: Informe um número de telefone brasileiro válido."),
       ).toBeInTheDocument();
     });
-    expect(screen.getByLabelText("Telefone com DDD (WhatsApp)")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    expect(screen.getByLabelText("Telefone com DDD (WhatsApp)")).toHaveFocus();
+    expect(screen.getByLabelText("Telefone com WhatsApp")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Telefone com WhatsApp")).toHaveFocus();
   });
 
   it("shows 429 rate-limit guidance without clearing the user's input", async () => {
@@ -184,17 +216,17 @@ describe("InterestForm component (US-07 & LGPD)", () => {
 
     renderForm();
 
-    await user.type(screen.getByLabelText("Nome completo"), "Mariana Souza");
-    await user.type(screen.getByLabelText("Telefone com DDD (WhatsApp)"), "(41) 99876-5432");
-    await user.click(screen.getByLabelText("Confirmo que tenho 18 anos ou mais."));
-    await user.click(screen.getByRole("checkbox", { name: /Li e estou ciente do/i }));
-    await user.click(screen.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }));
+    await user.type(screen.getByLabelText("Nome"), "Mariana Souza");
+    await user.type(screen.getByLabelText("Telefone com WhatsApp"), "(41) 99876-5432");
+    await user.click(screen.getByLabelText("Tenho 18 anos ou mais"));
+    await user.click(screen.getByRole("checkbox", { name: "Li o aviso de privacidade" }));
+    await user.click(screen.getByRole("button", { name: "Enviar interesse" }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("Muitos envios em pouco tempo");
+      expect(screen.getByRole("alert")).toHaveTextContent("Muitos envios agora");
     });
-    expect(screen.getByLabelText("Nome completo")).toHaveValue("Mariana Souza");
-    expect(screen.getByLabelText("Telefone com DDD (WhatsApp)")).toHaveValue("(41) 99876-5432");
-    expect(screen.getByRole("button", { name: "Tentar enviar novamente" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Nome")).toHaveValue("Mariana Souza");
+    expect(screen.getByLabelText("Telefone com WhatsApp")).toHaveValue("(41) 99876-5432");
+    expect(screen.getByRole("button", { name: "Enviar interesse" })).toBeInTheDocument();
   });
 });

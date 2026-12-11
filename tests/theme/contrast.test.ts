@@ -68,6 +68,14 @@ describe("theme contrast and ADR-0008 WCAG derivation helpers", () => {
     }
   });
 
+  it("falls back to pure black when neither #FFFFFF nor #0A0A0A reaches 4.5:1", () => {
+    expect(getBestForeground("#787878")).toBe("#000000");
+    expect(contrastRatio("#787878", getBestForeground("#787878"))).toBeGreaterThanOrEqual(4.5);
+    const theme = resolveOngTheme("#787878");
+    expect(contrastRatio(theme.accentHover, theme.accentForeground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(theme.accentPressed, theme.accentForeground)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("derives >= 4.5:1 accent-text and >= 3:1 border/focus tokens in both light and dark themes (ADR-0008)", () => {
     for (const color of TEST_PALETTE) {
       const resolved = resolveOngTheme(color);

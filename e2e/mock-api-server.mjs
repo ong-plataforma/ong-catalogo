@@ -39,7 +39,7 @@ const ONGS = {
     name: "Abrigo Sol Nascente",
     color: "#F59E0B",
     logo_url: null,
-    whatsapp: "5541999990003",
+    whatsapp: null,
     privacy_email: "privacidade@sol-nascente.example",
     privacy_notice_version: "2026-12-08",
     pix: null,
@@ -56,6 +56,10 @@ const ONGS = {
   },
 };
 
+function photo(id, url) {
+  return { id, url, thumbnail_url: url, alt: null, is_cover: id.endsWith("-1") };
+}
+
 const ANIMALS = {
   "patas-do-vale": [
     {
@@ -68,8 +72,8 @@ const ANIMALS = {
       story: "Mel é um animal fictício desta demonstração. Gosta de colo e de brincar.",
       status: "available",
       photos: [
-        { id: "foto-mel-1", url: `${BASE_URL}/media/mel-1.svg` },
-        { id: "foto-mel-2", url: `${BASE_URL}/media/mel-2.svg` },
+        photo("foto-mel-1", `${BASE_URL}/media/mel-1.svg`),
+        photo("foto-mel-2", `${BASE_URL}/media/mel-2.svg`),
       ],
     },
     {
@@ -92,7 +96,7 @@ const ANIMALS = {
       approximate_age: "3 ano(s)",
       story: "Nina é calma, sociável e vacinada.",
       status: "available",
-      photos: [{ id: "foto-nina-1", url: `${BASE_URL}/media/nina-1.svg` }],
+      photos: [photo("foto-nina-1", `${BASE_URL}/media/nina-1.svg`)],
     },
   ],
   "lar-dos-bigodes": [
@@ -105,7 +109,7 @@ const ANIMALS = {
       approximate_age: "1 ano(s)",
       story: "Frida é um animal fictício desta demonstração. Gosta de colo e de brincar.",
       status: "available",
-      photos: [{ id: "foto-frida-1", url: `${BASE_URL}/media/frida-1.svg` }],
+      photos: [photo("foto-frida-1", `${BASE_URL}/media/frida-1.svg`)],
     },
     {
       id: "01m9c8vd7hafk4psz385eft1tv",
@@ -116,7 +120,7 @@ const ANIMALS = {
       approximate_age: "2 ano(s)",
       story: "Chico adora janelas ensolaradas e carinho.",
       status: "available",
-      photos: [{ id: "foto-chico-1", url: `${BASE_URL}/media/chico-1.svg` }],
+      photos: [photo("foto-chico-1", `${BASE_URL}/media/chico-1.svg`)],
     },
   ],
   "ong-clara": [
@@ -129,7 +133,7 @@ const ANIMALS = {
       approximate_age: "2 anos",
       story: "Bento gosta de passeios tranquilos.",
       status: "available",
-      photos: [{ id: "foto-bento-1", url: `${BASE_URL}/media/bento-1.svg` }],
+      photos: [photo("foto-bento-1", `${BASE_URL}/media/bento-1.svg`)],
     },
   ],
   "ong-vazia": [],
@@ -302,10 +306,12 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      const phone = slug === "lar-dos-bigodes" ? "5541999990002" : "5541999990001";
+      const { whatsapp } = ONGS[slug];
       sendJson(res, 201, {
         data: {
-          whatsapp_url: `https://wa.me/${phone}?text=${encodeURIComponent(`Olá! Tenho interesse em adotar ${animal.name}.`)}`,
+          whatsapp_url: whatsapp
+            ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Olá! Tenho interesse em adotar ${animal.name}.`)}`
+            : null,
         },
       });
     });

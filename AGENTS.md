@@ -39,7 +39,7 @@ A documentação e o desenho aprovados ficam em `/Users/lucasstopinski/orca/proj
 - Server Components por padrão; `"use client"` apenas para estado local, interações (galeria, formulário de interesse, cópia de Pix, geração/interação de QR Code) ou APIs de browser.
 - Sem `any`; tipar props e retornos; validar respostas externas e payloads de formulário com Zod nas bordas.
 - Estrutura: `app/`, `components/` (`components/ui/` para primitivos shadcn/ui adaptados aos tokens), `lib/` (cliente da API, contratos Zod, contraste WCAG, gerador de QR Code), `tests/` (Vitest) e `e2e/` (Playwright + `@axe-core/playwright`).
-- Rotas públicas obrigatórias: `/{slug}`, `/{slug}/animais/{id}`, `/{slug}/doar`, `/{slug}/privacidade`.
+- Rotas públicas obrigatórias: `/{slug}`, `/{slug}/animais/{id}`, `/{slug}/animais/{id}/interesse`, `/{slug}/doar`, `/{slug}/privacidade`.
 - Tema white label por ONG: a cor da ONG (`ong.cor`, padrão `#0F766E`) é aplicada por CSS custom property no layout de `/{slug}`; o texto sobre a cor da ONG é calculado em runtime para `#000000` ou `#FFFFFF` (o de maior contraste WCAG).
 - O QR Code Pix é gerado localmente no catálogo a partir de `pix.copia_e_cola` devolvido pela API; nenhum dado de pagamento passa por serviço externo.
 - Nenhum dado de adotante ou interessado é renderizado, armazenado em URL ou registrado em log pelo catálogo.

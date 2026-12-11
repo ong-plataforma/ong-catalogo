@@ -92,3 +92,7 @@ export function splitParagraphs(text: string | null | undefined): string[] {
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
 }
+
+export function getArticle(sex: "male" | "female"): "o" | "a" {
+  return sex === "female" ? "a" : "o";
+}

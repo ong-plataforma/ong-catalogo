@@ -43,10 +43,16 @@ export const ANIMAL_MEL: PublicAnimal = {
     {
       id: "01m9c8vcfme54se0jck9gcf9xs",
       url: "http://localhost:8000/storage/ongs/patas/demo-0.webp",
+      thumbnail_url: "http://localhost:8000/storage/ongs/patas/demo-0.webp",
+      alt: null,
+      is_cover: false,
     },
     {
       id: "01m9c8vcfme54se0jck9gcf9xt",
       url: "http://localhost:8000/storage/ongs/patas/demo-1.webp",
+      thumbnail_url: "http://localhost:8000/storage/ongs/patas/demo-1.webp",
+      alt: null,
+      is_cover: false,
     },
   ],
 };
@@ -76,6 +82,9 @@ export const ANIMAL_FRIDA: PublicAnimal = {
     {
       id: "01m9c8vd7arcw0xzvcb2pna92c",
       url: "http://localhost:8000/storage/ongs/bigodes/demo-0.webp",
+      thumbnail_url: "http://localhost:8000/storage/ongs/bigodes/demo-0.webp",
+      alt: null,
+      is_cover: false,
     },
   ],
 };

@@ -115,19 +115,23 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
       const axeAnimal = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(axeAnimal.violations).toEqual([]);
 
+      await page.getByRole("link", { name: "Quero adotar" }).click();
+      await expect(page).toHaveURL(/\/interesse$/);
+      await page.waitForLoadState("networkidle");
+
       // 3. Interesse: envia POST real no desktop (2 POSTs por suíte, dentro do limite 5/10min)
       //    e valida erros acessíveis + ausência de PII no mobile
       if (isDesktop) {
         const visitorName = "Visitante Teste E2E";
         const visitorPhone = "(41) 99876-5432";
-        await page.getByLabel("Nome completo").fill(visitorName);
-        await page.getByLabel("Telefone com DDD (WhatsApp)").fill(visitorPhone);
-        await page.getByLabel("Confirmo que tenho 18 anos ou mais.").check();
-        await page.getByRole("checkbox", { name: /Li e estou ciente do/i }).check();
-        await page.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }).click();
+        await page.getByLabel("Nome").fill(visitorName);
+        await page.getByLabel("Telefone com WhatsApp").fill(visitorPhone);
+        await page.getByLabel("Tenho 18 anos ou mais").check();
+        await page.getByRole("checkbox", { name: "Li o aviso de privacidade" }).check();
+        await page.getByRole("button", { name: "Enviar interesse" }).click();
 
         const whatsappLink = page.getByRole("link", {
-          name: "Abrir conversa no WhatsApp da ONG",
+          name: "Abrir conversa no WhatsApp",
         });
         await expect(whatsappLink).toBeVisible({ timeout: 10_000 });
         await expect(whatsappLink).toHaveAttribute("href", /^https:\/\/wa\.me\//);
@@ -154,8 +158,8 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
         const axeInterest = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
         expect(axeInterest.violations).toEqual([]);
       } else {
-        await page.getByRole("button", { name: "Enviar interesse e ir para o WhatsApp" }).click();
-        await expect(page.getByLabel("Nome completo")).toHaveAttribute("aria-invalid", "true");
+        await page.getByRole("button", { name: "Enviar interesse" }).click();
+        await expect(page.getByLabel("Nome")).toHaveAttribute("aria-invalid", "true");
         const axeInterestMobile = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
         expect(axeInterestMobile.violations).toEqual([]);
       }

@@ -24,7 +24,7 @@ describe("PrivacyPage (LGPD notice)", () => {
     expect(screen.getByText(/Versão do aviso: 2026-12-08/)).toBeInTheDocument();
     expect(screen.getAllByText(/controladora/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/operadora/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/12 meses após o encerramento do pedido/i)).toBeInTheDocument();
+    expect(screen.getByText(/12\s+meses sem nenhuma atualização do pedido/i)).toBeInTheDocument();
     expect(screen.getByText(/art\. 7º, V/i)).toBeInTheDocument();
     expect(screen.getByText(/art\. 18 da LGPD/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "privacidade@patas-do-vale.example" })).toHaveAttribute(

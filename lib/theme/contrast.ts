@@ -75,13 +75,18 @@ export function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+export type OnAccent = "#FFFFFF" | "#0A0A0A" | "#000000";
+
 /**
  * Picks #FFFFFF or #0A0A0A with the highest WCAG contrast against bgHex (ADR-0008).
+ * Mid tones where both stay below 4.5:1 fall back to #000000, as the panel does:
+ * the 4.58:1 floor only holds with pure black.
  */
-export function getBestForeground(bgHex: string): "#FFFFFF" | "#0A0A0A" {
+export function getBestForeground(bgHex: string): OnAccent {
   const normalized = normalizeHexColor(bgHex);
   const whiteContrast = contrastRatio(normalized, "#FFFFFF");
   const darkContrast = contrastRatio(normalized, LIGHT_FOREGROUND);
+  if (Math.max(whiteContrast, darkContrast) < 4.5) return "#000000";
   return whiteContrast >= darkContrast ? "#FFFFFF" : LIGHT_FOREGROUND;
 }
 
@@ -102,7 +107,7 @@ function stepMixForContrast(
 function deriveStateColor(
   baseHex: string,
   targetHex: string,
-  foreground: "#FFFFFF" | "#0A0A0A",
+  foreground: OnAccent,
   initialWeight: number,
 ): string {
   for (let weight = initialWeight; weight > 0; weight = Math.round((weight - 0.02) * 100) / 100) {
@@ -121,7 +126,7 @@ function deriveStateColor(
  */
 export function deriveAccentStates(
   accentHex: string,
-  foreground: "#FFFFFF" | "#0A0A0A",
+  foreground: OnAccent,
 ): { accentHover: string; accentPressed: string } {
   const normalized = normalizeHexColor(accentHex);
   const primaryTarget = foreground === "#FFFFFF" ? "#000000" : "#FFFFFF";
@@ -147,7 +152,7 @@ export interface OngThemeTokens {
   accent: string;
   accentHover: string;
   accentPressed: string;
-  accentForeground: "#FFFFFF" | "#0A0A0A";
+  accentForeground: OnAccent;
   light: OngThemeModeTokens;
   dark: OngThemeModeTokens;
 }

@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { ANIMAL_MEL, ANIMAL_THOR } from "../fixtures/ongs";
+import { http, HttpResponse } from "msw";
+import { server } from "../mocks/server";
+import { ANIMAL_MEL, ANIMAL_THOR, ONG_PATAS_DO_VALE } from "../fixtures/ongs";
+import AnimalDetailPage from "@/app/[slug]/animais/[id]/page";
 import { AnimalGallery } from "@/components/catalog/animal-gallery";
 
 describe("AnimalGallery component", () => {
@@ -35,4 +38,32 @@ describe("AnimalGallery component", () => {
     render(<AnimalGallery animal={ANIMAL_THOR} />);
     expect(screen.getByText("Sem foto cadastrada pela ONG")).toBeInTheDocument();
   });
+});
+
+describe("AnimalDetailPage", () => {
+  it.each([ANIMAL_MEL, ANIMAL_THOR])(
+    "links 'Quero adotar' to the interest route and renders no form ($name)",
+    async (animal) => {
+      server.use(
+        http.get("http://localhost:8000/api/v1/public/patas-do-vale", () =>
+          HttpResponse.json({ data: ONG_PATAS_DO_VALE }),
+        ),
+        http.get(`http://localhost:8000/api/v1/public/patas-do-vale/animals/${animal.id}`, () =>
+          HttpResponse.json({ data: animal }),
+        ),
+      );
+
+      const { container } = render(
+        await AnimalDetailPage({
+          params: Promise.resolve({ slug: "patas-do-vale", id: animal.id }),
+        }),
+      );
+
+      expect(screen.getByRole("link", { name: "Quero adotar" })).toHaveAttribute(
+        "href",
+        `/patas-do-vale/animais/${animal.id}/interesse`,
+      );
+      expect(container.querySelector("form")).toBeNull();
+    },
+  );
 });
