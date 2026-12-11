@@ -24,7 +24,7 @@ export function OngHeader({ slug, name, logoUrl }: OngHeaderProps) {
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] border-b border-[var(--border)] bg-[var(--surface)]">
-      <div className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-16">
         <Link
           href={basePath}
           className="inline-flex min-h-11 min-w-0 items-center gap-3 text-[var(--foreground)] no-underline hover:opacity-90"

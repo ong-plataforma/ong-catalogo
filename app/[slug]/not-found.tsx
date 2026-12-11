@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function OngNotFound() {
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-16">
       <EmptyState
         id="ong-not-found-title"
         headingLevel="h1"

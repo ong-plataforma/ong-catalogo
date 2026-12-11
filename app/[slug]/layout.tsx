@@ -30,7 +30,7 @@ export default async function OngLayout({ children, params }: OngLayoutProps) {
 
       <OngHeader slug={ong.slug} name={ong.name} logoUrl={ong.logo_url} />
 
-      <main id="conteudo" tabIndex={-1} className="flex-1 py-7 pb-14 md:py-10 md:pb-16">
+      <main id="conteudo" tabIndex={-1} className="flex-1 py-6 sm:py-10">
         {children}
       </main>
 

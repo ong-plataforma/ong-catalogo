@@ -37,7 +37,7 @@ export default async function DonatePage({ params }: DonatePageProps) {
   const campaigns = await getPublicCampaigns(slug).catch(() => null);
 
   return (
-    <div className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1120px] lg:px-8">
+    <div className="mx-auto w-full max-w-[768px] px-4 sm:px-6 lg:max-w-[1280px] lg:px-16">
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[480px_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <h1 className="text-2xl font-semibold leading-normal tracking-[-0.2px] text-[var(--foreground)] sm:text-[2rem]">

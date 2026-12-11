@@ -69,6 +69,28 @@ const ONGS = {
     privacy_notice_version: "2026-12-08",
     pix: null,
   },
+  // /animals responde 429 (UC018 E4)
+  "ong-limite": {
+    slug: "ong-limite",
+    name: "Patas do Vale",
+    color: "#0F766E",
+    logo_url: null,
+    whatsapp: "5541999990001",
+    privacy_email: "privacidade@patas-do-vale.example",
+    privacy_notice_version: "2026-12-08",
+    pix: null,
+  },
+  // /animals e /animals/:id respondem 500 (UC018 E2 / UC019 E2)
+  "ong-erro": {
+    slug: "ong-erro",
+    name: "Patas do Vale",
+    color: "#0F766E",
+    logo_url: null,
+    whatsapp: "5541999990001",
+    privacy_email: "privacidade@patas-do-vale.example",
+    privacy_notice_version: "2026-12-08",
+    pix: null,
+  },
 };
 
 function photo(id, url) {
@@ -250,6 +272,14 @@ const server = http.createServer((req, res) => {
   const animalsMatch = pathname.match(/^\/api\/v1\/public\/([^/]+)\/animals$/);
   if (req.method === "GET" && animalsMatch) {
     const slug = decodeURIComponent(animalsMatch[1]);
+    if (slug === "ong-limite") {
+      sendProblem(res, 429, "Muitas requisições.");
+      return;
+    }
+    if (slug === "ong-erro") {
+      sendProblem(res, 500, "Falha simulada.");
+      return;
+    }
     const list = ANIMALS[slug];
     if (!list) {
       sendProblem(res, 404, "Não encontrado.");
@@ -274,6 +304,10 @@ const server = http.createServer((req, res) => {
   if (req.method === "GET" && animalDetailMatch) {
     const slug = decodeURIComponent(animalDetailMatch[1]);
     const id = decodeURIComponent(animalDetailMatch[2]);
+    if (slug === "ong-erro") {
+      sendProblem(res, 500, "Falha simulada.");
+      return;
+    }
     const list = ANIMALS[slug];
     const animal = list?.find((item) => item.id === id);
     if (!animal) {
@@ -310,6 +344,10 @@ const server = http.createServer((req, res) => {
 
       if (body.name === "RATE_LIMIT") {
         sendProblem(res, 429, "Muitas tentativas.");
+        return;
+      }
+      if (body.name === "CONFLICT_409") {
+        sendProblem(res, 409, "A ONG ainda não cadastrou um e-mail de privacidade.");
         return;
       }
       if (body.name === "INVALID_PHONE") {

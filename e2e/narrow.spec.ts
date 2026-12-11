@@ -41,4 +41,19 @@ test.describe("Telefone de 320 px", () => {
     const header = (await page.getByRole("banner").boundingBox())!;
     expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
   });
+
+  test("após um 409 o cabeçalho fixo não cobre o aviso de erro de envio", async ({ page }) => {
+    await page.goto(`${MEL}/interesse`);
+    await page.getByLabel("Nome").fill("CONFLICT_409");
+    await page.getByLabel("Telefone com WhatsApp").fill("(41) 99999-0000");
+    await page.getByLabel("Tenho 18 anos ou mais").check();
+    await page.getByLabel("Li o aviso de privacidade").check();
+    await page.evaluate(() => window.scrollTo({ top: 240, behavior: "instant" }));
+    await page.getByRole("button", { name: "Enviar interesse" }).click();
+
+    const title = page.getByText("Não deu para enviar");
+    await expect(title).toBeInViewport({ ratio: 1 });
+    const header = (await page.getByRole("banner").boundingBox())!;
+    expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  });
 });

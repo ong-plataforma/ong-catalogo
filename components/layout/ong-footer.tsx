@@ -42,7 +42,7 @@ export function OngFooter({ slug, name, logoUrl, email, whatsapp }: OngFooterPro
 
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface)] pb-6 pt-8">
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-4 sm:px-6 lg:px-8">
+      <div className="flex w-full flex-col gap-6 px-4 sm:px-6 lg:px-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             {validLogo ? (

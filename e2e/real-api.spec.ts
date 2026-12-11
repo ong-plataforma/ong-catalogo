@@ -192,7 +192,7 @@ test.describe("Integração real contra ong-api local (patas-do-vale e lar-dos-b
         page.getByRole("heading", { level: 1, name: "Aviso de privacidade" }),
       ).toBeVisible();
       await expect(
-        page.getByText(new RegExp(`${ongData.name} atua como controladora`, "i")),
+        page.getByText(new RegExp(`${ongData.name} é a controladora`, "i")),
       ).toBeVisible();
 
       const axePrivacy = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

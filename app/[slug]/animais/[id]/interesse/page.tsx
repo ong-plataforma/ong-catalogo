@@ -38,7 +38,7 @@ export default async function InterestPage({ params }: InterestPageProps) {
   const article = getArticle(animal.sex);
 
   return (
-    <div className="mx-auto w-full max-w-[512px] px-4">
+    <div className="mx-auto w-full max-w-[512px] px-4 min-[390px]:max-sm:px-8">
       <Link
         href={`/${ong.slug}/animais/${animal.id}`}
         className="mb-4 inline-flex min-h-11 items-center gap-2 px-4 text-[0.9375rem] font-medium text-[var(--ong-accent-text)] no-underline hover:underline"

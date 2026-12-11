@@ -88,11 +88,24 @@ test.describe("Catálogo por ONG e ficha do animal (US-06)", () => {
     ).toBeVisible();
 
     await page.goto("/ong-vazia");
+    await expect(page.getByText("Nenhum animal para adoção agora")).toBeVisible();
+    await expect(page.getByText("Volte em alguns dias.")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Apoiar com Pix" })).toHaveCount(
+      0,
+    );
+
+    const axeEmpty = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axeEmpty.violations).toEqual([]);
+
+    await page.goto("/ong-limite");
     await expect(
-      page.getByRole("heading", { level: 2, name: "Nenhum animal disponível no momento" }),
+      page.getByRole("heading", { level: 1, name: "Animais para adoção" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("main").getByRole("link", { name: "Apoiar com Pix" }),
-    ).toHaveAttribute("href", "/ong-vazia/doar");
+    const alert = page.getByRole("main").getByRole("alert");
+    await expect(alert).toContainText("Muitos acessos agora");
+    await expect(alert).toContainText("Aguarde 1 minuto e recarregue a página.");
+
+    const axeRateLimited = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axeRateLimited.violations).toEqual([]);
   });
 });

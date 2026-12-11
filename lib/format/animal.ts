@@ -1,9 +1,14 @@
 import type { PublicAnimal } from "@/lib/contracts/schemas";
 
 const SPECIES_LABELS: Record<string, string> = {
-  dog: "Cão",
+  dog: "Cachorro",
   cat: "Gato",
   other: "Outro",
+};
+
+const FEMALE_SPECIES_LABELS: Record<string, string> = {
+  dog: "Cachorra",
+  cat: "Gata",
 };
 
 const SEX_LABELS: Record<string, string> = {
@@ -29,8 +34,9 @@ const STATUS_LABELS: Record<string, string> = {
   adopted: "Adotado",
 };
 
-export function formatSpecies(species: string): string {
-  return SPECIES_LABELS[species] ?? species;
+export function formatSpecies(species: string, sex?: string): string {
+  const female = sex === "female" ? FEMALE_SPECIES_LABELS[species] : undefined;
+  return female ?? SPECIES_LABELS[species] ?? species;
 }
 
 export function formatSex(sex: string): string {
@@ -51,8 +57,14 @@ export function formatStatus(status: string): string {
 
 export function formatAnimalMetaLine(
   animal: Pick<PublicAnimal, "species" | "sex" | "size" | "approximate_age">,
+  { withSex = false }: { withSex?: boolean } = {},
 ): string {
-  const parts = [formatSpecies(animal.species), formatSex(animal.sex), formatSizeFull(animal.size)];
+  // o cartão da lista não mostra o sexo; a ficha mostra
+  const parts = [
+    formatSpecies(animal.species, animal.sex),
+    ...(withSex ? [formatSex(animal.sex)] : []),
+    formatSizeFull(animal.size),
+  ];
   const age = animal.approximate_age?.trim();
   if (age) {
     parts.push(age);

@@ -132,10 +132,12 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it.each([404, 409])("replaces the form with the unavailable state on %i", async (status) => {
+  it("replaces the form with the unavailable state on 404", async () => {
     const user = userEvent.setup();
     server.use(
-      http.post(INTEREST_URL, () => HttpResponse.json({ title: "x", status }, { status })),
+      http.post(INTEREST_URL, () =>
+        HttpResponse.json({ title: "x", status: 404 }, { status: 404 }),
+      ),
     );
 
     renderForm();
@@ -151,6 +153,28 @@ describe("InterestForm component (US-07 & LGPD)", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  // 409 no envio só significa ONG sem e-mail de privacidade: o animal continua disponível
+  it("shows the send error, not unavailable, on 409 and scrolls the alert into view", async () => {
+    const user = userEvent.setup();
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+    server.use(
+      http.post(INTEREST_URL, () =>
+        HttpResponse.json({ title: "x", status: 409 }, { status: 409 }),
+      ),
+    );
+
+    renderForm();
+    await fillAndSubmit(user);
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Não deu para enviar");
+    });
+    expect(scrollSpy).toHaveBeenCalledWith({ block: "nearest" });
+    expect(screen.getByLabelText("Nome")).toHaveValue("Mariana Souza");
+    expect(screen.queryByText(/não está mais disponível/)).not.toBeInTheDocument();
+  });
+
   it("keeps the typed data on server failure", async () => {
     const user = userEvent.setup();
     server.use(http.post(INTEREST_URL, () => new HttpResponse(null, { status: 500 })));
@@ -162,6 +186,35 @@ describe("InterestForm component (US-07 & LGPD)", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Não deu para enviar");
     });
     expect(screen.getByLabelText("Nome")).toHaveValue("Mariana Souza");
+  });
+
+  it("keeps the accent button styling with aria-busy while submitting", async () => {
+    const user = userEvent.setup();
+    let resolveSubmit!: () => void;
+    const submitGate = new Promise<void>((resolve) => {
+      resolveSubmit = resolve;
+    });
+
+    server.use(
+      http.post(INTEREST_URL, async () => {
+        await submitGate;
+        return HttpResponse.json({ data: { whatsapp_url: null } }, { status: 201 });
+      }),
+    );
+
+    renderForm();
+    await fillAndSubmit(user);
+
+    const submitButton = screen.getByRole("button", { name: "Enviando..." });
+    expect(submitButton).toBeDisabled();
+    expect(submitButton).toHaveAttribute("aria-busy", "true");
+    expect(submitButton).toHaveClass("bg-[var(--ong-accent)]");
+    expect(submitButton).not.toHaveClass("disabled:bg-[var(--disabled-bg)]");
+
+    resolveSubmit();
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("Pedido enviado");
+    });
   });
 
   it("uses method=post so a pre-hydration submit never puts personal data in the URL", () => {

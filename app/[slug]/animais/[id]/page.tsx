@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: AnimalDetailPageProps): Promi
 
   return {
     title: `${animal.name} — ${ong.name}`,
-    description: `Conheça ${animal.name} (${formatSpecies(animal.species)}, ${formatSex(animal.sex)}, porte ${formatSize(animal.size).toLowerCase()}) para adoção em ${ong.name}.`,
+    description: `Conheça ${animal.name} (${formatSpecies(animal.species, animal.sex)}, ${formatSex(animal.sex)}, porte ${formatSize(animal.size).toLowerCase()}) para adoção em ${ong.name}.`,
   };
 }
 
@@ -52,7 +52,7 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
   const storyParagraphs = splitParagraphs(animal.story);
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-16">
       <Link
         href={`/${ong.slug}`}
         className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-[8px] px-4 text-sm font-medium text-[var(--ong-accent-text)] no-underline hover:underline"
@@ -61,7 +61,7 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
         <span>Todos os animais</span>
       </Link>
 
-      <article className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
+      <article className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] lg:gap-8">
         <AnimalGallery animal={animal} />
 
         <div className="flex min-w-0 flex-col items-start gap-4">
@@ -69,7 +69,9 @@ export default async function AnimalDetailPage({ params }: AnimalDetailPageProps
             {animal.name}
           </h1>
           <StatusBadge status={animal.status} />
-          <p className="text-sm text-[var(--muted)]">{formatAnimalMetaLine(animal)}</p>
+          <p className="text-sm text-[var(--muted)]">
+            {formatAnimalMetaLine(animal, { withSex: true })}
+          </p>
 
           {storyParagraphs.length > 0 ? (
             <>

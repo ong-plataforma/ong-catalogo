@@ -49,14 +49,14 @@ flowchart LR
    - O layout server-side de `app/[slug]/layout.tsx` chama `GET /api/v1/public/{slug}` via cliente tipado + Zod. Se receber `404`, renderiza `notFound()`.
    - O layout calcula a cor de texto sobre `ong.cor` (`#000000` ou `#FFFFFF`) e injeta as variáveis CSS da marca (`--ong-accent`, `--ong-accent-foreground`, `--ong-accent-text`).
    - O mesmo layout passa nome, logo, `privacy_email` e `whatsapp` da ONG ao rodapé; e-mail e link do WhatsApp só aparecem quando a API devolve o valor.
-   - A página `app/[slug]/page.tsx` busca `GET /api/v1/public/{slug}/animals` (primeira página de até 24 animais) e renderiza a grade; se houver `next_cursor`, o botão "Carregar mais" busca a próxima página no cliente preservando a ordem da API.
+   - A página `app/[slug]/page.tsx` busca `GET /api/v1/public/{slug}/animals` (primeira página de até 24 animais) e renderiza a grade; se houver `next_cursor`, o botão "Carregar mais" busca a próxima página no cliente preservando a ordem da API. Em `429`, exibe aviso de atenção (`Muitos acessos agora`) sem cair no erro genérico; em `5xx` ou falha de contrato, o `error.tsx` da rota mostra o aviso de erro com `"Tentar de novo"`.
 
 2. **Ficha do animal e envio de interesse (US-06 e US-07)**:
    - Visitante acessa `/{slug}/animais/{id}`.
    - A página busca `GET /api/v1/public/{slug}/animals/{id}`. Se retornar `404` (animal não existe, foi adotado, voltou para análise ou pertence a outra ONG), exibe tela de não encontrado com link para `/{slug}`.
    - O botão "Quero adotar" leva à página própria `/{slug}/animais/{id}/interesse`, onde o visitante informa `nome`, `telefone`, confirma `maior_de_idade` e marca ciência do aviso de privacidade (com link para `/{slug}/privacidade`).
    - O componente envia `POST /api/v1/public/{slug}/animals/{id}/interest` com `{ nome, telefone, maior_de_idade: true, aviso_versao, site: "" }`.
-   - Em `201` com `whatsapp_url`, exibe a confirmação com o botão "Abrir conversa no WhatsApp"; com `whatsapp_url: null`, confirma que a ONG vai falar pelo telefone informado, sem botão. Em `404`/`409`, informa que o animal não está mais disponível. Em `422`, mostra erros de `Problem.errors` junto a cada campo e move o foco ao primeiro erro. Em `429`, exibe alerta orientando aguardar sem limpar o formulário.
+   - Em `201` com `whatsapp_url`, exibe a confirmação com o botão "Abrir conversa no WhatsApp"; com `whatsapp_url: null`, confirma que a ONG vai falar pelo telefone informado, sem botão. Em `404`, informa que o animal não está mais disponível. Em `409` (ONG sem e-mail de privacidade), como em falha de rede ou `5xx`, mostra o erro de envio e mantém os dados. Em `422`, mostra erros de `Problem.errors` junto a cada campo e move o foco ao primeiro erro. Em `429`, exibe alerta orientando aguardar sem limpar o formulário.
 
 3. **Aviso de privacidade por ONG (US-07 e LGPD)**:
    - Visitante acessa `/{slug}/privacidade`.
@@ -109,7 +109,7 @@ flowchart LR
 |---|---|---|
 | Cor da ONG com baixo contraste contra branco (ex.: amarelo claro) | Texto ou botão ilegível, violando WCAG 2.2 AA | Calcular texto sobre a cor da ONG (`#000000` ou `#FFFFFF`) e nunca usar cor clara da ONG como texto sobre fundo claro (usar `#1C1917` como fallback de texto) |
 | Divergência silenciosa entre catálogo e `ong-api/openapi.yaml` | Quebra em produção ou campo faltando | Gerar tipos com `openapi-typescript` e validar bordas com Zod + testes de contrato no CI |
-| Cache de página exibindo animal recém-adotado ou retirado do ar | Visitante tenta adotar animal indisponível | Revalidação curta ou `no-store` na página do animal e tratamento amigável de 404/409 no envio de interesse |
+| Cache de página exibindo animal recém-adotado ou retirado do ar | Visitante tenta adotar animal indisponível | Revalidação curta ou `no-store` na página do animal e tratamento amigável de 404 no envio de interesse |
 | Pop-up bloqueado ao abrir `whatsapp_url` após envio do interesse | Visitante acha que o pedido falhou | Mostrar tela de confirmação explícita com botão visível "Abrir conversa no WhatsApp" além do redirecionamento |
 | Vazamento acidental de nome/telefone em log de erro ou URL | Infração à LGPD | Nunca passar dados do formulário em query string; revisão e testes garantindo ausência de PII em logs e URLs |
 
