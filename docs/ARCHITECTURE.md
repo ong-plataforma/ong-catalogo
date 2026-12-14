@@ -78,7 +78,7 @@ flowchart LR
   - `PublicAnimal`: `id`, `name`, `species`, `sex`, `size`, `approximate_age`, `story`, `neutered`, `vaccinated`, `special_needs`, `temperament`, `status`, `photos[]` (`id`, `url`, `thumbnail_url`, `alt`, `is_cover`). Note `additionalProperties: false` no contrato para reforçar que nenhum campo interno vaze.
   - `Campaign`: `id`, `title`, `description`, `goal_cents`, `raised_cents`, `active`.
   - `Problem` (RFC 9457): `type`, `title`, `status`, `detail`, `errors`.
-- Cache e revalidação: leituras públicas do servidor usam `revalidate` de 60 segundos (`PUBLIC_REVALIDATE_SECONDS` em `lib/api/client.ts`), porque na Vercel o site inteiro sai por poucos IPs e o limite da API é por IP (ADR-0012). Um animal adotado ou retirado do ar pode aparecer por até 60 segundos; o envio de interesse trata 404 e 409 sem afirmar indisponibilidade.
+- Cache e revalidação: leituras públicas do servidor usam `revalidate` de 60 segundos (`PUBLIC_REVALIDATE_SECONDS` em `lib/api/client.ts`), porque na Vercel o site inteiro sai por poucos IPs e o limite da API é por IP (ADR-0012). A ficha do animal fica sem cache (`no-store`), porque um 404 não sobrescreve a entrada antiga do cache; a lista e a ONG podem mostrar um animal adotado ou retirado do ar por até 60 segundos; o envio de interesse trata 404 e 409 sem afirmar indisponibilidade.
 
 ## 6. Segurança e privacidade
 

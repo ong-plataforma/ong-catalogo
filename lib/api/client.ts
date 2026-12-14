@@ -179,7 +179,8 @@ export async function getPublicAnimal(
     headers: {
       Accept: "application/json, application/problem+json",
     },
-    next: { revalidate: PUBLIC_REVALIDATE_SECONDS },
+    // Sem cache: 404 não sobrescreve a entrada antiga, e um animal adotado não pode continuar na ficha.
+    cache: "no-store",
     credentials: "omit",
     signal: options.signal,
   });

@@ -20,11 +20,30 @@ describe("public API client and Zod contract validation", () => {
         HttpResponse.json({ data: ONG_PATAS_DO_VALE }),
       ),
     );
-    await getPublicOng("patas-do-vale", { baseUrl: API_BASE });
-    const init = spy.mock.calls[0]?.[1] as RequestInit & { next?: { revalidate?: number } };
-    expect(init.next?.revalidate).toBe(60);
-    expect(init.cache).toBeUndefined();
-    spy.mockRestore();
+    try {
+      await getPublicOng("patas-do-vale", { baseUrl: API_BASE });
+      const init = spy.mock.calls[0]?.[1] as RequestInit & { next?: { revalidate?: number } };
+      expect(init.next?.revalidate).toBe(60);
+      expect(init.cache).toBeUndefined();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("never caches the animal detail, so an adopted animal leaves the page", async () => {
+    const spy = vi.spyOn(globalThis, "fetch");
+    server.use(
+      http.get(`${API_BASE}/api/v1/public/patas-do-vale/animals/mel`, () =>
+        HttpResponse.json({ data: ANIMAL_MEL }),
+      ),
+    );
+    try {
+      await getPublicAnimal("patas-do-vale", "mel", { baseUrl: API_BASE });
+      const init = spy.mock.calls[0]?.[1] as RequestInit;
+      expect(init.cache).toBe("no-store");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("loads and validates a public ONG", async () => {
