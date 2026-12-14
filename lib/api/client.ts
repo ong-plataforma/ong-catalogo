@@ -15,6 +15,9 @@ import {
 
 export const DEFAULT_API_BASE_URL = "http://localhost:8000";
 
+// Leitura pública em cache curto: na Vercel todo o site sai por poucos IPs e o limite da API é por IP (ADR-0012).
+export const PUBLIC_REVALIDATE_SECONDS = 60;
+
 export class ApiError extends Error {
   readonly status: number;
   readonly problem?: Problem;
@@ -103,7 +106,7 @@ export async function getPublicOng(
     headers: {
       Accept: "application/json, application/problem+json",
     },
-    cache: "no-store",
+    next: { revalidate: PUBLIC_REVALIDATE_SECONDS },
     credentials: "omit",
     signal: options.signal,
   });
@@ -142,7 +145,7 @@ export async function getPublicAnimals(
     headers: {
       Accept: "application/json, application/problem+json",
     },
-    cache: "no-store",
+    next: { revalidate: PUBLIC_REVALIDATE_SECONDS },
     credentials: "omit",
     signal: options.signal,
   });
@@ -176,6 +179,7 @@ export async function getPublicAnimal(
     headers: {
       Accept: "application/json, application/problem+json",
     },
+    // Sem cache: 404 não sobrescreve a entrada antiga, e um animal adotado não pode continuar na ficha.
     cache: "no-store",
     credentials: "omit",
     signal: options.signal,
@@ -251,7 +255,7 @@ export async function getPublicCampaigns(
     headers: {
       Accept: "application/json, application/problem+json",
     },
-    cache: "no-store",
+    next: { revalidate: PUBLIC_REVALIDATE_SECONDS },
     credentials: "omit",
     signal: options.signal,
   });
