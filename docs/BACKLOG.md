@@ -2,7 +2,7 @@
 
 Fonte de referência das issues do MVP do catálogo público. Depois de criadas no GitHub, a issue é a fonte de verdade e este arquivo serve de mapa histórico.
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## epic: Fundação
 id: fundacao

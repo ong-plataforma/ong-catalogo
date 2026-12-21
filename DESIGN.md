@@ -4,7 +4,7 @@ Design system do catálogo público. É a fonte única de identidade visual e de
 
 Regra de fluxo: toda tela segue os tokens e componentes documentados aqui e é inventariada em [design/telas.md](design/telas.md). Mudança em token ou componente atualiza este arquivo no mesmo PR.
 
-Status do design system: provisório, pendente de revisão (2026-12-08).
+Status do design system: aprovado em 2026-12-21.
 
 ## 1. Brand
 - Produto: **Plataforma de Adoção** (módulo Catálogo) — vitrine pública white label para ONGs de proteção animal divulgarem animais disponíveis para adoção e receberem doações diretas via Pix.

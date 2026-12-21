@@ -1,6 +1,6 @@
 # Identidade visual — Plataforma de Adoção (Catálogo)
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 Arquivos mestre da marca neutra **Plataforma de Adoção** e das ilustrações vetoriais próprias usadas nos protótipos do catálogo público.
 

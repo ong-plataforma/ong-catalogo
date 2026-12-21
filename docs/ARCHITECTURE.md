@@ -2,7 +2,7 @@
 
 Visão das partes do catálogo público e de como se conectam ao `ong-api`. Cada parte abaixo corresponde a uma linha em [TESTING.md](TESTING.md). Decisões difíceis de reverter ficam em [adr/](adr/). Telas e protótipos ficam em [../design/telas.md](../design/telas.md).
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## 1. Contexto
 
@@ -122,5 +122,5 @@ flowchart LR
 
 | ADR                                                 | Decisão                                                                                    | Status                                       |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| [0001](adr/0001-rotas-e-tema-por-slug.md)           | Rotas por `/{slug}` com tema dinâmico via CSS custom properties e contraste WCAG calculado | provisório, pendente de revisão (2026-12-08) |
-| [0002](adr/0002-contrato-openapi-e-qr-pix-local.md) | Tipos gerados de `openapi.yaml` com validação Zod e QR Code Pix gerado localmente          | provisório, pendente de revisão (2026-12-08) |
+| [0001](adr/0001-rotas-e-tema-por-slug.md)           | Rotas por `/{slug}` com tema dinâmico via CSS custom properties e contraste WCAG calculado | aprovado em 2026-12-21 |
+| [0002](adr/0002-contrato-openapi-e-qr-pix-local.md) | Tipos gerados de `openapi.yaml` com validação Zod e QR Code Pix gerado localmente          | aprovado em 2026-12-21 |

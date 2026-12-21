@@ -1,6 +1,6 @@
 # ADR 0002 — Contrato gerado de `openapi.yaml`, validação Zod e QR Code Pix local
 
-- Status: provisório, pendente de revisão (2026-12-08)
+- Status: aprovado em 2026-12-21
 - Data: 2026-12-08
 
 ## Contexto

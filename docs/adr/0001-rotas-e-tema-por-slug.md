@@ -1,6 +1,6 @@
 # ADR 0001 — Rotas por `/{slug}` e tema dinâmico com contraste WCAG calculado
 
-- Status: provisório, pendente de revisão (2026-12-08)
+- Status: aprovado em 2026-12-21
 - Data: 2026-12-08
 
 ## Contexto

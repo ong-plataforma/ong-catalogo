@@ -2,7 +2,7 @@
 
 Checklist e evidências de acessibilidade do catálogo público e do formulário de interesse, alinhados à **WCAG 2.2 nível AA** e à **Lei Brasileira de Inclusão da Pessoa com Deficiência (Lei nº 13.146/2015, art. 63)**.
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 Referências complementares: [../DESIGN.md](../DESIGN.md) (§3 e §6), [TESTING.md](TESTING.md) e [../design/telas.md](../design/telas.md).
 

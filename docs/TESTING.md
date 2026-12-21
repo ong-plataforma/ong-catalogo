@@ -2,7 +2,7 @@
 
 Decisão de quais testes valem para cada parte do catálogo público. Partes definidas em [ARCHITECTURE.md](ARCHITECTURE.md). Histórias e critérios em [PRD.md](PRD.md).
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 ## 1. Formato da suíte
 - Formato: Troféu (base estática forte, camada principal em testes de componente/integração com API simulada via MSW e poucas jornadas E2E com Playwright + `@axe-core/playwright`).
