@@ -2,7 +2,7 @@
 
 Catálogo público white label em Next.js (um por ONG, isolado por `/{slug}`), consumindo as rotas públicas do repo irmão `ong-api`.
 
-Status dos documentos de fundação: provisório, pendente de revisão (2026-12-08).
+Status dos documentos de fundação: aprovados em 2026-12-21.
 
 ## Documentação
 | Documento | Para quê |

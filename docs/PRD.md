@@ -1,6 +1,6 @@
 # PRD — Plataforma de adoção: Catálogo
 
-Status: provisório, pendente de revisão (2026-12-08).
+Status: aprovado em 2026-12-21.
 
 Catálogo público white label em Next.js, um por ONG (`/{slug}`), consumindo as rotas públicas do `ong-api`.
 
